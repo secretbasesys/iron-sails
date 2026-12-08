@@ -27,7 +27,7 @@
  {
   "name": "live 390 실제 격침",
   "ok": true,
-  "detail": "kills=5 zoneT=227 hp=130"
+  "detail": "kills=5 zoneT=234 hp=152"
  },
  {
   "name": "live 390 레벨업 카드",
@@ -37,7 +37,7 @@
  {
   "name": "live 390 fps",
   "ok": true,
-  "detail": "60"
+  "detail": "61"
  },
  {
   "name": "live 390 도감",
@@ -97,7 +97,7 @@
  {
   "name": "live 1280 실제 격침",
   "ok": true,
-  "detail": "kills=4 zoneT=232 hp=144"
+  "detail": "kills=6 zoneT=229 hp=146"
  },
  {
   "name": "live 1280 레벨업 카드",
@@ -127,7 +127,7 @@
  {
   "name": "live 1280 보스 격노",
   "ok": true,
-  "detail": "{'boss': {'name': '철갑 화산선 바르바로사', 'hp': 5853, 'maxHp': 11750, 'rage': True, 'state': 'idle', 'warnKinds': []}, 'bar': 'bossbar rage'}"
+  "detail": "{'boss': {'name': '철갑 화산선 바르바로사', 'hp': 5875, 'maxHp': 11750, 'rage': True, 'state': 'idle', 'warnKinds': []}, 'bar': 'bossbar rage'}"
  },
  {
   "name": "live 1280 랜드마크",
@@ -167,7 +167,7 @@
  {
   "name": "live 844x390 실제 격침",
   "ok": true,
-  "detail": "kills=5 zoneT=230 hp=152"
+  "detail": "kills=6 zoneT=228 hp=120"
  },
  {
   "name": "live 844x390 레벨업 카드",
@@ -177,7 +177,7 @@
  {
   "name": "live 844x390 fps",
   "ok": true,
-  "detail": "60"
+  "detail": "57"
  },
  {
   "name": "live 844x390 도감",
