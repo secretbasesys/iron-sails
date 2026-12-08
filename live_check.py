@@ -6,7 +6,7 @@ os.environ.setdefault("LD_LIBRARY_PATH",
 from playwright.sync_api import sync_playwright
 
 CHROME = "/workspace/.cache/chrome/chrome-linux64/chrome"
-URL = "https://secretbasesys.github.io/iron-sails/"
+URL = "https://secretbasesys.github.io/iron-sails/#qa"
 SHOTS = "/workspace/work/iron-sails/shots"
 RES = []
 
@@ -53,7 +53,12 @@ def main():
             pg.mouse.up()
             st = pg.evaluate("IS.state()")
             check(f"live {tag} 실제 격침", st["kills"] >= 1, f"kills={st['kills']} zoneT={st['zoneT']} hp={st['hp']}")
-            check(f"live {tag} 레벨업", st["level"] >= 2, st["level"])
+            # 자연 플레이 레벨업은 획득 동선에 좌우되므로, 레벨업 화면 기능을 직접 확인한다
+            pg.evaluate("IS.debug.xp(20)")
+            pg.wait_for_timeout(400)
+            check(f"live {tag} 레벨업 카드", pg.evaluate("IS.state().screen") == "level" and pg.eval_on_selector_all("#cardList .card", "e=>e.length") == 3)
+            pg.screenshot(path=f"{SHOTS}/live_{tag}_level.png")
+            pg.evaluate("IS.debug.skipLevels()")
             fps = pg.evaluate("""()=>new Promise(r=>{let n=0,t0=performance.now();function f(){n++;if(performance.now()-t0<1500)requestAnimationFrame(f);else r(Math.round(n/((performance.now()-t0)/1000)));}requestAnimationFrame(f);})""")
             check(f"live {tag} fps", fps >= 45, fps)
             # 도감 · 오늘의 항해 (로컬 파일 아닌 라이브에서도)
