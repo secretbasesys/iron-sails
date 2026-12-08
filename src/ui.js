@@ -477,7 +477,7 @@ var UI = (function () {
     var S = G.state;
     if (!S || S.screen !== 'play') return;
     S.paused = true;
-    el.pauseSub.textContent = (S.zone % 3 + 1) + '해역 · ' + D.ZONES[S.zone % 3].name + ' · ' + fmtTime(S.runTime);
+    el.pauseSub.textContent = (S.zone >= 3 ? '끝없는 ' + (S.zone + 1) + '해역' : (S.zone + 1) + '해역') + ' · ' + D.ZONES[S.zone % 3].name + ' · ' + fmtTime(S.runTime);
     el.btnSound.textContent = D.M.settings.sfx ? '소리 켜짐' : '소리 꺼짐';
     el.buildList.innerHTML = '';
     Object.keys(S.wep).forEach(function (id) {
@@ -507,13 +507,14 @@ var UI = (function () {
   /* ---------------- 결과 ---------------- */
   function renderResult(win, d) {
     var S = G.state;
+    var zoneNo = Math.min(3, S.zone + 1), zi = zoneNo - 1;
     showScreen('result');
     el.resTitle.textContent = win ? '대항해 완주!' : '침몰';
     el.resTitle.classList.toggle('win', !!win);
-    el.resSub.textContent = (S.zone % 3 + 1) + '해역 · ' + D.ZONES[S.zone % 3].name + ' · ' + fmtTime(S.runTime);
+    el.resSub.textContent = zoneNo + '해역 · ' + D.ZONES[zi].name + ' · ' + fmtTime(S.runTime);
     var earned = d.earned != null ? d.earned : S.gold;
     var rows = [
-      ['도달 해역', (S.zone + 1) + '해역 · ' + D.ZONES[S.zone % 3].name],
+      ['도달 해역', zoneNo + '해역 · ' + D.ZONES[zi].name],
       ['항해 시간', fmtTime(S.runTime)],
       ['격침한 적', d.kills + '척'],
       ['선체 등급', 'Lv ' + (d.level || S.level) + ' · ' + (S.ship ? S.ship.name : '슬루프')],

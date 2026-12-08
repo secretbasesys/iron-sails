@@ -142,7 +142,7 @@ var G = (function () {
     if (S.ship) meta.stat.hullMax = Math.max(meta.stat.hullMax || 1, D.HULLS.indexOf(S.ship) + 1);
     if (S.mode === 'daily') {
       var b = meta.daily.best;
-      var cand = { zone: S.zone + 1, time: Math.floor(S.runTime), kills: S.kills, gold: Math.round(S.gold) };
+      var cand = { zone: Math.min(3, S.zone + 1), time: Math.floor(S.runTime), kills: S.kills, gold: Math.round(S.gold) };
       if (!b || cand.zone > b.zone || (cand.zone === b.zone && cand.time > b.time)) meta.daily.best = cand;
     }
     D.saveMeta();
@@ -465,7 +465,7 @@ var G = (function () {
     var earned = Math.round(S.gold + (S.zone) * 40);
     meta.gold += earned;
     meta.best.runs++;
-    meta.best.zone = Math.max(meta.best.zone, S.zone + 1);
+    meta.best.zone = Math.max(meta.best.zone, Math.min(3, S.zone + 1));
     meta.best.time = Math.max(meta.best.time, Math.floor(S.runTime));
     meta.best.kills = Math.max(meta.best.kills, S.kills);
     if (S.zone >= 3) meta.endless = true;
@@ -489,7 +489,7 @@ var G = (function () {
     var reward = D.ZONES[S.zone % 3].reward + Math.round(S.zone * 40);
     S.gold += Math.round(reward / 3);
     var zclear = S.zone + 1;
-    meta.best.boss = Math.max(meta.best.boss, zclear);
+    meta.best.boss = Math.max(meta.best.boss, Math.min(3, zclear));
     if (zclear >= 3) meta.endless = true;
     meta.stat.bossKills = meta.stat.bossKills || {};
     meta.stat.bossKills[S.zone % 3] = 1;

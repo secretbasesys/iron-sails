@@ -40,14 +40,11 @@ def steer_to(pg, ang, w, h, hold=140):
 
 
 def clear_levels(pg):
-    for _ in range(10):
+    for _ in range(12):
         if pg.evaluate("IS.state().screen") != "level":
             break
-        try:
-            pg.click("#cardList .card:first-child", timeout=2500)
-        except Exception:
-            break
-        pg.wait_for_timeout(140)
+        pg.evaluate("IS.debug.choose(0)")
+        pg.wait_for_timeout(120)
 
 
 def play(pg, secs, w, h, tag=""):
