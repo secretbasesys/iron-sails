@@ -1,0 +1,1369 @@
+/* ===================================================================
+   IRON SAILS — game.js
+   시뮬레이션: 조타·자동 현측 사격·적 함대·보스·레벨업·해역·조선소
+   =================================================================== */
+'use strict';
+
+var G = (function () {
+  var TAU = Math.PI * 2;
+  var clamp = D.clamp, lerp = D.lerp, rand = D.rand, angDiff = D.angDiff, dist = D.dist;
+  var S = null;
+  var meta = null;
+  var listeners = {};
+
+  function on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
+  function emit(ev, a) { (listeners[ev] || []).forEach(function (f) { try { f(a); } catch (e) { } }); }
+
+  /* ---------------- 상태 ---------------- */
+  function blank() {
+    return {
+      screen: 'title', mode: 'campaign', captain: 'jack', zone: 0, zoneT: 0, zoneLen: 240,
+      phase: 'sail', boss: null, pendingBoss: 0,
+      player: null, enemies: [], bullets: [], ebullets: [], pickups: [], fx: [], escorts: [],
+      warns: [], rocks: [], wep: {}, pas: {}, evo: {},
+      level: 1, xp: 0, xpNeed: 5, gold: 0, kills: 0, elapsed: 0, runTime: 0,
+      cam: { x: 0, y: 0, shake: 0, sx: 0, sy: 0, zoom: 1 },
+      input: { dx: 0, dy: 0, active: false, ram: false },
+      spawnT: 0, wave: 0, firstBossSeen: false,
+      pendingLevels: 0, cardSet: [], rerolled: 0, paused: false,
+      stats: null, ship: null, hintT: 9, coach: {}, lastHull: 0,
+      dmgFlash: 0, healFlash: 0, endless: 0
+    };
+  }
+
+  function newState() { S = blank(); return S; }
+
+  /* ---------------- 파생 수치 ---------------- */
+  function yardLv(id) { return (meta.up && meta.up[id]) || 0; }
+  function capPerk(key) { var c = D.CAPTAINS[S.captain]; return (c && c.perk && c.perk[key]) || 0; }
+
+  function recalc() {
+    var p = S.player; if (!p) return;
+    var hull = D.hullFor(S.level);
+    var s = {};
+    s.dmg = 1 + 0.15 * (S.pas.powder || 0) + 0.04 * yardLv('powder') + (hull.dmg || 0);
+    s.rate = 1 + 0.12 * (S.pas.gunner || 0) + 0.03 * yardLv('gunner');
+    s.speed = 1 + 0.07 * (S.pas.sail || 0) + 0.02 * yardLv('sail');
+    s.turn = 1 + 0.08 * (S.pas.sail || 0);
+    s.hpBonus = 18 * (S.pas.oak || 0) + 14 * yardLv('hull');
+    s.magnet = 138 * (1 + 0.35 * (S.pas.magnet || 0)) * (1 + 0.20 * yardLv('magnet'));
+    s.ramMul = (1 + 0.4 * (S.pas.ramplate || 0));
+    s.ramCd = 4.4 * (1 - 0.08 * (S.pas.ramplate || 0));
+    if (S.captain === 'jack') s.dmgW = { broadside: 1.2 };
+    if (S.captain === 'lina') { s.speed = 1.12; s.dmgW = { harpoon: 1.2 }; }
+    if (S.captain === 'bram') { s.hpBonus += 30; s.ramMul *= 1.5; }
+    var prevMax = p.baseMax;
+    var base = 152 + hull.hp + s.hpBonus;
+    p.maxHp = Math.round(base);
+    if (prevMax && p.maxHp > prevMax) p.hp += (p.maxHp - prevMax);
+    p.baseMax = p.maxHp;
+    p.hp = Math.min(p.hp, p.maxHp);
+    S.stats = s;
+    S.ship = hull;
+    var want = hull.sprite;
+    if (p.sprite !== want) {
+      p.sprite = want;
+      p.r = 16 + hull.w * 0.10;
+    }
+  }
+
+  function dmgMul(wid) {
+    var s = S.stats || { dmg: 1 };
+    var m = s.dmg;
+    if (s.dmgW && s.dmgW[wid]) m *= s.dmgW[wid];
+    return m;
+  }
+
+  /* ---------------- 시작 ---------------- */
+  function startRun(mode, captain) {
+    newState();
+    meta = D.M;
+    S.mode = mode || 'campaign';
+    S.captain = captain || 'jack';
+    S.endless = mode === 'endless';
+    S.screen = 'play';
+    var c = D.CAPTAINS[S.captain];
+    var hull = D.hullFor(1 + yardLv('level'));
+    var lvl = 1 + yardLv('level');
+    S.level = lvl;
+    S.player = {
+      x: 0, y: 0, angle: -Math.PI / 2, speed: 0, vx: 0, vy: 0,
+      hp: 140, baseMax: 0, maxHp: 140, r: 22,
+      sideCd: { l: 0, r: 0 }, invuln: 1.0, ramCd: 0, ramT: 0, ramDir: 0,
+      hurtT: 0, sprite: hull.sprite, bob: Math.random() * 10, trail: [], wakeT: 0,
+      recoil: 0, muzzle: [], burnTick: 0
+    };
+    S.cam.x = 0; S.cam.y = 0;
+    // 시작 무기
+    var st = c ? c.start : 'broadside';
+    if (st === 'ram') { S.wep.broadside = 1; S.pas.ramplate = 1; }
+    else if (st === 'harpoon') { S.wep.harpoon = 1; S.wep.broadside = 1; }
+    else { S.wep.broadside = 1; }
+    if (yardLv('escort')) S.wep.escort = 1;
+    S.gold = 25 * yardLv('start');
+    recalc();
+    S.player.hp = S.player.maxHp;
+    spawnEscorts();
+    initZone(0);
+    emit('state');
+    return S;
+  }
+
+  function initZone(zi) {
+    S.zone = zi;
+    var z = D.ZONES[zi % D.ZONES.length];
+    S.zoneDef = z;
+    S.zoneT = z.time * (S.endless && zi >= 3 ? 0.7 : 1);
+    S.zoneLen = S.zoneT;
+    S.zoneMax = z.time;
+    S.phase = 'sail';
+    S.boss = null;
+    S.pendingBoss = 0;
+    S.enemies.length = 0; S.ebullets.length = 0; S.warns.length = 0; S.bullets.length = 0;
+    S.spawnT = 0.35; S.wave = 0;
+    genRocks();
+    var pp = S.player;
+    if (pp) {
+      for (var q = 0; q < 4; q++) {
+        var qa = rand(0, TAU), qd = rand(250, 360);
+        var qe = spawnEnemy(q < 3 ? 'sloop' : 'ram', pp.x + Math.cos(qa) * qd, pp.y + Math.sin(qa) * qd, false);
+        qe.spawnT = 0.25;
+      }
+    }
+    A.setMood('sail');
+    banner(z.name, (zi % 3 + 1) + '해역 · ' + z.en);
+    toast(z.desc, 'good', 3.4);
+    if (S.player) { S.player.invuln = Math.max(S.player.invuln, 1.4); }
+    emit('zone', z);
+  }
+
+  function genRocks() {
+    S.rocks.length = 0;
+    var zdef = D.ZONES[S.zone % 3];
+    var seed = (S.zone + 1) * 9173;
+    var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(seed);
+    var n = 17;
+    for (var i = 0; i < n; i++) {
+      var a = rnd() * TAU, r = 380 + rnd() * 2100;
+      S.rocks.push({
+        x: Math.cos(a) * r, y: Math.sin(a) * r,
+        r: 26 + rnd() * 34, rot: rnd() * TAU,
+        kind: S.zone % 3 === 2 ? (rnd() < 0.5 ? 'ice' : 'rock') : 'rock',
+        seed: rnd() * 100
+      });
+    }
+  }
+
+  function spawnEscorts() {
+    S.escorts.length = 0;
+    if (!S.wep.escort) return;
+    var n = S.evo.escort ? 2 : 1;
+    for (var i = 0; i < n; i++) {
+      S.escorts.push({
+        x: S.player.x + Math.cos(i * Math.PI) * 90, y: S.player.y + Math.sin(i * Math.PI) * 90,
+        angle: 0, cd: 1.2 + i * 0.4, side: i ? -1 : 1, orbit: i * Math.PI, phase: rand(0, 6)
+      });
+    }
+  }
+
+  /* ---------------- 입력 ---------------- */
+  function setInput(dx, dy, active) {
+    S.input.dx = dx; S.input.dy = dy; S.input.active = !!active;
+  }
+  function pressRam() {
+    var p = S.player;
+    if (!p || S.screen !== 'play' || S.phase === 'clear') return;
+    if (p.ramCd > 0) return;
+    p.ramCd = (S.stats ? S.stats.ramCd : 4.4);
+    p.ramT = 0.42;
+    for (var ri = 0; ri < S.enemies.length; ri++) S.enemies[ri].ramHit = false;
+    if (S.boss) S.boss.ramHit = false;
+    p.ramDir = p.angle;
+    p.invuln = Math.max(p.invuln, 0.5);
+    p.speed = Math.max(p.speed, 330);
+    A.ram();
+    addShake(6);
+    for (var i = 0; i < 14; i++) {
+      var a = p.angle + Math.PI + rand(-0.6, 0.6);
+      S.fx.push({ x: p.x + Math.cos(p.angle) * 24, y: p.y + Math.sin(p.angle) * 24, vx: Math.cos(a) * rand(60, 200), vy: Math.sin(a) * rand(60, 200), life: .5, max: .5, r: rand(2, 5), c: '#dff9ff', k: 'foam' });
+    }
+    emit('ram');
+  }
+
+  /* ---------------- 유틸 ---------------- */
+  function addShake(v) { S.cam.shake = Math.min(18, S.cam.shake + v); }
+  function banner(text, small) { emit('banner', { text: text, small: small || '' }); }
+  function toast(text, cls, dur) { emit('toast', { text: text, cls: cls || '', dur: dur || 2.2 }); }
+  function coach(key, text, dur) {
+    if (S.coach[key]) return;
+    S.coach[key] = 1;
+    emit('coach', { text: text, dur: dur || 4 });
+  }
+  function floatText(x, y, txt, c) {
+    S.fx.push({ x: x, y: y - 10, vx: rand(-8, 8), vy: -42, life: .8, max: .8, text: txt, c: c || '#fff', k: 'text' });
+  }
+
+  function nearestEnemy(x, y, maxD, minD) {
+    var best = null, bd = maxD == null ? 1e9 : maxD;
+    for (var i = 0; i < S.enemies.length; i++) {
+      var e = S.enemies[i];
+      if (e.dead) continue;
+      var d = dist(x, y, e.x, e.y);
+      if (d < bd && d > (minD || 0)) { bd = d; best = e; }
+    }
+    if (S.boss && !S.boss.dead) {
+      var db = dist(x, y, S.boss.x, S.boss.y) - S.boss.r * 0.5;
+      if (db < bd) { best = S.boss; }
+    }
+    return best;
+  }
+
+  /* ---------------- 피해 ---------------- */
+  function hurtEnemy(e, dmg, opts) {
+    if (!e || e.dead) return;
+    opts = opts || {};
+    var crit = !opts.nocrit && Math.random() < 0.12;
+    var d = dmg * (crit ? 1.8 : 1);
+    e.hp -= d;
+    e.hitT = 0.12;
+    if (crit) floatText(e.x, e.y, Math.round(d) + '!', '#ffe08a');
+    if (opts.burn) e.burn = Math.max(e.burn || 0, 2.2);
+    if (opts.slow) e.slow = Math.max(e.slow || 0, 1.2);
+    if (e.hp <= 0) killEnemy(e, opts);
+    else A.hit();
+  }
+
+  function killEnemy(e, opts) {
+    if (e.dead) return;
+    e.dead = true;
+    var isBoss = (e === S.boss);
+    if (!isBoss) S.kills++;
+    var g = Math.round(((e.def && e.def.gold) || (isBoss ? 60 : 8)) * (e.elite ? 2.6 : 1) * (S.endless && S.zone > 2 ? 1.3 : 1));
+    var xp = ((e.def && e.def.xp) || (isBoss ? 20 : 2)) * (e.elite ? 2.5 : 1);
+    // 금화 조각 + 경험치 구슬
+    var pieces = Math.min(5, 1 + Math.floor(g / 7));
+    for (var i = 0; i < pieces; i++) {
+      var a = rand(0, TAU), sp = rand(30, 110);
+      S.pickups.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k: 'coin', v: Math.max(1, Math.round(g / pieces)), xp: xp / pieces, life: 18, t: rand(0, 6) });
+    }
+    if (!isBoss && Math.random() < 0.055) S.pickups.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: 0, vy: 0, k: 'heal', v: 0, xp: 0, life: 14, t: 0 });
+    if (e.elite) {
+      S.pickups.push({ x: e.x, y: e.y, vx: 0, vy: 0, k: 'chest', v: Math.round(g * 1.2), xp: 6, life: 30, t: 0 });
+    }
+    // 폭발 연출
+    boom(e.x, e.y, e.def ? e.def.w * 0.35 : 20, e.kind === 'fire');
+    e.sinkT = 0.9;
+    for (var j = 0; j < 8; j++) {
+      var aa = rand(0, TAU);
+      S.fx.push({ x: e.x, y: e.y, vx: Math.cos(aa) * rand(20, 90), vy: Math.sin(aa) * rand(20, 90), life: rand(.4, .9), max: .9, r: rand(2, 4), c: '#d8b184', k: 'wood', rot: rand(0, 6) });
+    }
+    if (S.boss === e) onBossDown();
+  }
+
+  function boom(x, y, r, fire) {
+    addShake(Math.min(9, r * 0.18));
+    S.fx.push({ x: x, y: y, life: .45, max: .45, r: r, k: 'ring', c: fire ? '#ffb066' : '#fff3c4' });
+    S.fx.push({ x: x, y: y, life: .6, max: .6, r: r * .8, k: 'ring', c: '#bff6ff' });
+    for (var i = 0; i < 12; i++) {
+      var a = rand(0, TAU), sp = rand(40, 180);
+      S.fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.3, .7), max: .7, r: rand(2, 6), c: fire ? (i % 2 ? '#ff7a3d' : '#ffd166') : (i % 2 ? '#f6fbff' : '#9adcf0'), k: 'spark' });
+    }
+  }
+
+  function hurtPlayer(dmg, src) {
+    var p = S.player;
+    if (!p || p.invuln > 0 || S.screen !== 'play') return;
+    if (p.ramT > 0) return;
+    p.hp -= dmg;
+    p.hurtT = 0.28;
+    p.invuln = 0.55;
+    S.dmgFlash = 0.25;
+    addShake(7);
+    A.hurt();
+    if (p.hp <= 0) { p.hp = 0; sink(); }
+  }
+
+  function sink() {
+    if (S.screen === 'result') return;
+    S.screen = 'result';
+    var earned = Math.round(S.gold + (S.zone) * 40);
+    meta.gold += earned;
+    meta.best.runs++;
+    meta.best.zone = Math.max(meta.best.zone, S.zone + 1);
+    meta.best.time = Math.max(meta.best.time, Math.floor(S.runTime));
+    meta.best.kills = Math.max(meta.best.kills, S.kills);
+    if (S.zone >= 3) meta.endless = true;
+    D.saveMeta();
+    A.boom();
+    A.setMood('port');
+    for (var i = 0; i < 30; i++) {
+      var a = rand(0, TAU), sp = rand(30, 180);
+      S.fx.push({ x: S.player.x, y: S.player.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.5, 1.2), max: 1.2, r: rand(2, 6), c: '#cfe9f7', k: 'spark' });
+    }
+    emit('sink', { earned: earned, zone: S.zone, time: S.runTime, kills: S.kills, level: S.level });
+  }
+
+  function onBossDown() {
+    var b = S.boss;
+    boom(b.x, b.y, 90, b.kind === 'volcano');
+    addShake(18);
+    A.boom(); A.win();
+    S.phase = 'clear';
+    var reward = D.ZONES[S.zone % 3].reward + Math.round(S.zone * 40);
+    S.gold += Math.round(reward / 3);
+    var zclear = S.zone + 1;
+    meta.best.boss = Math.max(meta.best.boss, zclear);
+    if (zclear >= 3) meta.endless = true;
+    D.saveMeta();
+    S.lastBossTime = Math.round(S.runTime - (S.bossStart || S.runTime));
+    if (S.bossLog && S.bossLog.length) S.bossLog[S.bossLog.length - 1].dur = S.lastBossTime;
+    banner('해역 돌파!', D.ZONES[S.zone % 3].name + '의 주인을 격침했습니다');
+    S.pendingBoss = 3.6;
+    for (var i = 0; i < 20; i++) {
+      var a = rand(0, TAU), r = rand(30, 130);
+      S.pickups.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: 0, vy: 0, k: 'coin', v: 8, xp: 6, life: 40, t: rand(0, 6) });
+    }
+    S.pickups.push({ x: b.x, y: b.y, vx: 0, vy: 0, k: 'chest', v: 70, xp: 14, life: 60, t: 0 });
+    emit('bossdown', b);
+  }
+
+  /* ---------------- 적 생성 ---------------- */
+  function spawnEnemy(type, x, y, elite) {
+    var def = D.ENEMIES[type] || D.ENEMIES.sloop;
+    var zscale = 1 + S.zone * 0.6 + (S.endless && S.zone > 2 ? (S.zone - 2) * 0.2 : 0);
+    var e = {
+      type: type, def: def, x: x, y: y, angle: rand(0, TAU), speed: 0,
+      hp: def.hp * zscale * (elite ? 2.4 : 1), maxHp: def.hp * zscale * (elite ? 2.4 : 1),
+      r: def.r * (elite ? 1.35 : 1), w: def.w * (elite ? 1.3 : 1), kind: def.kind, elite: !!elite,
+      cd: rand(0.8, 2.2), state: 'approach', stateT: 0, hitT: 0, burn: 0, slow: 0, dead: false,
+      sinkT: 0, wander: rand(-1, 1), tint: S.zone % 3 === 2 ? '#a9f4ff' : null, spawnT: 0.5,
+      targetAngle: rand(0, TAU), chargeT: 0, ink: 0
+    };
+    S.enemies.push(e);
+    return e;
+  }
+
+  function pickType() {
+    var z = D.ZONES[S.zone % 3];
+    var list = z.enemies;
+    return list[(Math.random() * list.length) | 0];
+  }
+
+  function spawnWave() {
+    var z = D.ZONES[S.zone % 3];
+    var t = S.zoneT / S.zoneMax;
+    var p = S.player;
+    var n = 2 + Math.floor((1 - t) * 2.5) + Math.floor(S.zone * 0.5);
+    var cap = 26 + S.zone * 5;
+    for (var i = 0; i < n && S.enemies.length < cap; i++) {
+      var a = rand(0, TAU), r = rand(520, 760);
+      var e = spawnEnemy(pickType(), p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, false);
+      e.spawnT = 0.6;
+    }
+    S.wave++;
+    // 정예
+    if (S.wave % 4 === 0 && S.enemies.length < cap) {
+      var aa = rand(0, TAU);
+      var el = spawnEnemy(pickType(), p.x + Math.cos(aa) * 720, p.y + Math.sin(aa) * 720, true);
+      el.spawnT = 0.6;
+    }
+    if (S.wave === 3) emit('wavepulse');
+  }
+
+  function spawnBoss() {
+    var z = D.ZONES[S.zone % 3];
+    var def = D.BOSSES[z.boss];
+    var p = S.player;
+    var a = rand(0, TAU);
+    var b = {
+      type: z.boss, def: def, x: p.x + Math.cos(a) * 410, y: p.y + Math.sin(a) * 410,
+      angle: Math.atan2(p.y - (p.y + Math.sin(a) * 520), p.x - (p.x + Math.cos(a) * 520)),
+      hp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)), maxHp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)),
+      r: def.r, w: def.w, kind: def.kind, dead: false, hitT: 0, atk: 2.2, atkI: 0,
+      state: 'idle', stateT: 0, dashN: 0, burn: 0, slow: 0, sinkT: 0, elite: false,
+      targetAngle: 0, telegraph: [], tint: null
+    };
+    S.boss = b;
+    S.phase = 'boss';
+    S.bossStart = S.runTime;
+    (S.bossLog = S.bossLog || []).push({ zone: S.zone, t: S.runTime });
+    S.enemies.length = 0;
+    A.setMood('boss'); A.boss();
+    banner(def.name, def.title + ' · 보스전');
+    addShake(14);
+    emit('boss', b);
+    return b;
+  }
+
+  /* ---------------- 무기 ---------------- */
+  function weaponVolley(side) {
+    var p = S.player;
+    var lv = S.wep.broadside || 0;
+    if (!lv) return;
+    var hull = D.hullFor(S.level);
+    var ports = Math.min(4, hull.ports + (lv >= 4 ? 1 : 0));
+    var sideAng = p.angle + side * Math.PI / 2;
+    var range = 470;
+    // 사거리·각도 안에 적이 있는가
+    var target = null, bd = 1e9;
+    var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+    for (var i = 0; i < cand.length; i++) {
+      var e = cand[i]; if (!e || e.dead) continue;
+      var d = dist(p.x, p.y, e.x, e.y);
+      if (d > range) continue;
+      var ang = Math.atan2(e.y - p.y, e.x - p.x);
+      if (Math.abs(angDiff(sideAng, ang)) > 0.95) continue;
+      if (d < bd) { bd = d; target = e; }
+    }
+    if (!target) return;
+    var dmg = (14 + 4.5 * lv) * dmgMul('broadside');
+    var hell = !!S.evo.broadside;
+    p.sideCd[side > 0 ? 'r' : 'l'] = Math.max(0.34, (1.25 - 0.06 * lv) / S.stats.rate);
+    for (var k = 0; k < ports; k++) {
+      (function (k) {
+        var off = (ports === 1) ? 0 : (-1 + 2 * k / (ports - 1)) * (p.r * 0.7);
+        var px = p.x + Math.cos(sideAng) * (p.r * 0.92) + Math.cos(p.angle) * off;
+        var py = p.y + Math.sin(sideAng) * (p.r * 0.92) + Math.sin(p.angle) * off;
+        var ang = Math.atan2(target.y - py, target.x - px) + rand(-0.06, 0.06);
+        var sp = 560;
+        S.bullets.push({
+          x: px, y: py, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1.5,
+          dmg: dmg, r: hell ? 7 : 5, pierce: 0, hits: 0, k: hell ? 'hellfire' : 'ball', trail: [], max: 1.5
+        });
+        S.fx.push({ x: px, y: py, life: .22, max: .22, r: 9, k: 'muzzle', ang: sideAng, c: '#ffe6a0' });
+        S.fx.push({ x: px, y: py, vx: Math.cos(sideAng) * 60, vy: Math.sin(sideAng) * 60, life: .6, max: .6, r: 8, k: 'smoke', c: '#cfd8dd' });
+      })(k);
+    }
+    // 반동
+    p.speed *= 0.86;
+    p.recoil = 0.18;
+    addShake(2.4 + ports * 0.7);
+    A.cannon(ports >= 3);
+    // 포구 섬광
+    for (var m = 0; m < 3; m++) {
+      S.fx.push({ x: p.x + Math.cos(sideAng) * (p.r + 6), y: p.y + Math.sin(sideAng) * (p.r + 6), vx: Math.cos(sideAng) * rand(80, 180), vy: Math.sin(sideAng) * rand(80, 180), life: .2, max: .2, r: rand(3, 6), c: '#ffd166', k: 'spark' });
+    }
+  }
+
+  function swivelFire() {
+    var p = S.player, lv = S.wep.swivel || 0;
+    if (!lv) return;
+    var t = nearestEnemy(p.x, p.y, 380);
+    if (!t) return;
+    p.swivelCd = Math.max(0.12, (0.66 - 0.05 * lv) / S.stats.rate);
+    var n = S.evo.swivel ? 2 : 1 + Math.floor((lv - 1) / 2);
+    for (var i = 0; i < n; i++) {
+      var ang = Math.atan2(t.y - p.y, t.x - p.x) + (n > 1 ? (i - (n - 1) / 2) * 0.12 : 0) + rand(-0.04, 0.04);
+      var sp = 640;
+      S.bullets.push({
+        x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        life: 1.3, dmg: (8 + 2.5 * lv) * dmgMul('swivel'), r: 4, pierce: 0, hits: 0, k: S.evo.swivel ? 'gatling' : 'swivel', homing: 0.06, target: t, trail: [], max: 1.3
+      });
+    }
+    A.cannon(false);
+  }
+
+  function harpoonFire() {
+    var p = S.player, lv = S.wep.harpoon || 0;
+    if (!lv) return;
+    var t = nearestEnemy(p.x, p.y, 460);
+    if (!t) return;
+    p.harpoonCd = Math.max(0.8, (2.05 - 0.12 * lv) / S.stats.rate);
+    var ang = Math.atan2(t.y - p.y, t.x - p.x);
+    S.bullets.push({
+      x: p.x + Math.cos(ang) * 22, y: p.y + Math.sin(ang) * 22, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520,
+      life: 1.4, dmg: (20 + 6 * lv) * dmgMul('harpoon'), r: 6, pierce: S.evo.harpoon ? 3 : 1, hits: 0,
+      k: 'harpoon', chain: S.evo.harpoon ? 5 : 2 + Math.floor(lv / 2), target: t, trail: [], max: 1.4, ang: ang
+    });
+    A.cannon(false);
+  }
+
+  function mortarFire() {
+    var p = S.player, lv = S.wep.mortar || 0;
+    if (!lv) return;
+    var t = nearestEnemy(p.x, p.y, 640);
+    if (!t) return;
+    p.mortarCd = Math.max(1.1, (2.6 - 0.14 * lv) / S.stats.rate);
+    var d = dist(p.x, p.y, t.x, t.y);
+    var tx = t.x + (t.vx || 0) * 0.4, ty = t.y + (t.vy || 0) * 0.4;
+    S.warns.push({
+      x: tx, y: ty, r: 64 + 8 * lv, t: 0.95, max: 0.95, k: 'mortar',
+      dmg: (24 + 8 * lv) * dmgMul('mortar'), pull: !!S.evo.mortar
+    });
+    S.fx.push({ x: p.x, y: p.y, life: .3, max: .3, r: 10, k: 'muzzle', ang: p.angle - Math.PI / 2, c: '#ffd166' });
+    A.cannon(false);
+  }
+
+  function flameTick(dt) {
+    var p = S.player, lv = S.wep.flame || 0;
+    if (!lv) return;
+    p.flameCd = (p.flameCd || 0) - dt;
+    var len = 118 + 14 * lv, half = 0.55;
+    if (p.flameCd <= 0) {
+      p.flameCd = 0.2 / S.stats.rate;
+      var dmg = (4 + 1.6 * lv) * dmgMul('flame');
+      var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+      for (var i = 0; i < cand.length; i++) {
+        var e = cand[i]; if (!e || e.dead || e.spawnT > 0) continue;
+        var d = dist(p.x, p.y, e.x, e.y);
+        if (d > len + e.r) continue;
+        var ang = Math.atan2(e.y - p.y, e.x - p.x);
+        if (Math.abs(angDiff(p.angle, ang)) > half) continue;
+        hurtEnemy(e, dmg, { burn: true, nocrit: true });
+      }
+      // 불꽃 파티클
+      for (var k = 0; k < 2; k++) {
+        var a2 = p.angle + rand(-half, half);
+        S.fx.push({ x: p.x + Math.cos(a2) * 26, y: p.y + Math.sin(a2) * 26, vx: Math.cos(a2) * rand(130, 230), vy: Math.sin(a2) * rand(130, 230), life: .3, max: .3, r: rand(3, 7), c: Math.random() < .5 ? '#ff7a3d' : '#ffd166', k: 'fire' });
+      }
+    }
+    if (S.evo.flame) {
+      p.magmaT = (p.magmaT || 0) + dt;
+      if (p.magmaT > 0.35) {
+        p.magmaT = 0;
+        S.warns.push({ x: p.x - Math.cos(p.angle) * 26, y: p.y - Math.sin(p.angle) * 26, r: 34, t: 3.2, max: 3.2, k: 'magma', dmg: (5 + lv) * dmgMul('flame'), tick: 0, friendly: true, permanent: true });
+      }
+    }
+  }
+
+  function escortTick(dt) {
+    if (!S.wep.escort) return;
+    var p = S.player;
+    for (var i = 0; i < S.escorts.length; i++) {
+      var s = S.escorts[i];
+      s.orbit += dt * 0.45 * (i % 2 ? -1 : 1);
+      var tx = p.x + Math.cos(s.orbit + p.angle) * 74, ty = p.y + Math.sin(s.orbit + p.angle) * 74;
+      s.x = lerp(s.x, tx, Math.min(1, dt * 3.2));
+      s.y = lerp(s.y, ty, Math.min(1, dt * 3.2));
+      s.angle = Math.atan2(p.y - s.y, p.x - s.x) * 0.2 + (p.angle);
+      s.cd -= dt;
+      if (s.cd <= 0) {
+        var t = nearestEnemy(s.x, s.y, 340);
+        if (t) {
+          s.cd = Math.max(0.35, (1.05 - (S.wep.escort - 1) * 0.1) / S.stats.rate);
+          var ang = Math.atan2(t.y - s.y, t.x - s.x);
+          S.bullets.push({ x: s.x, y: s.y, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, life: 1.1, dmg: (7 + 2 * S.wep.escort) * dmgMul('escort'), r: 4, pierce: 0, hits: 0, k: 'escort', trail: [], max: 1.1 });
+          A.cannon(false);
+        } else s.cd = 0.3;
+      }
+    }
+  }
+
+  /* ---------------- 레벨업 ---------------- */
+  function xpNeed(lv) { return Math.round(3 + lv * 3.2 + Math.pow(lv, 1.4)); }
+
+  function gainXp(v) {
+    S.xp += v;
+    while (S.xp >= S.xpNeed) {
+      S.xp -= S.xpNeed;
+      S.level++;
+      S.xpNeed = xpNeed(S.level);
+      S.pendingLevels++;
+      var newHull = D.hullFor(S.level);
+      if (newHull !== S.ship) {
+        recalc();
+        banner(newHull.name + ' 진화!', '선체가 커지고 포문이 늘었습니다');
+        S.player.hp = Math.min(S.player.maxHp, S.player.hp + 30);
+        A.evo(); addShake(8);
+        for (var i = 0; i < 24; i++) {
+          var a = rand(0, TAU);
+          S.fx.push({ x: S.player.x, y: S.player.y, vx: Math.cos(a) * rand(60, 190), vy: Math.sin(a) * rand(60, 190), life: rand(.4, .9), max: .9, r: rand(2, 5), c: '#ffe08a', k: 'spark' });
+        }
+      }
+    }
+    if (S.pendingLevels > 0 && S.screen === 'play') openLevel();
+  }
+
+  function evoReady(wid) {
+    var w = D.WEAPONS[wid];
+    if (!w || S.evo[wid]) return false;
+    if ((S.wep[wid] || 0) < w.max) return false;
+    return (S.pas[w.evoPassive] || 0) >= 2;
+  }
+
+  function buildCards() {
+    var pool = [];
+    Object.keys(D.WEAPONS).forEach(function (id) {
+      if (evoReady(id)) {
+        pool.push({ t: 'evo', id: id, weight: 6 });
+      } else if ((S.wep[id] || 0) > 0 && (S.wep[id] || 0) < D.WEAPONS[id].max) {
+        pool.push({ t: 'wep', id: id, weight: 5 });
+      } else if (!S.wep[id]) {
+        pool.push({ t: 'wep', id: id, weight: 2 });
+      }
+    });
+    Object.keys(D.PASSIVES).forEach(function (id) {
+      if ((S.pas[id] || 0) < D.PASSIVES[id].max) pool.push({ t: 'pas', id: id, weight: (S.pas[id] || 0) > 0 ? 4 : 2.2 });
+    });
+    // 가중 추첨 3장
+    var out = [], guard = 0;
+    var wsum = function (arr) { return arr.reduce(function (a, b) { return a + b.weight; }, 0); };
+    while (out.length < 3 && guard++ < 80) {
+      var w = wsum(pool);
+      var r = Math.random() * w, acc = 0, sel = pool[0];
+      for (var i = 0; i < pool.length; i++) { acc += pool[i].weight; if (r <= acc) { sel = pool[i]; break; } }
+      var key = sel.t + sel.id;
+      if (!out.some(function (o) { return o.t + o.id === key; })) out.push(sel);
+    }
+    // 체력이 낮으면 수리 카드
+    if (S.player.hp < S.player.maxHp * 0.45) out[2] = { t: 'heal', id: 'heal' };
+    S.cardSet = out;
+    return out;
+  }
+
+  function openLevel() {
+    S.screen = 'level';
+    S.paused = true;
+    A.level();
+    buildCards();
+    emit('level', { level: S.level, cards: S.cardSet });
+  }
+
+  function chooseCard(idx) {
+    var c = S.cardSet[idx];
+    if (!c) return false;
+    if (c.t === 'wep') {
+      S.wep[c.id] = (S.wep[c.id] || 0) + 1;
+    } else if (c.t === 'pas') {
+      S.pas[c.id] = (S.pas[c.id] || 0) + 1;
+      recalc();
+    } else if (c.t === 'evo') {
+      S.evo[c.id] = 1;
+      S.wep[c.id] = D.WEAPONS[c.id].max;
+      if (c.id === 'escort') spawnEscorts();
+      A.evo();
+      banner(D.EVOLUTIONS[D.WEAPONS[c.id].evo].name, '진화 완료');
+      addShake(6);
+    } else if (c.t === 'heal') {
+      S.player.hp = Math.min(S.player.maxHp, S.player.hp + Math.round(S.player.maxHp * 0.45));
+      A.coin();
+    }
+    if (c.t === 'wep' && evoReady(c.id)) toast(D.WEAPONS[c.id].name + ' 최대 — 대응 패시브 보유 중!', 'good', 3);
+    recalc();
+    S.pendingLevels--;
+    if (S.pendingLevels > 0) { buildCards(); return true; }
+    S.pendingLevels = 0;
+    S.screen = 'play';
+    S.paused = false;
+    emit('resume');
+    return true;
+  }
+
+  function reroll() {
+    if (S.gold < 20) return false;
+    if (S.rerolled >= 4) return false;
+    S.gold -= 20; S.rerolled++;
+    buildCards();
+    emit('level', { level: S.level, cards: S.cardSet });
+    return true;
+  }
+
+  /* ---------------- 업데이트 ---------------- */
+  function update(dt) {
+    if (!S) return;
+    if (S.screen !== 'play') {
+      // 결과 화면에서도 fx는 조금씩
+      if (S.screen === 'result') { stepFx(dt); }
+      return;
+    }
+    if (S.paused) return;
+    S.elapsed += dt;
+    S.runTime += dt;
+    var p = S.player;
+    if (!p) return;
+
+    /* --- 조타 --- */
+    var input = S.input;
+    var maxSpd = (176 + S.zone * 2) * (S.stats ? S.stats.speed : 1);
+    var turnRate = 2.5 * (S.stats ? S.stats.turn : 1);
+    if (input.active && (input.dx || input.dy)) {
+      var want = Math.atan2(input.dy, input.dx);
+      var diff = angDiff(p.angle, want);
+      var turn = clamp(diff, -turnRate * dt, turnRate * dt);
+      p.angle += turn;
+      // 너무 반대로 틀면 속도가 줄어드는 돛 배 느낌
+      var align = Math.cos(angDiff(p.angle, want));
+      var tgt = maxSpd * (0.55 + 0.45 * Math.max(0, align));
+      p.speed = lerp(p.speed, tgt, Math.min(1, dt * 2.0));
+    } else {
+      p.speed = lerp(p.speed, maxSpd * 0.42, Math.min(1, dt * 1.1));
+    }
+    if (p.ramT > 0) {
+      p.ramT -= dt;
+      p.angle = p.ramDir;
+      p.speed = Math.max(p.speed, 420);
+      ramHitCheck();
+    }
+    p.speed = clamp(p.speed, 0, 480);
+    p.x += Math.cos(p.angle) * p.speed * dt;
+    p.y += Math.sin(p.angle) * p.speed * dt;
+    // 돌진 무적/쿨
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.hurtT = Math.max(0, p.hurtT - dt);
+    p.ramCd = Math.max(0, p.ramCd - dt);
+    p.recoil = Math.max(0, p.recoil - dt);
+    S.dmgFlash = Math.max(0, S.dmgFlash - dt);
+    // 참나무 회복
+    if (S.pas.oak) p.hp = Math.min(p.maxHp, p.hp + 0.4 * S.pas.oak * dt);
+    // 항적
+    p.wakeT -= dt;
+    if (p.wakeT <= 0 && p.speed > 20) {
+      p.wakeT = 0.05;
+      var back = p.angle + Math.PI;
+      S.fx.push({ x: p.x + Math.cos(back) * p.r * 0.8, y: p.y + Math.sin(back) * p.r * 0.8, vx: Math.cos(back) * 12, vy: Math.sin(back) * 12, life: 1.3, max: 1.3, r: p.r * 0.5, c: '#e8fbff', k: 'wake', ang: p.angle });
+    }
+    // 이물 물보라
+    p.bowT = (p.bowT || 0) - dt;
+    if (p.bowT <= 0 && p.speed > 100) {
+      p.bowT = 0.08;
+      var k2 = p.speed / 300;
+      for (var bside = -1; bside <= 1; bside += 2) {
+        var ba = p.angle + bside * 0.5;
+        S.fx.push({ x: p.x + Math.cos(p.angle) * p.r * 0.9 + Math.cos(ba) * p.r * 0.3, y: p.y + Math.sin(p.angle) * p.r * 0.9 + Math.sin(ba) * p.r * 0.3, vx: Math.cos(ba) * 40 * k2, vy: Math.sin(ba) * 40 * k2, life: .45, max: .45, r: 2 + 2 * k2, c: '#f2feff', k: 'foam' });
+      }
+    }
+
+    /* --- 무기 --- */
+    if (S.wep.broadside) {
+      p.sideCd.l -= dt; p.sideCd.r -= dt;
+      if (p.sideCd.l <= 0) weaponVolley(-1);
+      if (p.sideCd.r <= 0) weaponVolley(1);
+    }
+    if (S.wep.swivel) { p.swivelCd = (p.swivelCd || 0) - dt; if (p.swivelCd <= 0) swivelFire(); }
+    if (S.wep.harpoon) { p.harpoonCd = (p.harpoonCd || 0) - dt; if (p.harpoonCd <= 0) harpoonFire(); }
+    if (S.wep.mortar) { p.mortarCd = (p.mortarCd || 0) - dt; if (p.mortarCd <= 0) mortarFire(); }
+    if (S.wep.flame) flameTick(dt);
+    escortTick(dt);
+
+    /* --- 해역 진행 --- */
+    if (S.phase === 'sail') {
+      S.zoneT -= dt;
+      // 해역 초반 안내
+      if (S.hintT > 0) {
+        S.hintT -= dt;
+        if (S.hintT <= 5.4) coach('steer', '화면 아무 곳이나 끌어 항해 · 좌우 현측 자동 사격');
+        if (S.hintT <= 1.5) coach('ram', '오른쪽 아래 [돌격] — 무적 돌진으로 들이받으세요');
+      }
+      S.spawnT -= dt;
+      var waveGap = Math.max(1.15, 2.6 - (1 - S.zoneT / S.zoneMax) * 1.2);
+      if (S.spawnT <= 0) { spawnWave(); S.spawnT = waveGap; }
+      if (S.zoneT <= 0) {
+        S.zoneT = 0;
+        spawnBoss();
+      }
+    } else if (S.phase === 'clear') {
+      S.pendingBoss -= dt;
+      if (S.pendingBoss <= 0) {
+        S.zone++;
+        if (S.mode === 'campaign' && S.zone >= 3) {
+          // 캐мпе인 완주
+          S.gold += 200;
+          meta.gold += Math.round(S.gold);
+          meta.best.zone = Math.max(meta.best.zone, 3);
+          meta.best.time = Math.max(meta.best.time, Math.floor(S.runTime));
+          meta.best.kills = Math.max(meta.best.kills, S.kills);
+          meta.best.runs++;
+          meta.endless = true; D.saveMeta();
+          S.screen = 'result';
+          emit('victory', { zone: S.zone, time: S.runTime, kills: S.kills, level: S.level, earned: Math.round(S.gold) });
+          return;
+        }
+        initZone(S.zone);
+        S.player.hp = Math.min(S.player.maxHp, S.player.hp + S.player.maxHp * 0.25);
+      }
+    }
+
+    /* --- 적 --- */
+    updateEnemies(dt);
+    updateBoss(dt);
+    updateWarns(dt);
+    updateBullets(dt);
+    updateEBullets(dt);
+    updatePickups(dt);
+    stepFx(dt);
+
+    /* --- 바위 충돌 --- */
+    for (var ri = 0; ri < S.rocks.length; ri++) {
+      var rk = S.rocks[ri];
+      var dd = dist(p.x, p.y, rk.x, rk.y);
+      var rr = rk.r * 0.72 + p.r * 0.8;
+      if (dd < rr && dd > 0.01) {
+        var nx = (p.x - rk.x) / dd, ny = (p.y - rk.y) / dd;
+        p.x = rk.x + nx * rr; p.y = rk.y + ny * rr;
+        p.speed *= 0.72;
+        if (p.ramT > 0) { /* 돌진 중엔 그냥 밀림 */ }
+      }
+    }
+
+    /* --- 카메라 --- */
+    var cam = S.cam;
+    var lead = 30;
+    var tx = p.x + Math.cos(p.angle) * lead + (p.vx || 0) * 0.1;
+    var ty = p.y + Math.sin(p.angle) * lead;
+    cam.x = lerp(cam.x, tx, Math.min(1, dt * 5.2));
+    cam.y = lerp(cam.y, ty, Math.min(1, dt * 5.2));
+    cam.shake = Math.max(0, cam.shake - dt * 26);
+    var sh = cam.shake;
+    cam.sx = rand(-sh, sh) * 0.4; cam.sy = rand(-sh, sh) * 0.4;
+
+    /* --- 진행 --- */
+    if (S.player.hp <= 0 && S.screen === 'play') sink();
+    sanitize();
+    emit('tick');
+  }
+
+  /* 매 프레임 좌표·각도·체력이 유한한지 확인한다.
+     예외나 극단값이 transform/좌표에 누적되어 화면이 회오리치는 것을 원천 차단. */
+  function sanitize() {
+    var p = S.player;
+    if (!p) return;
+    if (!isFinite(p.x) || !isFinite(p.y)) { p.x = S.cam.x || 0; p.y = S.cam.y || 0; }
+    if (!isFinite(p.angle)) p.angle = 0;
+    if (!isFinite(p.speed)) p.speed = 0;
+    if (!isFinite(p.vx)) p.vx = 0;
+    if (!isFinite(p.vy)) p.vy = 0;
+    if (!isFinite(p.hp)) p.hp = p.maxHp || 100;
+    p.speed = clamp(p.speed, -600, 600);
+    if (!isFinite(S.cam.x)) S.cam.x = p.x;
+    if (!isFinite(S.cam.y)) S.cam.y = p.y;
+    if (!isFinite(S.cam.shake)) S.cam.shake = 0;
+    for (var i = S.enemies.length - 1; i >= 0; i--) {
+      var e = S.enemies[i];
+      if (!e || !isFinite(e.x) || !isFinite(e.y) || !isFinite(e.hp)) { S.enemies.splice(i, 1); continue; }
+      if (!isFinite(e.angle)) e.angle = 0;
+    }
+    if (S.boss) {
+      var b = S.boss;
+      if (!isFinite(b.x) || !isFinite(b.y)) { b.x = p.x; b.y = p.y; }
+      if (!isFinite(b.hp)) b.hp = 1;
+      if (!isFinite(b.angle)) b.angle = 0;
+    }
+    for (var j = S.bullets.length - 1; j >= 0; j--) {
+      var bu = S.bullets[j];
+      if (!isFinite(bu.x) || !isFinite(bu.y) || !isFinite(bu.vx) || !isFinite(bu.vy)) S.bullets.splice(j, 1);
+    }
+    for (var k = S.ebullets.length - 1; k >= 0; k--) {
+      var eb = S.ebullets[k];
+      if (!isFinite(eb.x) || !isFinite(eb.y)) S.ebullets.splice(k, 1);
+    }
+    for (var q = S.pickups.length - 1; q >= 0; q--) {
+      var pk = S.pickups[q];
+      if (!isFinite(pk.x) || !isFinite(pk.y)) S.pickups.splice(q, 1);
+    }
+    if (!isFinite(S.gold)) S.gold = 0;
+    if (!isFinite(S.xp)) S.xp = 0;
+  }
+
+  function ramHitCheck() {
+    var p = S.player;
+    var dmg = 34 * (S.stats ? S.stats.ramMul : 1) * (1 + S.zone * 0.15);
+    var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+    for (var i = 0; i < cand.length; i++) {
+      var e = cand[i];
+      if (!e || e.dead || e.spawnT > 0) continue;
+      if (e.ramHit) continue;
+      var d = dist(p.x, p.y, e.x, e.y);
+      if (d < p.r + e.r) {
+        e.ramHit = true;
+        hurtEnemy(e, dmg, {});
+        boom((p.x + e.x) / 2, (p.y + e.y) / 2, 26, false);
+        // 튕겨나감
+        var ang = Math.atan2(e.y - p.y, e.x - p.x);
+        e.vx = Math.cos(ang) * 220; e.vy = Math.sin(ang) * 220;
+        e.stun = 0.6;
+        addShake(8);
+        A.boom();
+      }
+    }
+  }
+
+  function updateEnemies(dt) {
+    var p = S.player;
+    for (var i = S.enemies.length - 1; i >= 0; i--) {
+      var e = S.enemies[i];
+      if (e.dead) {
+        e.sinkT -= dt;
+        if (e.sinkT <= 0) S.enemies.splice(i, 1);
+        continue;
+      }
+      if (e.spawnT > 0) { e.spawnT -= dt; continue; }
+      e.hitT = Math.max(0, e.hitT - dt);
+      if (e.stun > 0) e.stun -= dt;
+      if (e.burn > 0) {
+        e.burn -= dt;
+        e.hp -= 4 * dt;
+        if (Math.random() < dt * 8) S.fx.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: 0, vy: -30, life: .4, max: .4, r: rand(2, 4), c: '#ffab4d', k: 'fire' });
+        if (e.hp <= 0) { killEnemy(e); continue; }
+      }
+      var d = dist(e.x, e.y, p.x, p.y);
+      var ang = Math.atan2(p.y - e.y, p.x - e.x);
+      var spd = e.def.spd * (e.slow > 0 ? 0.45 : 1) * (1 + S.zone * 0.02);
+      if (e.slow > 0) e.slow -= dt;
+      if (e.stun > 0) spd = 0;
+
+      if (e.kind === 'ram' || e.kind === 'fire') {
+        e.angle = ang;
+        var boost = e.kind === 'ram' ? (d < 340 ? 1.55 : 1) : (d < 220 ? 1.3 : 1);
+        e.x += Math.cos(ang) * spd * boost * dt;
+        e.y += Math.sin(ang) * spd * boost * dt;
+        if (d < p.r + e.r * 0.9) {
+          if (e.kind === 'fire') { e.explode = 0.25; }
+          hurtPlayer(e.kind === 'fire' ? 13 : 8, e);
+          if (e.kind === 'ram') { e.stun = 0.8; e.x -= Math.cos(ang) * 20; e.y -= Math.sin(ang) * 20; }
+          if (e.kind === 'fire') { killEnemy(e); boom(e.x, e.y, 70, true); continue; }
+        }
+        if (e.kind === 'fire' && d < 70) {
+          e.fuse = (e.fuse || 0) + dt;
+          if (e.fuse > 0.9 && !e.exploded) { e.exploded = true; boom(e.x, e.y, 76, true); if (dist(e.x, e.y, p.x, p.y) < 90) hurtPlayer(12, e); killEnemy(e); continue; }
+        }
+        continue;
+      }
+
+      // 범선형: 거리 유지하며 측면을 맞춘다
+      var keep = e.kind === 'bomb' ? 380 : e.kind === 'barrage' ? 470 : e.kind === 'volley' ? 300 : 320;
+      var radial = d > keep + 40 ? 1 : d < keep - 60 ? -0.8 : 0;
+      var strafe = Math.sin(S.elapsed * 0.5 + e.wander * 6) * 0.7;
+      var mvAng = ang + (radial >= 0 ? 0 : Math.PI) * Math.abs(radial) * 0 + Math.PI * (radial < 0 ? 1 : 0);
+      var vx = Math.cos(mvAng) * spd * Math.abs(radial) + Math.cos(ang + Math.PI / 2) * spd * strafe;
+      var vy = Math.sin(mvAng) * spd * Math.abs(radial) + Math.sin(ang + Math.PI / 2) * spd * strafe;
+      if (e.vx) { e.vx = lerp(e.vx, vx, dt * 3); e.vy = lerp(e.vy, vy, dt * 3); }
+      else { e.vx = vx; e.vy = vy; }
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      // 측면을 향해 선회
+      e.angle = ang + (e.wander > 0 ? 1 : -1) * Math.PI / 2;
+
+      e.cd -= dt;
+      if (e.cd <= 0) {
+        e.cd = (e.kind === 'barrage' ? 2.8 : e.kind === 'volley' ? 2.2 : e.kind === 'bomb' ? 2.4 : 1.9) * rand(.85, 1.2) / (1 + S.zone * 0.05);
+        enemyFire(e, d);
+      }
+    }
+  }
+
+  function enemyFire(e, d) {
+    var p = S.player;
+    var ang = Math.atan2(p.y - e.y, p.x - e.x);
+    if (e.kind === 'bomb') {
+      S.warns.push({ x: p.x + rand(-30, 30), y: p.y + rand(-30, 30), r: 46, t: 1.15, max: 1.15, k: 'enemy', dmg: 11 });
+      return;
+    }
+    if (e.kind === 'barrage') {
+      for (var i = 0; i < 3; i++) {
+        var a = ang + rand(-0.5, 0.5);
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 3.4, dmg: 10, r: 6, k: 'shell', rot: 0 });
+      }
+      S.warns.push({ x: p.x, y: p.y, r: 52, t: 1.3, max: 1.3, k: 'enemy', dmg: 12 });
+      return;
+    }
+    if (e.kind === 'volley') {
+      for (var j = -1; j <= 1; j++) {
+        var a2 = ang + j * 0.16;
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a2) * 260, vy: Math.sin(a2) * 260, life: 2.4, dmg: 7, r: 5, k: 'shot', rot: 0 });
+      }
+      return;
+    }
+    // sloop: 현측 예고 사격
+    var side = Math.random() < .5 ? 1 : -1;
+    var sa = e.angle + side * Math.PI / 2;
+    S.warns.push({ x: e.x + Math.cos(sa) * 120, y: e.y + Math.sin(sa) * 120, r: 40, t: 0.75, max: 0.75, k: 'enemy', dmg: 8, line: sa });
+    S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 230, vy: Math.sin(sa) * 230, life: 2, dmg: 6, r: 5, k: 'shot', rot: 0 });
+  }
+
+  /* ---------------- 보스 ---------------- */
+  function updateBoss(dt) {
+    var b = S.boss;
+    if (!b) return;
+    if (b.dead) { b.sinkT -= dt; return; }
+    var p = S.player;
+    b.hitT = Math.max(0, b.hitT - dt);
+    if (b.burn > 0) { b.burn -= dt; b.hp -= 6 * dt; if (b.hp <= 0) { killEnemy(b); return; } }
+    var d = dist(b.x, b.y, p.x, p.y);
+    var ang = Math.atan2(p.y - b.y, p.x - b.x);
+
+    if (b.kind === 'kraken') {
+      b.stateT += dt;
+      var want = 300;
+      var sp = b.def.spd * (d > want + 30 ? 1 : d < want - 40 ? -0.6 : 0);
+      b.x += Math.cos(ang) * sp * dt; b.y += Math.sin(ang) * sp * dt;
+      b.angle = ang;
+      b.atk -= dt;
+      if (b.atk <= 0) {
+        b.atk = 3.0;
+        b.atkI = (b.atkI + 1) % 3;
+        if (b.atkI === 0) {
+          // 촉수 내려찍기: 플레이어 주변 3개
+          for (var i = 0; i < 3; i++) {
+            var a = ang + Math.PI + (i - 1) * 0.7;
+            S.warns.push({ x: p.x + Math.cos(a) * (i === 1 ? 0 : 90), y: p.y + Math.sin(a) * (i === 1 ? 0 : 90), r: 54, t: 1.25, max: 1.25, k: 'tentacle', dmg: 20 });
+          }
+          A.warn();
+        } else if (b.atkI === 1) {
+          // 먹물 탄막
+          for (var j = 0; j < 16; j++) {
+            var aa = j / 16 * TAU + rand(-0.1, 0.1);
+            S.ebullets.push({ x: b.x, y: b.y, vx: Math.cos(aa) * 155, vy: Math.sin(aa) * 155, life: 3.6, dmg: 11, r: 8, k: 'ink', rot: 0 });
+          }
+          A.boss();
+        } else {
+          // 소환
+          for (var k = 0; k < 2; k++) {
+            var a3 = rand(0, TAU);
+            var e = spawnEnemy('sloop', b.x + Math.cos(a3) * 120, b.y + Math.sin(a3) * 120, false);
+            e.spawnT = 0.9;
+          }
+        }
+      }
+    } else if (b.kind === 'volcano') {
+      b.stateT += dt;
+      b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), Math.min(1, dt * 1.2));
+      var sp2 = b.def.spd * (d > 320 ? 1 : d < 240 ? -0.5 : 0);
+      b.x += Math.cos(ang) * sp2 * dt; b.y += Math.sin(ang) * sp2 * dt;
+      b.atk -= dt;
+      if (b.atk <= 0) {
+        b.atk = 2.7;
+        b.atkI = (b.atkI + 1) % 3;
+        if (b.atkI === 0) {
+          // 현측 일제 사격 예고선 → 두 줄
+          var sa = b.angle + (Math.random() < .5 ? 1 : -1) * Math.PI / 2;
+          for (var q = -1; q <= 1; q++) {
+            var oa = sa + q * 0.2;
+            S.warns.push({ x: b.x + Math.cos(oa) * 220, y: b.y + Math.sin(oa) * 220, r: 120, t: 1.1, max: 1.1, k: 'beam', dmg: 18, ang: oa, len: 520 });
+          }
+          for (var m = 0; m < 7; m++) {
+            var o = (m - 3) * 26;
+            var bx = b.x + Math.cos(b.angle) * o + Math.cos(sa) * 40;
+            var by = b.y + Math.sin(b.angle) * o + Math.sin(sa) * 40;
+            S.ebullets.push({ x: bx, y: by, vx: Math.cos(sa) * 330, vy: Math.sin(sa) * 330, life: 1.9, dmg: 13, r: 7, k: 'lava', rot: 0 });
+          }
+          A.cannon(true); addShake(10);
+        } else if (b.atkI === 1) {
+          // 화산탄 비
+          for (var n = 0; n < 4; n++) {
+            S.warns.push({ x: p.x + rand(-170, 170), y: p.y + rand(-170, 170), r: 52, t: 1.5, max: 1.5, k: 'meteor', dmg: 17 });
+          }
+          A.warn();
+        } else {
+          // 돌진
+          b.dashN = 1; b.state = 'charge'; b.stateT = 0; b.chargeAng = ang;
+          A.warn();
+        }
+      }
+      if (b.state === 'charge') {
+        b.stateT += dt;
+        if (b.stateT < 0.7) {
+          // 예고선
+        } else {
+          b.x += Math.cos(b.chargeAng) * 330 * dt;
+          b.y += Math.sin(b.chargeAng) * 330 * dt;
+          if (d < b.r + p.r + 6) hurtPlayer(22, b);
+          if (b.stateT > 1.5) b.state = 'idle';
+        }
+      }
+    } else if (b.kind === 'ghost') {
+      b.atk -= dt;
+      if (b.state === 'dash') {
+        b.stateT += dt;
+        if (b.stateT < 0.65) {
+          b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt * 4);
+        } else {
+          b.x += Math.cos(b.dashAng) * 470 * dt;
+          b.y += Math.sin(b.dashAng) * 470 * dt;
+          if (dist(b.x, b.y, p.x, p.y) < b.r + p.r + 4) hurtPlayer(16, b);
+          if (b.stateT > 1.0) {
+            b.dashN--;
+            b.stateT = 0;
+            if (b.dashN > 0) { b.dashAng = Math.atan2(p.y - b.y, p.x - b.x); }
+            else b.state = 'idle';
+          }
+        }
+      } else {
+        var sp3 = b.def.spd * (d > 380 ? 1 : 0.2);
+        b.x += Math.cos(ang) * sp3 * dt; b.y += Math.sin(ang) * sp3 * dt;
+        b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt);
+        if (b.atk <= 0) {
+          b.atk = 3.1;
+          b.atkI = (b.atkI + 1) % 2;
+          if (b.atkI === 0) {
+            b.state = 'dash'; b.stateT = 0; b.dashN = 3; b.dashAng = ang;
+            S.warns.push({ x: p.x, y: p.y, r: 70, t: 0.7, max: 0.7, k: 'dashline', dmg: 0, ax: b.x, ay: b.y });
+            A.warn();
+          } else {
+            // 빙결 포격 링
+            for (var r2 = 0; r2 < 12; r2++) {
+              var aa2 = r2 / 12 * TAU;
+              S.ebullets.push({ x: b.x + Math.cos(aa2) * 30, y: b.y + Math.sin(aa2) * 30, vx: Math.cos(aa2) * 190, vy: Math.sin(aa2) * 190, life: 3, dmg: 10, r: 7, k: 'frost', rot: 0, slow: true });
+            }
+            A.boss();
+          }
+        }
+      }
+    }
+  }
+
+  /* ---------------- 예고 공격 ---------------- */
+  function updateWarns(dt) {
+    var p = S.player;
+    for (var i = S.warns.length - 1; i >= 0; i--) {
+      var w = S.warns[i];
+      if (w.permanent) {
+        w.t -= dt;
+        w.tick -= dt;
+        if (w.tick <= 0) {
+          w.tick = 0.5;
+          var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+          for (var j = 0; j < cand.length; j++) {
+            var e = cand[j];
+            if (!e || e.dead) continue;
+            if (dist(w.x, w.y, e.x, e.y) < w.r) hurtEnemy(e, w.dmg, { burn: true, nocrit: true });
+          }
+        }
+        if (w.t <= 0) S.warns.splice(i, 1);
+        continue;
+      }
+      w.t -= dt;
+      if (w.t <= 0) {
+        // 폭발
+        if (w.k === 'dashline') {
+          S.warns.splice(i, 1); continue;
+        }
+        if (w.k === 'beam') {
+          // 직선 판정
+          if (p && pointInBeam(w, p.x, p.y, 26)) hurtPlayer(w.dmg, null);
+          for (var k = 0; k < 8; k++) {
+            var dd = k * 70;
+            S.fx.push({ x: w.x + Math.cos(w.ang) * (dd - 200), y: w.y + Math.sin(w.ang) * (dd - 200), vx: 0, vy: 0, life: .3, max: .3, r: 12, c: '#ffb066', k: 'spark' });
+          }
+          boom(w.x, w.y, 40, true);
+          S.warns.splice(i, 1); continue;
+        }
+        var r = w.r;
+        if (p && dist(w.x, w.y, p.x, p.y) < r + p.r * 0.7) {
+          if (w.k !== 'magma') hurtPlayer(w.dmg || 12, null);
+        }
+        if (w.k === 'magma') {
+          S.warns.splice(i, 1); continue;
+        }
+        if (w.pull) {
+          var lst = S.enemies.concat(S.boss ? [S.boss] : []);
+          for (var t2 = 0; t2 < lst.length; t2++) {
+            var e2 = lst[t2];
+            if (!e2 || e2.dead) continue;
+            var d2 = dist(w.x, w.y, e2.x, e2.y);
+            if (d2 < 190) {
+              var a2 = Math.atan2(w.y - e2.y, w.x - e2.x);
+              e2.x += Math.cos(a2) * Math.min(d2, 60);
+              e2.y += Math.sin(a2) * Math.min(d2, 60);
+            }
+            if (d2 < r + e2.r) hurtEnemy(e2, w.dmg, {});
+          }
+        } else if (w.k !== 'enemy' && w.k !== 'tentacle' && w.k !== 'meteor') {
+          var lst2 = S.enemies.concat(S.boss ? [S.boss] : []);
+          for (var t3 = 0; t3 < lst2.length; t3++) {
+            var e3 = lst2[t3];
+            if (!e3 || e3.dead) continue;
+            if (dist(w.x, w.y, e3.x, e3.y) < r + e3.r) hurtEnemy(e3, w.dmg, {});
+          }
+        }
+        boom(w.x, w.y, r * 0.8, w.k === 'meteor' || w.k === 'beam');
+        A.boom(); addShake(6);
+        S.warns.splice(i, 1);
+      }
+    }
+  }
+
+  function pointInBeam(w, x, y, half) {
+    var dx = x - w.x, dy = y - w.y;
+    var along = dx * Math.cos(w.ang) + dy * Math.sin(w.ang);
+    if (along < -260 || along > 260) return false;
+    var perp = Math.abs(-dx * Math.sin(w.ang) + dy * Math.cos(w.ang));
+    return perp < half;
+  }
+
+  /* ---------------- 탄 ---------------- */
+  function updateBullets(dt) {
+    for (var i = S.bullets.length - 1; i >= 0; i--) {
+      var b = S.bullets[i];
+      b.life -= dt;
+      if (b.homing && b.target && !b.target.dead) {
+        var want = Math.atan2(b.target.y - b.y, b.target.x - b.x);
+        var cur = Math.atan2(b.vy, b.vx);
+        var na = cur + clamp(angDiff(cur, want), -b.homing * 8 * dt, b.homing * 8 * dt);
+        var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+        b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
+      }
+      if (b.trail) { b.trail.push([b.x, b.y]); if (b.trail.length > 6) b.trail.shift(); }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.life <= 0) { S.bullets.splice(i, 1); continue; }
+      var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+      var hit = false;
+      for (var j = 0; j < cand.length; j++) {
+        var e = cand[j];
+        if (!e || e.dead || e.spawnT > 0) continue;
+        if (b.hitSet && b.hitSet.indexOf(e) >= 0) continue;
+        if (dist(b.x, b.y, e.x, e.y) < b.r + e.r) {
+          hurtEnemy(e, b.dmg, { burn: b.k === 'hellfire' });
+          if (b.k === 'hellfire') boom(b.x, b.y, 46, true);
+          if (b.k === 'harpoon') {
+            // 연쇄 번개
+            var chain = b.chain || 2;
+            var from = e;
+            var seen = [e];
+            for (var c = 0; c < chain; c++) {
+              var best = null, bd = 200;
+              for (var q = 0; q < cand.length; q++) {
+                var e2 = cand[q];
+                if (!e2 || e2.dead || seen.indexOf(e2) >= 0) continue;
+                var d2 = dist(from.x, from.y, e2.x, e2.y);
+                if (d2 < bd) { bd = d2; best = e2; }
+              }
+              if (!best) break;
+              S.fx.push({ x: from.x, y: from.y, x2: best.x, y2: best.y, life: .18, max: .18, k: 'bolt', c: '#b9a6ff' });
+              hurtEnemy(best, b.dmg * 0.55, { nocrit: true, slow: true });
+              seen.push(best); from = best;
+            }
+            A.warn();
+          }
+          if (b.k === 'gatling') boom(b.x, b.y, 12, false);
+          b.hits++;
+          b.hitSet = b.hitSet || []; b.hitSet.push(e);
+          if (b.pierce && b.hits <= b.pierce) continue;
+          hit = true; break;
+        }
+      }
+      if (hit) {
+        S.fx.push({ x: b.x, y: b.y, life: .25, max: .25, r: b.r * 2.4, k: 'spark', c: '#fff3c4' });
+        S.bullets.splice(i, 1);
+        continue;
+      }
+      // 바위에 막힘
+      for (var ri = 0; ri < S.rocks.length; ri++) {
+        var rk = S.rocks[ri];
+        if (dist(b.x, b.y, rk.x, rk.y) < rk.r * 0.6) { hit = true; break; }
+      }
+      if (hit) { S.fx.push({ x: b.x, y: b.y, life: .3, max: .3, r: 8, k: 'spark', c: '#cfe9f7' }); S.bullets.splice(i, 1); }
+    }
+  }
+
+  function updateEBullets(dt) {
+    var p = S.player;
+    for (var i = S.ebullets.length - 1; i >= 0; i--) {
+      var b = S.ebullets[i];
+      b.life -= dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.life <= 0) { S.ebullets.splice(i, 1); continue; }
+      if (p && dist(b.x, b.y, p.x, p.y) < b.r + p.r * 0.72) {
+        if (p.ramT > 0 || p.invuln > 0) continue;
+        hurtPlayer(b.dmg, null);
+        boom(b.x, b.y, 18, b.k === 'lava');
+        S.ebullets.splice(i, 1);
+      }
+    }
+  }
+
+  function updatePickups(dt) {
+    var p = S.player;
+    var mag = S.stats ? S.stats.magnet : 90;
+    for (var i = S.pickups.length - 1; i >= 0; i--) {
+      var k = S.pickups[i];
+      k.life -= dt;
+      k.t += dt;
+      var d = dist(k.x, k.y, p.x, p.y);
+      if (k.k === 'chest' && d < p.r + 24) {
+        S.gold += k.v;
+        gainXp(k.xp);
+        boom(k.x, k.y, 30, false);
+        A.coin(); A.coin();
+        floatText(k.x, k.y, '+' + k.v + ' 금화', '#ffd166');
+        S.pickups.splice(i, 1);
+        continue;
+      }
+      if (d < mag || k.t > 3.2) {
+        var a = Math.atan2(p.y - k.y, p.x - k.x);
+        var pull = k.t > 3.2 ? Math.min(190, 90 + k.t * 12) : 260 + (mag - d) * 3;
+        k.vx = lerp(k.vx || 0, Math.cos(a) * pull, dt * 6);
+        k.vy = lerp(k.vy || 0, Math.sin(a) * pull, dt * 6);
+      } else {
+        k.vx *= (1 - dt * 1.4); k.vy *= (1 - dt * 1.4);
+      }
+      k.x += (k.vx || 0) * dt; k.y += (k.vy || 0) * dt;
+      if (d < p.r + 12) {
+        if (k.k === 'heal') {
+          p.hp = Math.min(p.maxHp, p.hp + 26);
+          floatText(k.x, k.y, '+26 수리', '#8ef0b0');
+          A.coin();
+          S.pickups.splice(i, 1);
+          continue;
+        }
+        S.gold += k.v;
+        gainXp(k.xp || 1);
+        A.coin();
+        S.pickups.splice(i, 1);
+        continue;
+      }
+      if (k.life <= 0) S.pickups.splice(i, 1);
+    }
+  }
+
+  function stepFx(dt) {
+    for (var i = S.fx.length - 1; i >= 0; i--) {
+      var f = S.fx[i];
+      f.life -= dt;
+      if (f.life <= 0) { S.fx.splice(i, 1); continue; }
+      if (f.vx) f.x += f.vx * dt;
+      if (f.vy) f.y += f.vy * dt;
+      if (f.vx) { f.vx *= (1 - dt * 1.6); f.vy *= (1 - dt * 1.6); }
+    }
+  }
+
+  /* ---------------- 메타(조선소) ---------------- */
+  function buyYard(id) {
+    var u = null;
+    for (var i = 0; i < D.YARD.length; i++) if (D.YARD[i].id === id) u = D.YARD[i];
+    if (!u) return false;
+    var lv = yardLv(id);
+    if (lv >= u.max) return false;
+    var cost = D.yardCost(u);
+    if (meta.gold < cost) return false;
+    meta.gold -= cost;
+    meta.up[id] = lv + 1;
+    D.saveMeta();
+    emit('yard');
+    return true;
+  }
+  function buyCaptain(id) {
+    var cost = D.capCost(id);
+    if (!cost) return false;
+    if (meta.gold < cost) return false;
+    meta.gold -= cost;
+    meta.caps[id] = 1;
+    D.saveMeta();
+    emit('yard');
+    return true;
+  }
+
+  function qaState() {
+    var p = S.player || {};
+    return {
+      screen: S.screen, phase: S.phase, zone: S.zone, zoneT: Math.round(S.zoneT), level: S.level,
+      xp: Math.round(S.xp), xpNeed: S.xpNeed, gold: S.gold, kills: S.kills,
+      hp: Math.round(p.hp || 0), maxHp: p.maxHp || 0,
+      enemies: S.enemies.length, bullets: S.bullets.length, ebullets: S.ebullets.length,
+      pickups: S.pickups.length, fx: S.fx.length, warns: S.warns.length,
+      boss: S.boss && !S.boss.dead ? { name: S.boss.def.name, hp: Math.round(S.boss.hp), maxHp: Math.round(S.boss.maxHp) } : null,
+      wep: JSON.parse(JSON.stringify(S.wep)), pas: JSON.parse(JSON.stringify(S.pas)), evo: JSON.parse(JSON.stringify(S.evo)),
+      ship: S.ship ? S.ship.id : null, playerX: Math.round(p.x || 0), playerY: Math.round(p.y || 0),
+      angle: p.angle || 0, speed: Math.round(p.speed || 0), ramCd: p.ramCd || 0,
+      cards: S.cardSet.map(function (c) { return c.t + ':' + c.id; })
+    };
+  }
+
+  return {
+    S: null, on: on, newState: newState, startRun: startRun, update: update, setInput: setInput,
+    pressRam: pressRam, chooseCard: chooseCard, reroll: reroll, buyYard: buyYard, buyCaptain: buyCaptain,
+    recalc: recalc, gainXp: gainXp, spawnEnemy: spawnEnemy, spawnBoss: spawnBoss, initZone: initZone,
+    hurtEnemy: hurtEnemy, killEnemy: killEnemy, hurtPlayer: hurtPlayer, sink: sink, openLevel: openLevel,
+    qaState: qaState, banner: banner, toast: toast, coach: coach, addShake: addShake, boom: boom,
+    nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts, get state() { return S; },
+    set state(v) { S = v; }, get meta() { return meta; }, set meta(v) { meta = v; }
+  };
+})();

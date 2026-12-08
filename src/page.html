@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08243a">
+<meta name="description" content="아이언 세일즈 — 조타하고 일제 사격하며 전열함으로 성장하는 16비트 해상 액션 로그라이트">
+<title>아이언 세일즈 · IRON SAILS</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2308243a'/><path d='M8 1l2 4h-4z' fill='%23ffd166'/><path d='M3 9h10l-2 5H5z' fill='%23f6fbff'/><path d='M7 4h2v8H7z' fill='%23b9822e'/></svg>">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+
+  <canvas id="game" aria-label="아이언 세일즈 바다"></canvas>
+
+  <!-- ============ 인게임 HUD ============ -->
+  <header id="hud" class="hud hidden">
+    <div class="topbar">
+      <div class="zonebox">
+        <b id="zoneName">에메랄드 여울</b>
+        <span id="zoneTimer">4:00</span>
+      </div>
+      <div class="prog"><i id="progFill"></i><em id="progBoss">◆</em></div>
+      <div class="topright">
+        <span class="gold"><i class="coin"></i><b id="goldText">0</b></span>
+        <button id="btnPause" class="iconbtn" aria-label="일시정지">☰</button>
+      </div>
+    </div>
+    <div id="bossbar" class="bossbar hidden">
+      <span id="bossTitle">1해역의 주인</span>
+      <b id="bossName">심해의 크라켄</b>
+      <div class="bh"><i id="bossFill"></i></div>
+    </div>
+    <div id="banner" class="banner hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="coach" class="coach hidden"></div>
+    <div id="wavepulse" class="wavepulse hidden">적 함대 접근</div>
+  </header>
+
+  <footer id="dock" class="dock hidden">
+    <div class="hullbox">
+      <div class="capface"><img id="capFace" alt=""><i id="shipLv">Lv 1</i></div>
+      <div class="bars">
+        <div class="hullbar"><i id="hullFill"></i><b id="hullText">140/140</b></div>
+        <div class="xpbar"><i id="xpFill"></i></div>
+        <div id="weaponRow" class="weapons"></div>
+      </div>
+    </div>
+    <button id="btnRam" class="ram" aria-label="돌격 충각">
+      <span class="ram-ic">➤</span>
+      <span class="ram-label">돌격</span>
+      <i id="ramCd" class="ramcd"></i>
+    </button>
+  </footer>
+
+  <!-- ============ 타이틀 ============ -->
+  <section id="screenTitle" class="screen title">
+    <div class="title-bg"></div>
+    <div class="title-in">
+      <div class="logo">
+        <span class="logo-en">IRON SAILS</span>
+        <h1>아이언 세일즈</h1>
+        <p class="tag">조타하면 현측 포문이 열린다 · 전열함으로 성장하는 해상 로그라이트</p>
+      </div>
+      <div class="menu">
+        <button id="btnStart" class="big gold">출항</button>
+        <div class="menu-row">
+          <button id="btnYard" class="mid">항구 조선소</button>
+          <button id="btnEndless" class="mid">끝없는 대항해</button>
+        </div>
+        <button id="btnHow" class="small">어떻게 하나요?</button>
+      </div>
+      <div class="purse"><span class="coin"></span><b id="titleGold">0</b> 금화 · <span id="bestLine">항해 기록 없음</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 함장 선택 ============ -->
+  <section id="screenCaps" class="screen sheet hidden">
+    <div class="sheet-head">
+      <h2>함장 선택</h2>
+      <p>함장마다 시작 무기와 특성이 다릅니다.</p>
+      <button class="x" data-close="caps">✕</button>
+    </div>
+    <div id="capList" class="caplist"></div>
+    <div class="sheet-foot"><button id="btnCapsBack" class="small">돌아가기</button></div>
+  </section>
+
+  <!-- ============ 레벨업 3택 ============ -->
+  <section id="screenLevel" class="screen sheet level hidden">
+    <div class="sheet-head">
+      <h2>레벨 <span id="lvNum">2</span> — 하나를 고르세요</h2>
+      <p id="lvHint">현측 대포를 최대까지 올리면 화약과 함께 진화합니다.</p>
+      <div id="levelBuild"></div>
+    </div>
+    <div id="cardList" class="cards"></div>
+    <div class="sheet-foot"><button id="btnReroll" class="small">다시 뽑기 (20 금화)</button></div>
+  </section>
+
+  <!-- ============ 조선소 ============ -->
+  <section id="screenYard" class="screen sheet hidden">
+    <div class="sheet-head">
+      <h2>항구 조선소</h2>
+      <p>금화로 배를 영구히 강화합니다. 침몰해도 남습니다.</p>
+      <div class="purse inline"><span class="coin"></span><b id="yardGold">0</b></div>
+      <button class="x" data-close="yard">✕</button>
+    </div>
+    <div id="yardList" class="yardlist"></div>
+    <div class="yardart">
+      <img id="yardShip" alt="">
+      <p>번 금화는 침몰해도 남습니다. 다음 항해는 더 큰 배로.</p>
+    </div>
+  </section>
+
+  <!-- ============ 일시정지 ============ -->
+  <section id="screenPause" class="screen sheet pause hidden">
+    <div class="sheet-head"><h2>일시정지</h2><p id="pauseSub">에메랄드 여울</p></div>
+    <div class="pausemenu">
+      <button id="btnResume" class="big gold">계속 항해</button>
+      <button id="btnSound" class="mid">소리 켜짐</button>
+      <button id="btnHow2" class="mid">조작 안내</button>
+      <button id="btnQuit" class="mid danger">항해 포기</button>
+    </div>
+    <div id="buildList" class="buildlist"></div>
+  </section>
+
+  <!-- ============ 결과 ============ -->
+  <section id="screenResult" class="screen sheet result hidden">
+    <div class="sheet-head">
+      <h2 id="resTitle">침몰</h2>
+      <p id="resSub">에메랄드 여울 · 2:14</p>
+    </div>
+    <div id="resStats" class="resstats"></div>
+    <div class="sheet-foot">
+      <button id="btnAgain" class="big gold">다시 출항</button>
+      <button id="btnPort" class="mid">항구로</button>
+    </div>
+  </section>
+
+  <!-- ============ 안내 ============ -->
+  <section id="screenHow" class="screen sheet how hidden">
+    <div class="sheet-head"><h2>어떻게 하나요?</h2><button class="x" data-close="how">✕</button></div>
+    <div class="howbody">
+      <div class="howrow"><b>① 조타</b><span>화면 아무 곳이나 눌러 끌면 그 방향으로 배가 돕니다. 키보드는 WASD·방향키.</span></div>
+      <div class="howrow"><b>② 사격</b><span>좌우 현측 대포는 사거리 안의 적을 향해 알아서 쏩니다. 배를 옆으로 틀어 적을 향하게 하세요.</span></div>
+      <div class="howrow"><b>③ 돌격</b><span>오른쪽 아래 돌격 버튼(스페이스)으로 무적 돌진. 적을 들이받아 부수고 빠져나옵니다.</span></div>
+      <div class="howrow"><b>④ 성장</b><span>금화를 줍고 레벨이 오르면 무기·패시브 3택. 배가 슬루프 → 브리건틴 → 전열함으로 커집니다.</span></div>
+      <div class="howrow"><b>⑤ 해역</b><span>해역마다 시간이 끝나면 보스가 나옵니다. 붉은 예고를 피하고 격침하면 다음 바다로.</span></div>
+    </div>
+  </section>
+
+  <div id="flash" class="flash"></div>
+</div>
+</body>
+</html>

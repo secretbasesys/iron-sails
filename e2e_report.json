@@ -1,0 +1,397 @@
+[
+ {
+  "name": "320 타이틀 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 함장 선택",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 플로팅 조이스틱 조타",
+  "ok": true,
+  "detail": "-1.57->0.00"
+ },
+ {
+  "name": "320 실제 입력 격침",
+  "ok": true,
+  "detail": "kills=10 lv=2 hp=146"
+ },
+ {
+  "name": "320 레벨업 3택 동작",
+  "ok": true,
+  "detail": "lv=2 picks"
+ },
+ {
+  "name": "320 돌격 버튼",
+  "ok": true,
+  "detail": "cd 0->4.28"
+ },
+ {
+  "name": "320 일시정지",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 계속 항해",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 보스 등장",
+  "ok": true,
+  "detail": {
+   "name": "심해의 크라켄",
+   "hp": 4200,
+   "maxHp": 4200
+  }
+ },
+ {
+  "name": "320 보스 HP바",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 가로 오버플로 없음",
+  "ok": true,
+  "detail": {
+   "sw": 320,
+   "iw": 320,
+   "sh": 568,
+   "ih": 568
+  }
+ },
+ {
+  "name": "320 fps",
+  "ok": true,
+  "detail": 60
+ },
+ {
+  "name": "320 콘솔 에러 0",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "360 타이틀 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 함장 선택",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 플로팅 조이스틱 조타",
+  "ok": true,
+  "detail": "-1.57->0.00"
+ },
+ {
+  "name": "360 실제 입력 격침",
+  "ok": true,
+  "detail": "kills=10 lv=2 hp=146"
+ },
+ {
+  "name": "360 레벨업 3택 동작",
+  "ok": true,
+  "detail": "lv=2 picks"
+ },
+ {
+  "name": "360 돌격 버튼",
+  "ok": true,
+  "detail": "cd 0->4.27"
+ },
+ {
+  "name": "360 일시정지",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 계속 항해",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 보스 등장",
+  "ok": true,
+  "detail": {
+   "name": "심해의 크라켄",
+   "hp": 4178,
+   "maxHp": 4200
+  }
+ },
+ {
+  "name": "360 보스 HP바",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 가로 오버플로 없음",
+  "ok": true,
+  "detail": {
+   "sw": 360,
+   "iw": 360,
+   "sh": 640,
+   "ih": 640
+  }
+ },
+ {
+  "name": "360 fps",
+  "ok": true,
+  "detail": 60
+ },
+ {
+  "name": "360 콘솔 에러 0",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "390 타이틀 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 함장 선택",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 플로팅 조이스틱 조타",
+  "ok": true,
+  "detail": "-1.57->0.00"
+ },
+ {
+  "name": "390 실제 입력 격침",
+  "ok": true,
+  "detail": "kills=11 lv=2 hp=118"
+ },
+ {
+  "name": "390 레벨업 3택 동작",
+  "ok": true,
+  "detail": "lv=2 picks"
+ },
+ {
+  "name": "390 돌격 버튼",
+  "ok": true,
+  "detail": "cd 0->4.27"
+ },
+ {
+  "name": "390 일시정지",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 계속 항해",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 보스 등장",
+  "ok": true,
+  "detail": {
+   "name": "심해의 크라켄",
+   "hp": 4200,
+   "maxHp": 4200
+  }
+ },
+ {
+  "name": "390 보스 HP바",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 가로 오버플로 없음",
+  "ok": true,
+  "detail": {
+   "sw": 390,
+   "iw": 390,
+   "sh": 844,
+   "ih": 844
+  }
+ },
+ {
+  "name": "390 fps",
+  "ok": true,
+  "detail": 60
+ },
+ {
+  "name": "390 콘솔 에러 0",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "1280 타이틀 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 함장 선택",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 플로팅 조이스틱 조타",
+  "ok": true,
+  "detail": "-1.57->0.00"
+ },
+ {
+  "name": "1280 실제 입력 격침",
+  "ok": true,
+  "detail": "kills=8 lv=2 hp=144"
+ },
+ {
+  "name": "1280 레벨업 3택 동작",
+  "ok": true,
+  "detail": "lv=2 picks"
+ },
+ {
+  "name": "1280 돌격 버튼",
+  "ok": true,
+  "detail": "cd 0->4.27"
+ },
+ {
+  "name": "1280 일시정지",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 계속 항해",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 보스 등장",
+  "ok": true,
+  "detail": {
+   "name": "심해의 크라켄",
+   "hp": 4178,
+   "maxHp": 4200
+  }
+ },
+ {
+  "name": "1280 보스 HP바",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 가로 오버플로 없음",
+  "ok": true,
+  "detail": {
+   "sw": 1280,
+   "iw": 1280,
+   "sh": 800,
+   "ih": 800
+  }
+ },
+ {
+  "name": "1280 fps",
+  "ok": true,
+  "detail": 61
+ },
+ {
+  "name": "1280 콘솔 에러 0",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "844x390 타이틀 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 함장 선택",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 플로팅 조이스틱 조타",
+  "ok": true,
+  "detail": "-1.57->0.00"
+ },
+ {
+  "name": "844x390 실제 입력 격침",
+  "ok": true,
+  "detail": "kills=12 lv=2 hp=120"
+ },
+ {
+  "name": "844x390 레벨업 3택 동작",
+  "ok": true,
+  "detail": "lv=2 picks"
+ },
+ {
+  "name": "844x390 돌격 버튼",
+  "ok": true,
+  "detail": "cd 0->4.27"
+ },
+ {
+  "name": "844x390 일시정지",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 계속 항해",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 보스 등장",
+  "ok": true,
+  "detail": {
+   "name": "심해의 크라켄",
+   "hp": 4172,
+   "maxHp": 4200
+  }
+ },
+ {
+  "name": "844x390 보스 HP바",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 가로 오버플로 없음",
+  "ok": true,
+  "detail": {
+   "sw": 844,
+   "iw": 844,
+   "sh": 390,
+   "ih": 390
+  }
+ },
+ {
+  "name": "844x390 fps",
+  "ok": true,
+  "detail": 60
+ },
+ {
+  "name": "844x390 콘솔 에러 0",
+  "ok": true,
+  "detail": []
+ }
+]

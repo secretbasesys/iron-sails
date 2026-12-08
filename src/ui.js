@@ -1,0 +1,487 @@
+/* ===================================================================
+   IRON SAILS — ui.js
+   화면 전환 · HUD · 레벨업 카드 · 조선소 · 결과 · 입력
+   =================================================================== */
+'use strict';
+
+var UI = (function () {
+  var el = {}, iconCache = {};
+  var toastT = 0, bannerT = 0, coachT = 0;
+  var joy = { active: false, id: null, ax: 0, ay: 0, dx: 0, dy: 0, len: 0 };
+
+  function $(id) { return document.getElementById(id); }
+  function icon(id) {
+    if (!iconCache[id]) iconCache[id] = SP.iconSrc(id);
+    return iconCache[id];
+  }
+  function fmtTime(s) {
+    s = Math.max(0, Math.ceil(s));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function init() {
+    document.querySelectorAll('[id]').forEach(function (n) { el[n.id] = n; });
+
+    el.btnStart.onclick = function () { A.ui(); openCaps(); };
+    el.btnCapsBack.onclick = function () { A.ui(); showScreen('title'); };
+    el.btnYard.onclick = function () { A.ui(); openYard(); };
+    el.btnHow.onclick = function () { A.ui(); showScreen('how'); };
+    el.btnHow2.onclick = function () { A.ui(); showScreen('how'); };
+    el.btnEndless.onclick = function () {
+      A.ui();
+      if (!D.M.endless) { toast('3해역을 돌파하면 열립니다', 'bad', 2.2); return; }
+      openCaps('endless');
+    };
+    el.btnPause.onclick = function () { A.ui(); openPause(); };
+    el.btnResume.onclick = function () { A.ui(); closePause(); };
+    el.btnQuit.onclick = function () { A.ui(); if (confirmQuit()) { closePause(); G.sink(); } };
+    el.btnSound.onclick = function () {
+      var s = D.M.settings; s.sfx = !s.sfx; s.music = s.sfx;
+      A.sfx(s.sfx); A.music(s.music);
+      el.btnSound.textContent = s.sfx ? '소리 켜짐' : '소리 꺼짐';
+      D.saveMeta();
+    };
+    el.btnRam.onpointerdown = function (ev) { ev.preventDefault(); ev.stopPropagation(); G.pressRam(); };
+    el.btnReroll.onclick = function () { A.ui(); if (G.reroll()) renderCards(); };
+    el.btnAgain.onclick = function () { A.ui(); startWith(G.lastCaptain || G.state.captain, G.state.mode); };
+    el.btnPort.onclick = function () { A.ui(); showScreen('title'); syncTitle(); };
+
+    document.querySelectorAll('[data-close]').forEach(function (b) {
+      b.onclick = function () {
+        A.ui();
+        var w = b.getAttribute('data-close');
+        if (w === 'how') showScreen(G.state && G.state.screen === 'pause' ? 'pause' : 'title');
+        else if (w === 'caps') showScreen('title');
+        else if (w === 'yard') showScreen('title');
+      };
+    });
+
+    // 캔버스 입력(플로팅 조이스틱)
+    var cv = $('game');
+    cv.addEventListener('pointerdown', function (ev) {
+      if (!(G.state && G.state.screen === 'play' && !G.state.paused)) return;
+      if (joy.id != null) return;
+      joy.id = ev.pointerId; joy.active = true;
+      joy.ax = ev.clientX; joy.ay = ev.clientY; joy.dx = 0; joy.dy = 0; joy.len = 0;
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
+      G.state.input.ax = joy.ax; G.state.input.ay = joy.ay;
+    });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!joy.active || ev.pointerId !== joy.id) return;
+      var dx = ev.clientX - joy.ax, dy = ev.clientY - joy.ay;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      joy.len = len;
+      if (len > 4) { joy.dx = dx / len; joy.dy = dy / len; G.setInput(joy.dx, joy.dy, true); }
+    });
+    var end = function (ev) {
+      if (ev.pointerId !== joy.id) return;
+      joy.active = false; joy.id = null; joy.len = 0;
+      G.setInput(0, 0, false);
+      G.state.input.ax = null;
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('lostpointercapture', end);
+
+    // 키보드
+    var keys = {};
+    window.addEventListener('keydown', function (ev) {
+      if (ev.repeat) return;
+      var k = ev.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(ev.key.toLowerCase()) >= 0) ev.preventDefault();
+      if (k === ' ') { G.pressRam(); return; }
+      keys[k] = 1;
+      if (k === 'escape') { if (G.state && G.state.screen === 'play') { if (G.state.paused) closePause(); else openPause(); } }
+      updateKeys();
+    });
+    window.addEventListener('keyup', function (ev) {
+      keys[ev.key.toLowerCase()] = 0;
+      updateKeys();
+    });
+    function updateKeys() {
+      if (!G.state || G.state.screen !== 'play') return;
+      var dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+      var dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+      var l = Math.sqrt(dx * dx + dy * dy);
+      if (l > 0) { G.setInput(dx / l, dy / l, true); }
+      else if (!joy.active) G.setInput(0, 0, false);
+    }
+
+    // 이벤트
+    G.on('banner', function (d) {
+      el.banner.innerHTML = d.text + (d.small ? '<small>' + d.small + '</small>' : '');
+      el.banner.classList.remove('hidden');
+      el.banner.style.animation = 'none'; void el.banner.offsetWidth; el.banner.style.animation = '';
+      bannerT = 2.6;
+    });
+    G.on('toast', function (d) {
+      el.toast.textContent = d.text;
+      el.toast.className = 'toast ' + (d.cls || '');
+      toastT = d.dur || 2.2;
+    });
+    G.on('coach', function (d) {
+      el.coach.textContent = d.text;
+      el.coach.classList.remove('hidden');
+      coachT = d.dur || 4;
+    });
+    G.on('wavepulse', function () { el.wavepulse.classList.remove('hidden'); setTimeout(function () { el.wavepulse.classList.add('hidden'); }, 1800); });
+    G.on('level', function () { renderCards(); showScreen('level'); syncLevelHead(); });
+    G.on('sink', function (d) { renderResult(false, d); });
+    G.on('victory', function (d) { renderResult(true, d); });
+    G.on('bossdown', function () { el.bossbar.classList.add('hidden'); });
+
+    SP.load(function () { });
+    syncTitle();
+    showScreen('title');
+  }
+
+  function showScreen(name) {
+    ['title', 'caps', 'level', 'yard', 'pause', 'result', 'how'].forEach(function (k) {
+      var s = el['screen' + k[0].toUpperCase() + k.slice(1)];
+      if (s) s.classList.add('hidden');
+    });
+    var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow };
+    if (map[name]) map[name].classList.remove('hidden');
+    var inGame = name === 'pause';
+    if (G.state && G.state.screen === 'play') inGame = true;
+    el.hud.classList.toggle('hidden', !inGame);
+    el.dock.classList.toggle('hidden', !inGame);
+  }
+
+  function syncTitle() {
+    el.titleGold.textContent = D.M.gold;
+    var b = D.M.best;
+    el.bestLine.textContent = b.runs ? ('최고 ' + (b.zone || 1) + '해역 · ' + fmtTime(b.time) + ' · 격침 ' + b.kills) : '항해 기록 없음';
+    el.btnEndless.style.opacity = D.M.endless ? 1 : .5;
+    // 배경 아트
+    var bg = document.querySelector('.title-bg');
+    var im = SP.get('title');
+    if (bg && im && im.src && !bg.dataset.done) { bg.style.backgroundImage = 'url(' + im.src + ')'; bg.dataset.done = '1'; }
+    var bm = document.querySelector('#screenTitle');
+  }
+
+  /* ---------------- 함장 ---------------- */
+  function openCaps(mode) {
+    el.capList.innerHTML = '';
+    var order = ['jack', 'lina', 'bram'];
+    order.forEach(function (id) {
+      var c = D.CAPTAINS[id];
+      var owned = !!(D.M.caps[id]);
+      var cost = D.capCost(id);
+      var card = document.createElement('button');
+      card.className = 'capcard' + (owned ? '' : ' locked');
+      card.innerHTML =
+        '<img src="' + SP.iconSrc('anchor') + '" data-art="' + c.sprite + '" alt="">' +
+        '<div class="cinfo"><b>' + c.name + '</b><em>' + c.trait + '</em><span>' + c.desc + '</span></div>' +
+        (owned ? '<span class="tag2">' + c.short + '</span>' : '<span class="tag2 lock">' + cost + ' 금화</span>');
+      var img = card.querySelector('img');
+      var art = SP.get(c.sprite);
+      if (art && art.src) { img.src = art.src; img.onerror = function () { img.src = SP.iconSrc('anchor'); }; }
+      else if (art) art.addEventListener('load', function () { img.src = art.src; });
+      card.onclick = function () {
+        A.ui();
+        if (!owned) {
+          if (G.buyCaptain(id)) { openCaps(mode); toast(c.name + ' 영입!', 'good'); }
+          else toast('금화가 부족합니다 (' + cost + ')', 'bad');
+          return;
+        }
+        selectCaptain(id, mode);
+      };
+      el.capList.appendChild(card);
+    });
+    showScreen('caps');
+  }
+
+  function selectCaptain(id, mode) {
+    G.lastCaptain = id;
+    A.resume(); A.startMusic();
+    var s = D.M.settings; A.sfx(s.sfx); A.music(s.music);
+    startWith(id, mode || 'campaign');
+  }
+
+  function startWith(id, mode) {
+    G.startRun(mode || 'campaign', id);
+    if (G.state) G.state.input.ax = null;
+    el.bossbar.classList.add('hidden');
+    el.banner.classList.add('hidden');
+    el.toast.classList.add('hidden');
+    el.coach.classList.add('hidden');
+    showScreen('play');
+    el.btnRam.classList.remove('cooling');
+    el.btnRam.classList.add('ready');
+    // 함장 얼굴
+    var art = SP.get(D.CAPTAINS[id].sprite);
+    if (art && art.src) el.capFace.src = art.src;
+    syncHud(true);
+  }
+
+  /* ---------------- 조선소 ---------------- */
+  function openYard() {
+    el.yardGold.textContent = D.M.gold;
+    var ship = SP.get('ship_galleon');
+    if (ship && ship.src) el.yardShip.src = ship.src;
+    el.yardList.innerHTML = '';
+    D.YARD.forEach(function (u) {
+      var lv = (D.M.up[u.id] || 0);
+      var maxed = lv >= u.max;
+      var cost = D.yardCost(u);
+      var row = document.createElement('button');
+      row.className = 'yardrow' + (maxed ? ' max' : (D.M.gold < cost ? ' poor' : ''));
+      var pips = '';
+      for (var i = 0; i < u.max; i++) pips += '<i class="' + (i < lv ? 'on' : '') + '"></i>';
+      row.innerHTML = '<img src="' + icon(u.icon) + '" alt="">' +
+        '<div class="yi"><b>' + u.name + '</b><span>' + u.desc + '</span>' +
+        (u.max > 1 ? '<div class="lv">' + pips + '</div>' : '') + '</div>' +
+        '<span class="price">' + (maxed ? '완료' : '<i class="coin"></i>' + cost) + '</span>';
+      row.onclick = function () {
+        A.ui();
+        if (G.buyYard(u.id)) { openYard(); toast(u.name + ' ' + ((D.M.up[u.id] || 0)) + '단계', 'good'); }
+        else if (!maxed) toast('금화가 부족합니다', 'bad');
+      };
+      el.yardList.appendChild(row);
+    });
+    showScreen('yard');
+  }
+
+  /* ---------------- 레벨업 카드 ---------------- */
+  function syncLevelHead() {
+    el.lvNum.textContent = G.state.level;
+    var hint = '현측 대포를 최대까지 올리면 화약과 함께 진화합니다.';
+    var ev = null;
+    Object.keys(G.state.wep).forEach(function (id) {
+      var w = D.WEAPONS[id];
+      if (!w || G.state.evo[id]) return;
+      if (G.state.wep[id] >= w.max && (G.state.pas[w.evoPassive] || 0) >= 2) ev = id;
+    });
+    if (ev) hint = D.EVOLUTIONS[D.WEAPONS[ev].evo].name + ' 진화 가능!';
+    el.lvHint.textContent = hint;
+    el.btnReroll.textContent = '다시 뽑기 (' + 20 + ' 금화) · ' + Math.max(0, 4 - G.state.rerolled) + '회';
+    el.btnReroll.disabled = G.state.gold < 20 || G.state.rerolled >= 4;
+    var lb = el.levelBuild;
+    if (lb) {
+      lb.innerHTML = '';
+      Object.keys(G.state.wep).forEach(function (id) {
+        var w = D.WEAPONS[id]; if (!w) return;
+        var d = document.createElement('span');
+        d.className = 'bchip';
+        d.innerHTML = '<img src="' + icon(w.icon) + '" alt="">' + (G.state.evo[id] ? D.EVOLUTIONS[w.evo].name : w.name) + ' <i>' + (G.state.evo[id] ? '진화' : 'Lv ' + G.state.wep[id]) + '</i>';
+        lb.appendChild(d);
+      });
+      Object.keys(G.state.pas).forEach(function (id) {
+        var p2 = D.PASSIVES[id]; if (!p2) return;
+        var d2 = document.createElement('span');
+        d2.className = 'bchip';
+        d2.innerHTML = '<img src="' + icon(p2.icon) + '" alt="">' + p2.name + ' <i>Lv ' + G.state.pas[id] + '</i>';
+        lb.appendChild(d2);
+      });
+    }
+  }
+
+  function renderCards() {
+    var cards = G.state.cardSet;
+    el.cardList.innerHTML = '';
+    cards.forEach(function (c, i) {
+      var box = document.createElement('button');
+      var cls = 'card';
+      var kick = '', name = '', desc = '', lvl = 0, max = 5, ic = 'cannon', plus = '';
+      if (c.t === 'wep') {
+        var w = D.WEAPONS[c.id];
+        lvl = (G.state.wep[c.id] || 0) + 1; max = w.max; ic = w.icon;
+        kick = '무기 · Lv ' + lvl + (lvl >= max ? ' 최대' : '');
+        name = w.name; desc = w.desc;
+        if (lvl >= max && (G.state.pas[w.evoPassive] || 0) >= 2) { cls += ' evo'; kick = '진화 조건 충족'; }
+      } else if (c.t === 'pas') {
+        var p = D.PASSIVES[c.id];
+        lvl = (G.state.pas[c.id] || 0) + 1; max = p.max; ic = p.icon;
+        kick = '패시브 · Lv ' + lvl;
+        name = p.name; desc = p.desc;
+        var evoFor = null;
+        Object.keys(G.state.wep).forEach(function (id) {
+          var w = D.WEAPONS[id];
+          if (w && w.evoPassive === c.id && !G.state.evo[id] && G.state.wep[id] >= w.max) evoFor = w;
+        });
+        if (evoFor && lvl >= 2) { cls += ' evo'; plus = evoFor.name + ' 진화 준비!'; }
+        else if (evoFor) plus = '한 단계 더 → ' + D.EVOLUTIONS[evoFor.evo].name;
+      } else if (c.t === 'evo') {
+        var w2 = D.WEAPONS[c.id], e = D.EVOLUTIONS[w2.evo];
+        cls += ' evo'; ic = e.icon; kick = '진화!';
+        name = e.name; desc = e.desc; lvl = max = w2.max;
+        plus = '기존 ' + w2.name + ' → ' + e.name;
+      } else {
+        ic = 'oak'; kick = '수리'; name = '선체 수리'; desc = '선체를 최대치의 45%만큼 즉시 회복합니다.';
+      }
+      var pips = '';
+      for (var k = 0; k < max; k++) pips += '<i class="pip ' + (k < lvl ? 'on' : '') + '"></i>';
+      box.className = cls;
+      box.innerHTML = (c.t === 'evo' ? '<span class="rare"></span>' : '') +
+        '<img class="ic" src="' + icon(ic) + '" alt="">' +
+        '<span class="kicker' + (c.t === 'evo' ? ' evo' : '') + '">' + kick + '</span>' +
+        '<b>' + name + '</b>' +
+        (max > 1 && c.t !== 'evo' ? '<span class="pips">' + pips + '</span>' : '') +
+        '<span class="txt">' + desc + '</span>' +
+        '<span class="plus">' + (plus || '고르기') + '</span>';
+      box.onclick = function () {
+        A.ui();
+        G.chooseCard(i);
+        if (G.state.screen === 'play') showScreen('play');
+        else renderCards();
+      };
+      el.cardList.appendChild(box);
+    });
+    syncLevelHead();
+  }
+
+  /* ---------------- 일시정지 ---------------- */
+  function openPause() {
+    var S = G.state;
+    if (!S || S.screen !== 'play') return;
+    S.paused = true;
+    el.pauseSub.textContent = (S.zone % 3 + 1) + '해역 · ' + D.ZONES[S.zone % 3].name + ' · ' + fmtTime(S.runTime);
+    el.btnSound.textContent = D.M.settings.sfx ? '소리 켜짐' : '소리 꺼짐';
+    el.buildList.innerHTML = '';
+    Object.keys(S.wep).forEach(function (id) {
+      var w = D.WEAPONS[id]; if (!w) return;
+      var d = document.createElement('span');
+      d.className = 'bchip';
+      d.innerHTML = '<img src="' + icon(w.icon) + '" alt="">' + (S.evo[id] ? D.EVOLUTIONS[w.evo].name : w.name) + ' <i>' + (S.evo[id] ? '진화' : 'Lv ' + S.wep[id]) + '</i>';
+      el.buildList.appendChild(d);
+    });
+    Object.keys(S.pas).forEach(function (id) {
+      var p = D.PASSIVES[id]; if (!p) return;
+      var d = document.createElement('span');
+      d.className = 'bchip';
+      d.innerHTML = '<img src="' + icon(p.icon) + '" alt="">' + p.name + ' <i>Lv ' + S.pas[id] + '</i>';
+      el.buildList.appendChild(d);
+    });
+    showScreen('pause');
+  }
+  function closePause() {
+    if (G.state) { G.state.paused = false; G.state.screen = 'play'; }
+    showScreen('play');
+  }
+  function confirmQuit() {
+    return window.confirm('항해를 포기하고 항구로 돌아갈까요? 번 금화는 남습니다.');
+  }
+
+  /* ---------------- 결과 ---------------- */
+  function renderResult(win, d) {
+    var S = G.state;
+    showScreen('result');
+    el.resTitle.textContent = win ? '대항해 완주!' : '침몰';
+    el.resTitle.classList.toggle('win', !!win);
+    el.resSub.textContent = (S.zone % 3 + 1) + '해역 · ' + D.ZONES[S.zone % 3].name + ' · ' + fmtTime(S.runTime);
+    var earned = d.earned != null ? d.earned : S.gold;
+    var rows = [
+      ['도달 해역', (S.zone + 1) + '해역 · ' + D.ZONES[S.zone % 3].name],
+      ['항해 시간', fmtTime(S.runTime)],
+      ['격침한 적', d.kills + '척'],
+      ['선체 등급', 'Lv ' + (d.level || S.level) + ' · ' + (S.ship ? S.ship.name : '슬루프')],
+      ['획득 금화', '+' + Math.round(earned)],
+      ['보유 금화', D.M.gold + ' (조선소에서 사용)']
+    ];
+    if (win) rows.unshift(['결과', '3해역 돌파 — 끝없는 대항해 해금']);
+    rows.push(['다음', '조선소에서 배를 강화하고 다시 출항']);
+    el.resStats.innerHTML = rows.map(function (r, i) {
+      return '<div class="rrow"><span>' + r[0] + '</span><b class="' + (i === 4 ? 'gold' : (win && i === 0 ? 'good' : '')) + '">' + r[1] + '</b></div>';
+    }).join('');
+    A.setMood('port');
+  }
+
+  /* ---------------- HUD ---------------- */
+  function syncHud(force) {
+    var S = G.state; if (!S || !S.player) return;
+    var p = S.player;
+    var z = D.ZONES[S.zone % 3];
+    el.zoneName.textContent = (S.zone % 3 + 1) + '해역 · ' + z.name;
+    el.zoneTimer.textContent = S.phase === 'boss' ? '보스전' : (S.phase === 'clear' ? '돌파!' : fmtTime(S.zoneT));
+    var pr = S.phase === 'sail' ? (1 - S.zoneT / S.zoneMax) : 1;
+    el.progFill.style.width = (pr * 100).toFixed(1) + '%';
+    el.goldText.textContent = S.gold;
+    el.hullFill.style.width = (p.hp / p.maxHp * 100).toFixed(1) + '%';
+    el.hullText.textContent = Math.ceil(p.hp) + '/' + p.maxHp;
+    el.hullFill.parentElement.classList.toggle('bad', p.hp < p.maxHp * 0.35);
+    var need = S.xpNeed;
+    el.xpFill.style.width = Math.min(100, S.xp / need * 100).toFixed(1) + '%';
+    el.shipLv.textContent = 'Lv ' + S.level;
+    // 무기 칩
+    var key = Object.keys(S.wep).map(function (k) { return k + S.wep[k] + (S.evo[k] ? 'e' : ''); }).join(',');
+    if (force || key !== el.weaponRow.dataset.key) {
+      el.weaponRow.dataset.key = key;
+      el.weaponRow.innerHTML = '';
+      Object.keys(S.wep).forEach(function (id) {
+        var w = D.WEAPONS[id]; if (!w) return;
+        var d = document.createElement('span');
+        d.className = 'wchip' + (S.evo[id] ? ' evo' : '');
+        d.innerHTML = '<img src="' + icon(w.icon) + '" alt="' + w.name + '"><i>' + (S.evo[id] ? '★' : S.wep[id]) + '</i>';
+        el.weaponRow.appendChild(d);
+      });
+      Object.keys(S.pas).forEach(function (id) {
+        var w = D.PASSIVES[id]; if (!w) return;
+        var d = document.createElement('span');
+        d.className = 'wchip';
+        d.innerHTML = '<img src="' + icon(w.icon) + '" alt="' + w.name + '"><i>' + S.pas[id] + '</i>';
+        el.weaponRow.appendChild(d);
+      });
+    }
+    // 보스 바
+    if (S.boss && !S.boss.dead) {
+      el.bossbar.classList.remove('hidden');
+      el.bossTitle.textContent = S.boss.def.title;
+      el.bossName.textContent = S.boss.def.name;
+      el.bossFill.style.width = Math.max(0, S.boss.hp / S.boss.maxHp * 100).toFixed(1) + '%';
+    } else el.bossbar.classList.add('hidden');
+    // 돌격 쿨
+    var cdmax = S.stats ? S.stats.ramCd : 4.4;
+    var cd = Math.max(0, p.ramCd);
+    el.ramCd.style.height = (cd / cdmax * 100).toFixed(0) + '%';
+    el.btnRam.classList.toggle('cooling', cd > 0);
+    el.btnRam.classList.toggle('ready', cd <= 0);
+  }
+
+  /* ---------------- 조이스틱 렌더 ---------------- */
+  function drawJoystick(c, S) {
+    if (!joy.active || !S || S.screen !== 'play') return;
+    var ax = joy.ax, ay = joy.ay, len = Math.min(joy.len, 56);
+    var dx = joy.dx * len, dy = joy.dy * len;
+    c.save();
+    c.globalAlpha = .28;
+    c.strokeStyle = '#eaf7ff'; c.lineWidth = 2;
+    c.beginPath(); c.arc(ax, ay, 44, 0, Math.PI * 2); c.stroke();
+    c.globalAlpha = .16; c.fillStyle = '#cfe9f7';
+    c.beginPath(); c.arc(ax, ay, 44, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = .55;
+    c.fillStyle = '#ffd166';
+    c.beginPath(); c.arc(ax + dx, ay + dy, 16, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = .9; c.strokeStyle = '#6b4d12'; c.lineWidth = 2;
+    c.beginPath(); c.arc(ax + dx, ay + dy, 16, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+
+  /* ---------------- 틱 ---------------- */
+  function tick(dt) {
+    var S = G.state;
+    if (S && S.screen === 'play') {
+      syncHud(false);
+    }
+    if (toastT > 0) {
+      toastT -= dt;
+      el.toast.classList.remove('hidden');
+      if (toastT <= 0) el.toast.classList.add('hidden');
+    }
+    if (bannerT > 0) {
+      bannerT -= dt;
+      if (bannerT <= 0) el.banner.classList.add('hidden');
+    }
+    if (coachT > 0) {
+      coachT -= dt;
+      if (coachT <= 0) el.coach.classList.add('hidden');
+    }
+  }
+
+  function onState() { }
+
+  return { init: init, tick: tick, showScreen: showScreen, syncTitle: syncTitle, syncHud: syncHud,
+    onState: onState, openPause: openPause, closePause: closePause, drawJoystick: drawJoystick,
+    renderResult: renderResult, get joy() { return joy; } };
+})();
