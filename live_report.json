@@ -1,0 +1,92 @@
+[
+ {
+  "name": "live 390 HTTP",
+  "ok": true,
+  "detail": "200"
+ },
+ {
+  "name": "live 390 타이틀",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 390 버전",
+  "ok": true,
+  "detail": "1.0.0"
+ },
+ {
+  "name": "live 390 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 390 실제 격침",
+  "ok": true,
+  "detail": "kills=3 zoneT=230 hp=128"
+ },
+ {
+  "name": "live 390 레벨업",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "name": "live 390 fps",
+  "ok": true,
+  "detail": "61"
+ },
+ {
+  "name": "live 390 콘솔 에러 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "live 1280 HTTP",
+  "ok": true,
+  "detail": "200"
+ },
+ {
+  "name": "live 1280 타이틀",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 1280 버전",
+  "ok": true,
+  "detail": "1.0.0"
+ },
+ {
+  "name": "live 1280 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 1280 실제 격침",
+  "ok": true,
+  "detail": "kills=4 zoneT=230 hp=136"
+ },
+ {
+  "name": "live 1280 레벨업",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "name": "live 1280 fps",
+  "ok": true,
+  "detail": "61"
+ },
+ {
+  "name": "live 1280 콘솔 에러 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "허브에 아이언 세일즈 카드",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "허브 카드 링크",
+  "ok": true,
+  "detail": ""
+ }
+]

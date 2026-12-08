@@ -22,12 +22,12 @@
  {
   "name": "320 실제 입력 격침",
   "ok": true,
-  "detail": "kills=10 lv=2 hp=146"
+  "detail": "kills=11 lv=3 hp=151"
  },
  {
   "name": "320 레벨업 3택 동작",
   "ok": true,
-  "detail": "lv=2 picks"
+  "detail": "lv=3 picks"
  },
  {
   "name": "320 돌격 버튼",
@@ -49,8 +49,8 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 4200,
-   "maxHp": 4200
+   "hp": 5778,
+   "maxHp": 5800
   }
  },
  {
@@ -101,7 +101,7 @@
  {
   "name": "360 실제 입력 격침",
   "ok": true,
-  "detail": "kills=10 lv=2 hp=146"
+  "detail": "kills=10 lv=2 hp=122"
  },
  {
   "name": "360 레벨업 3택 동작",
@@ -128,8 +128,8 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 4178,
-   "maxHp": 4200
+   "hp": 5774,
+   "maxHp": 5800
   }
  },
  {
@@ -180,12 +180,12 @@
  {
   "name": "390 실제 입력 격침",
   "ok": true,
-  "detail": "kills=11 lv=2 hp=118"
+  "detail": "kills=12 lv=3 hp=144"
  },
  {
   "name": "390 레벨업 3택 동작",
   "ok": true,
-  "detail": "lv=2 picks"
+  "detail": "lv=3 picks"
  },
  {
   "name": "390 돌격 버튼",
@@ -207,8 +207,8 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 4200,
-   "maxHp": 4200
+   "hp": 5770,
+   "maxHp": 5800
   }
  },
  {
@@ -229,7 +229,7 @@
  {
   "name": "390 fps",
   "ok": true,
-  "detail": 60
+  "detail": 61
  },
  {
   "name": "390 콘솔 에러 0",
@@ -259,17 +259,17 @@
  {
   "name": "1280 실제 입력 격침",
   "ok": true,
-  "detail": "kills=8 lv=2 hp=144"
+  "detail": "kills=10 lv=3 hp=138"
  },
  {
   "name": "1280 레벨업 3택 동작",
   "ok": true,
-  "detail": "lv=2 picks"
+  "detail": "lv=3 picks"
  },
  {
   "name": "1280 돌격 버튼",
   "ok": true,
-  "detail": "cd 0->4.27"
+  "detail": "cd 0->3.91"
  },
  {
   "name": "1280 일시정지",
@@ -286,8 +286,8 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 4178,
-   "maxHp": 4200
+   "hp": 5800,
+   "maxHp": 5800
   }
  },
  {
@@ -308,7 +308,7 @@
  {
   "name": "1280 fps",
   "ok": true,
-  "detail": 61
+  "detail": 60
  },
  {
   "name": "1280 콘솔 에러 0",
@@ -338,7 +338,7 @@
  {
   "name": "844x390 실제 입력 격침",
   "ok": true,
-  "detail": "kills=12 lv=2 hp=120"
+  "detail": "kills=10 lv=2 hp=152"
  },
  {
   "name": "844x390 레벨업 3택 동작",
@@ -365,8 +365,8 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 4172,
-   "maxHp": 4200
+   "hp": 5752,
+   "maxHp": 5800
   }
  },
  {

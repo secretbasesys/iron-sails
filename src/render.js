@@ -217,7 +217,7 @@ var R = (function () {
       }
       // 절차적 암초: 어두운 바위 + 마른 상면 + 옅은 물보라
       var seed = r.seed || 0;
-      cx.globalAlpha = 0.16;
+      cx.globalAlpha = 0.09;
       cx.strokeStyle = '#e8fbff'; cx.lineWidth = 3 * SC;
       cx.beginPath(); cx.ellipse(px, py + pr * 0.24, pr * 1.02, pr * 0.86, r.rot, 0, Math.PI * 2); cx.stroke();
       cx.globalAlpha = 1;
@@ -419,23 +419,23 @@ var R = (function () {
       cx.rotate(p.angle);
       cx.globalCompositeOperation = 'lighter';
       var fg = cx.createLinearGradient(0, 0, len, 0);
-      fg.addColorStop(0, 'rgba(120, 52, 12, ' + (0.95 * fl).toFixed(2) + ')');
-      fg.addColorStop(0.3, 'rgba(96, 34, 8, ' + (0.55 * fl).toFixed(2) + ')');
-      fg.addColorStop(0.65, 'rgba(52, 16, 6, ' + (0.24 * fl).toFixed(2) + ')');
-      fg.addColorStop(1, 'rgba(20, 6, 2, 0)');
+      fg.addColorStop(0, 'rgba(255, 96, 20, ' + (0.80 * fl).toFixed(2) + ')');
+      fg.addColorStop(0.3, 'rgba(232, 64, 12, ' + (0.46 * fl).toFixed(2) + ')');
+      fg.addColorStop(0.65, 'rgba(150, 34, 8, ' + (0.20 * fl).toFixed(2) + ')');
+      fg.addColorStop(1, 'rgba(60, 12, 4, 0)');
       cx.fillStyle = fg;
       cx.beginPath();
       cx.moveTo(0, 0);
       cx.arc(0, 0, len, -0.5, 0.5);
       cx.closePath();
       cx.fill();
-      cx.fillStyle = 'rgba(70, 46, 10, ' + (0.9 * fl).toFixed(2) + ')';
+      cx.fillStyle = 'rgba(255, 176, 50, ' + (0.55 * fl).toFixed(2) + ')';
       cx.beginPath();
       cx.moveTo(0, 0);
       cx.arc(0, 0, len * 0.42, -0.28, 0.28);
       cx.closePath();
       cx.fill();
-      cx.fillStyle = 'rgba(90, 70, 20, ' + (0.85 * fl).toFixed(2) + ')';
+      cx.fillStyle = 'rgba(255, 226, 130, ' + (0.55 * fl).toFixed(2) + ')';
       cx.beginPath();
       cx.moveTo(0, 0);
       cx.arc(0, 0, len * 0.2, -0.3, 0.3);
