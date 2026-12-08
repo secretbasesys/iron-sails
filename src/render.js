@@ -409,16 +409,39 @@ var R = (function () {
       drawShipSprite(p.sprite, p.x, p.y, p.angle, D.hullFor(S.level).w * 1.5, 1, 0, '#ffffff');
       cx.globalAlpha = 1;
     }
-    // 화염 방사선
+    // 화염 방사선: 부채꼴 그라디언트 + 흔들리는 불티
     if (S.wep.flame) {
-      var a0 = p.angle - 0.55, a1 = p.angle + 0.55;
-      var len = (118 + 14 * S.wep.flame) * SC;
-      cx.globalAlpha = .22 + .12 * Math.sin(T * 18);
-      cx.fillStyle = '#ff7a3d';
+      var len = (110 + 15 * S.wep.flame) * SC;
+      var px2 = sx(p.x), py2 = sy(p.y);
+      var fl = .82 + .18 * Math.sin(T * 22);
+      cx.save();
+      cx.translate(px2, py2);
+      cx.rotate(p.angle);
+      cx.globalCompositeOperation = 'lighter';
+      var fg = cx.createLinearGradient(0, 0, len, 0);
+      fg.addColorStop(0, 'rgba(120, 52, 12, ' + (0.95 * fl).toFixed(2) + ')');
+      fg.addColorStop(0.3, 'rgba(96, 34, 8, ' + (0.55 * fl).toFixed(2) + ')');
+      fg.addColorStop(0.65, 'rgba(52, 16, 6, ' + (0.24 * fl).toFixed(2) + ')');
+      fg.addColorStop(1, 'rgba(20, 6, 2, 0)');
+      cx.fillStyle = fg;
       cx.beginPath();
-      cx.moveTo(sx(p.x), sy(p.y));
-      cx.arc(sx(p.x), sy(p.y), len, a0, a1);
-      cx.closePath(); cx.fill();
+      cx.moveTo(0, 0);
+      cx.arc(0, 0, len, -0.5, 0.5);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = 'rgba(70, 46, 10, ' + (0.9 * fl).toFixed(2) + ')';
+      cx.beginPath();
+      cx.moveTo(0, 0);
+      cx.arc(0, 0, len * 0.42, -0.28, 0.28);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = 'rgba(90, 70, 20, ' + (0.85 * fl).toFixed(2) + ')';
+      cx.beginPath();
+      cx.moveTo(0, 0);
+      cx.arc(0, 0, len * 0.2, -0.3, 0.3);
+      cx.closePath();
+      cx.fill();
+      cx.restore();
       cx.globalAlpha = 1;
     }
   }

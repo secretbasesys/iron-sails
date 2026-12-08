@@ -512,9 +512,9 @@ var G = (function () {
         hurtEnemy(e, dmg, { burn: true, nocrit: true });
       }
       // 불꽃 파티클
-      for (var k = 0; k < 2; k++) {
+      for (var k = 0; k < 4; k++) {
         var a2 = p.angle + rand(-half, half);
-        S.fx.push({ x: p.x + Math.cos(a2) * 26, y: p.y + Math.sin(a2) * 26, vx: Math.cos(a2) * rand(130, 230), vy: Math.sin(a2) * rand(130, 230), life: .3, max: .3, r: rand(3, 7), c: Math.random() < .5 ? '#ff7a3d' : '#ffd166', k: 'fire' });
+        S.fx.push({ x: p.x + Math.cos(a2) * 26, y: p.y + Math.sin(a2) * 26, vx: Math.cos(a2) * rand(130, 230), vy: Math.sin(a2) * rand(130, 230), life: .3, max: .3, r: rand(4, 9), c: Math.random() < .5 ? '#ff7a3d' : '#ffd166', k: 'fire' });
       }
     }
     if (S.evo.flame) {
