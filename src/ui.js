@@ -593,10 +593,15 @@ var UI = (function () {
     // 보스 바
     if (S.boss && !S.boss.dead) {
       el.bossbar.classList.remove('hidden');
-      el.bossTitle.textContent = S.boss.def.title;
+      el.bossbar.classList.toggle('rage', !!S.boss.rage);
+      el.bossTitle.textContent = (S.boss.rage ? '격노 · ' : '') + S.boss.def.title;
       el.bossName.textContent = S.boss.def.name;
       el.bossFill.style.width = Math.max(0, S.boss.hp / S.boss.maxHp * 100).toFixed(1) + '%';
-    } else el.bossbar.classList.add('hidden');
+      el.toast.classList.add('boss');
+    } else {
+      el.bossbar.classList.add('hidden');
+      el.toast.classList.remove('boss');
+    }
     // 돌격 쿨
     var cdmax = S.stats ? S.stats.ramCd : 4.4;
     var cd = Math.max(0, p.ramCd);

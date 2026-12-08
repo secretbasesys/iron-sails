@@ -28,7 +28,7 @@ var G = (function () {
       pendingLevels: 0, cardSet: [], rerolled: 0, paused: false,
       stats: null, ship: null, hintT: 9, coach: {}, lastHull: 0,
       dmgFlash: 0, healFlash: 0, endless: 0,
-      mods: null, dailyKey: '', evoFx: 0, goldFx: 0, decor: [], ambient: []
+      mods: null, dailyKey: '', evoFx: 0, goldFx: 0, decor: [], ambient: [], landmarks: []
     };
   }
 
@@ -216,6 +216,7 @@ var G = (function () {
     S.spawnT = 0.35; S.wave = 0;
     genRocks();
     genDecor();
+    genLandmarks();
     genAmbient();
     markCodex('zone', z.id);
     var pp = S.player;
@@ -262,6 +263,19 @@ var G = (function () {
         kind: S.zone % 3 === 2 ? (rnd() < 0.45 ? 'wreck' : 'reef') : kinds[(rnd() * kinds.length) | 0],
         s: 0.75 + rnd() * 0.7, rot: rnd() * TAU, seed: rnd() * 100
       });
+    }
+  }
+
+  /* 해역 랜드마크: 등대 암초·화산 연무·유빙 군락 — 판정 없음, 낮은 대비로 시야를 가리지 않는다 */
+  function genLandmarks() {
+    S.landmarks.length = 0;
+    var zi = S.zone % 3;
+    var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })((S.zone + 1) * 6131 + 77);
+    var kind = zi === 0 ? 'lighthouse' : zi === 1 ? 'volcano' : 'ice';
+    var n = zi === 0 ? 2 : zi === 1 ? 3 : 3;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * TAU + rnd() * 0.9, r = 760 + rnd() * 1700;
+      S.landmarks.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, kind: kind, s: (kind === 'volcano' ? 0.9 + rnd() * 0.3 : kind === 'ice' ? 1.05 + rnd() * 0.45 : 1.2 + rnd() * 0.45), rot: rnd() * TAU, seed: rnd() * 100 });
     }
   }
 
@@ -565,7 +579,7 @@ var G = (function () {
       hp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)), maxHp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)),
       r: def.r, w: def.w, kind: def.kind, dead: false, hitT: 0, atk: 2.2, atkI: 0,
       state: 'idle', stateT: 0, dashN: 0, burn: 0, slow: 0, sinkT: 0, elite: false,
-      targetAngle: 0, telegraph: [], tint: null
+      targetAngle: 0, telegraph: [], tint: null, rage: false, rageT: 0, ink2: 0, volley2: 0, frost2: 0, frost2Was: 0
     };
     S.boss = b;
     markCodex('boss', z.boss);
@@ -1178,6 +1192,42 @@ var G = (function () {
   }
 
   /* ---------------- 보스 ---------------- */
+  var RAGE_TELL = {
+    kraken: '촉수 4갈래 · 먹물 두 겹',
+    volcano: '3줄 예고 → 9발 일제 · 화산탄 6발 · 용암 항적',
+    ghost: '4연속 돌진 · 빙결 탄막 두 겹'
+  };
+
+  /* 격노: 선체 HP 50%에서 한 번. 포효·충격파·불티와 함께 공격이 거세진다 */
+  function enterRage(b) {
+    b.rage = true; b.rageT = 0;
+    b.atk = Math.min(b.atk, 0.45);
+    var c = (b.def && b.def.color) || '#ff6b57';
+    for (var i = 0; i < 3; i++) S.fx.push({ x: b.x, y: b.y, life: .85 + i * .22, max: .85 + i * .22, r: 64 + i * 48, k: 'shock', c: i === 0 ? '#fff4d6' : c });
+    for (var k = 0; k < 30; k++) {
+      var a = rand(0, TAU), sp = rand(90, 330);
+      S.fx.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.5, 1.1), max: 1.1, r: rand(2, 5), c: k % 3 ? c : '#fff3c4', k: 'spark', big: k % 5 === 0 });
+    }
+    for (var j = 0; j < 10; j++) {
+      var fa = rand(0, TAU), fr = rand(40, 150);
+      S.fx.push({ x: b.x + Math.cos(fa) * fr, y: b.y + Math.sin(fa) * fr, life: 1.1, max: 1.1, r: rand(22, 34), k: 'fw', c: c, wait: rand(0, .2) });
+    }
+    addShake(16);
+    A.rage();
+    banner(b.def.name, '격노 — ' + (RAGE_TELL[b.kind] || '공격이 거세진다'));
+    emit('bossrage', b);
+  }
+
+  /* 화산선 현측 일제: n발을 배 길이 방향으로 늘어놓아 부채꼴로 뿌린다 */
+  function bossVolley(b, sa, n, speed, dmg) {
+    for (var m = 0; m < n; m++) {
+      var o = (m - (n - 1) / 2) * 26;
+      var bx = b.x + Math.cos(b.angle) * o + Math.cos(sa) * 40;
+      var by = b.y + Math.sin(b.angle) * o + Math.sin(sa) * 40;
+      S.ebullets.push({ x: bx, y: by, vx: Math.cos(sa) * speed, vy: Math.sin(sa) * speed, life: 1.9, dmg: dmg, r: 7, k: 'lava', rot: 0 });
+    }
+  }
+
   function updateBoss(dt) {
     var b = S.boss;
     if (!b) return;
@@ -1185,36 +1235,62 @@ var G = (function () {
     var p = S.player;
     b.hitT = Math.max(0, b.hitT - dt);
     if (b.burn > 0) { b.burn -= dt; b.hp -= 6 * dt; if (b.hp <= 0) { killEnemy(b); return; } }
+    if (!b.rage && b.hp <= b.maxHp * 0.5) enterRage(b);
+    if (b.rage) {
+      b.rageT += dt;
+      b.emberT = (b.emberT || 0) - dt;
+      if (b.emberT <= 0) {
+        b.emberT = 0.09;
+        var ea = rand(0, TAU), er = rand(b.r * 0.7, b.r * 1.4);
+        S.fx.push({ x: b.x + Math.cos(ea) * er, y: b.y + Math.sin(ea) * er * .7, vx: Math.cos(ea) * rand(6, 26), vy: rand(-42, -14), life: rand(.5, 1.0), max: 1.0, r: rand(1.6, 3.2), c: (b.def && b.def.color) || '#ff7a4d', k: 'spark' });
+      }
+    }
+    var rage = !!b.rage;
     var d = dist(b.x, b.y, p.x, p.y);
     var ang = Math.atan2(p.y - b.y, p.x - b.x);
 
     if (b.kind === 'kraken') {
       b.stateT += dt;
       var want = 250;
-      var sp = b.def.spd * (d > want + 30 ? 1.5 : d < want - 40 ? -0.6 : 0);
+      var sp = b.def.spd * (rage ? 1.18 : 1) * (d > want + 30 ? 1.5 : d < want - 40 ? -0.6 : 0);
       b.x += Math.cos(ang) * sp * dt; b.y += Math.sin(ang) * sp * dt;
       b.angle = ang;
       b.atk -= dt;
+      if (b.ink2 > 0) {
+        b.ink2 -= dt;
+        if (b.ink2 <= 0) {
+          for (var i2 = 0; i2 < 12; i2++) {
+            var a2 = i2 / 12 * TAU + 0.26;
+            S.ebullets.push({ x: b.x, y: b.y, vx: Math.cos(a2) * 118, vy: Math.sin(a2) * 118, life: 3.8, dmg: 12, r: 11, k: 'ink', rot: 0 });
+          }
+          A.splash();
+        }
+      }
       if (b.atk <= 0) {
-        b.atk = 3.0;
+        b.atk = rage ? 2.0 : 3.0;
         b.atkI = (b.atkI + 1) % 3;
         if (b.atkI === 0) {
-          // 촉수 내려찍기: 플레이어 주변 3개
-          for (var i = 0; i < 3; i++) {
-            var a = ang + Math.PI + (i - 1) * 0.7;
-            S.warns.push({ x: p.x + Math.cos(a) * (i === 1 ? 0 : 90), y: p.y + Math.sin(a) * (i === 1 ? 0 : 90), r: 54, t: 1.25, max: 1.25, k: 'tentacle', dmg: 20 });
+          // 촉수 내려찍기: 격노 시 4갈래
+          var nT = rage ? 4 : 3;
+          var mid = Math.floor((nT - 1) / 2);
+          for (var i = 0; i < nT; i++) {
+            var a = ang + Math.PI + (i - (nT - 1) / 2) * (rage ? 0.48 : 0.7);
+            S.warns.push({ x: p.x + Math.cos(a) * (i === mid ? 0 : 95), y: p.y + Math.sin(a) * (i === mid ? 0 : 95), r: rage ? 58 : 54, t: rage ? 1.05 : 1.25, max: rage ? 1.05 : 1.25, k: 'tentacle', dmg: rage ? 22 : 20 });
           }
           A.warn();
         } else if (b.atkI === 1) {
-          // 먹물 탄막
-          for (var j = 0; j < 16; j++) {
-            var aa = j / 16 * TAU + rand(-0.1, 0.1);
-            S.ebullets.push({ x: b.x, y: b.y, vx: Math.cos(aa) * 155, vy: Math.sin(aa) * 155, life: 3.6, dmg: 11, r: 8, k: 'ink', rot: 0 });
+          // 먹물 탄막: 격노 시 18발 + 반 박자 뒤 느린 큰 먹물 12발
+          var nInk = rage ? 18 : 16;
+          for (var j = 0; j < nInk; j++) {
+            var aa = j / nInk * TAU + rand(-0.1, 0.1);
+            S.ebullets.push({ x: b.x, y: b.y, vx: Math.cos(aa) * (rage ? 175 : 155), vy: Math.sin(aa) * (rage ? 175 : 155), life: 3.6, dmg: 11, r: 8, k: 'ink', rot: 0 });
           }
+          if (rage) b.ink2 = 0.42;
           A.boss();
         } else {
           // 소환
-          for (var k = 0; k < 2; k++) {
+          var nS = rage ? 3 : 2;
+          for (var k = 0; k < nS; k++) {
             var a3 = rand(0, TAU);
             var e = spawnEnemy('sloop', b.x + Math.cos(a3) * 120, b.y + Math.sin(a3) * 120, false);
             e.spawnT = 0.9;
@@ -1223,84 +1299,132 @@ var G = (function () {
       }
     } else if (b.kind === 'volcano') {
       b.stateT += dt;
-      b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), Math.min(1, dt * 1.2));
-      var sp2 = b.def.spd * (d > 290 ? 1.3 : d < 220 ? -0.5 : 0);
+      b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), Math.min(1, dt * (rage ? 1.5 : 1.2)));
+      var sp2 = b.def.spd * (rage ? 1.15 : 1) * (d > 290 ? 1.3 : d < 220 ? -0.5 : 0);
       b.x += Math.cos(ang) * sp2 * dt; b.y += Math.sin(ang) * sp2 * dt;
+      // 격노 2차 일제 (같은 현측에서 반 박자 뒤)
+      if (b.volley2 > 0) {
+        b.volley2 -= dt;
+        if (b.volley2 <= 0) {
+          bossVolley(b, b.volleyAng, 9, 360, 14);
+          A.cannon(true); addShake(8);
+        }
+      }
       b.atk -= dt;
       if (b.atk <= 0) {
-        b.atk = 2.7;
+        b.atk = rage ? 1.85 : 2.7;
         b.atkI = (b.atkI + 1) % 3;
         if (b.atkI === 0) {
-          // 현측 일제 사격 예고선 → 두 줄
+          // 현측 일제 사격 예고선 3줄 → 9발(격노) / 7발
           var sa = b.angle + (Math.random() < .5 ? 1 : -1) * Math.PI / 2;
           for (var q = -1; q <= 1; q++) {
             var oa = sa + q * 0.2;
-            S.warns.push({ x: b.x + Math.cos(oa) * 220, y: b.y + Math.sin(oa) * 220, r: 120, t: 1.1, max: 1.1, k: 'beam', dmg: 18, ang: oa, len: 520 });
+            S.warns.push({ x: b.x + Math.cos(oa) * 220, y: b.y + Math.sin(oa) * 220, r: 120, t: rage ? 0.95 : 1.1, max: rage ? 0.95 : 1.1, k: 'beam', dmg: 18, ang: oa, len: 520 });
           }
-          for (var m = 0; m < 7; m++) {
-            var o = (m - 3) * 26;
-            var bx = b.x + Math.cos(b.angle) * o + Math.cos(sa) * 40;
-            var by = b.y + Math.sin(b.angle) * o + Math.sin(sa) * 40;
-            S.ebullets.push({ x: bx, y: by, vx: Math.cos(sa) * 330, vy: Math.sin(sa) * 330, life: 1.9, dmg: 13, r: 7, k: 'lava', rot: 0 });
-          }
+          bossVolley(b, sa, rage ? 9 : 7, rage ? 360 : 330, rage ? 14 : 13);
+          if (rage) { b.volleyAng = sa; b.volley2 = 0.38; }
           A.cannon(true); addShake(10);
         } else if (b.atkI === 1) {
-          // 화산탄 비
-          for (var n = 0; n < 4; n++) {
-            S.warns.push({ x: p.x + rand(-170, 170), y: p.y + rand(-170, 170), r: 52, t: 1.5, max: 1.5, k: 'meteor', dmg: 17 });
+          // 화산탄 비: 격노 시 6발
+          var nM = rage ? 6 : 4;
+          for (var n = 0; n < nM; n++) {
+            S.warns.push({ x: p.x + rand(-180, 180), y: p.y + rand(-180, 180), r: 52, t: rage ? 1.35 : 1.5, max: rage ? 1.35 : 1.5, k: 'meteor', dmg: 17 });
           }
           A.warn();
         } else {
           // 돌진
-          b.dashN = 1; b.state = 'charge'; b.stateT = 0; b.chargeAng = ang;
+          b.dashN = 1; b.state = 'charge'; b.stateT = 0; b.chargeAng = ang; b.magT = 0;
           A.warn();
         }
       }
       if (b.state === 'charge') {
         b.stateT += dt;
         if (b.stateT < 0.7) {
-          // 예고선
+          // 예고선: 돌진 방향을 붉게 미리 긋는다
+          if (!b.chargeWarn) { b.chargeWarn = 1; S.warns.push({ x: b.x + Math.cos(b.chargeAng) * 210, y: b.y + Math.sin(b.chargeAng) * 210, r: 44, t: 0.7, max: 0.7, k: 'beam', dmg: 0, ang: b.chargeAng, len: 460 }); }
         } else {
           b.x += Math.cos(b.chargeAng) * 330 * dt;
           b.y += Math.sin(b.chargeAng) * 330 * dt;
-          if (d < b.r + p.r + 6) hurtPlayer(22, b);
-          if (b.stateT > 1.5) b.state = 'idle';
+          if (d < b.r + p.r + 6) hurtPlayer(rage ? 26 : 22, b);
+          if (rage) {
+            b.magT -= dt;
+            if (b.magT <= 0) { b.magT = 0.11; S.warns.push({ x: b.x, y: b.y, r: 30, t: 1.5, max: 1.5, k: 'magma', dmg: 7 }); }
+          }
+          if (b.stateT > 1.5) { b.state = 'idle'; b.chargeWarn = 0; }
         }
       }
     } else if (b.kind === 'ghost') {
       b.atk -= dt;
-      if (b.state === 'dash') {
+      if (b.frost2 > 0) {
+        b.frost2 -= dt;
+        if (b.frost2 <= 0) b.frost2 = 0;
+      }
+      if (b.frost2Was > 0 && b.frost2 <= 0) {
+        b.frost2Was = 0;
+        for (var rf = 0; rf < 16; rf++) {
+          var af = rf / 16 * TAU + 0.12;
+          S.ebullets.push({ x: b.x + Math.cos(af) * 30, y: b.y + Math.sin(af) * 30, vx: Math.cos(af) * 205, vy: Math.sin(af) * 205, life: 3, dmg: 10, r: 7, k: 'frost', rot: 0, slow: true });
+        }
+        A.boss();
+      }
+      if (b.state === 'wind') {
         b.stateT += dt;
-        if (b.stateT < 0.65) {
-          b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt * 4);
-        } else {
-          b.x += Math.cos(b.dashAng) * 470 * dt;
-          b.y += Math.sin(b.dashAng) * 470 * dt;
-          if (dist(b.x, b.y, p.x, p.y) < b.r + p.r + 4) hurtPlayer(16, b);
-          if (b.stateT > 1.0) {
-            b.dashN--;
-            b.stateT = 0;
-            if (b.dashN > 0) { b.dashAng = Math.atan2(p.y - b.y, p.x - b.x); }
-            else b.state = 'idle';
-          }
+        if (b.dashN <= 0) b.dashN = rage ? 4 : 3;
+        // 예고선은 조준하면서 플레이어를 따라온다
+        b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), Math.min(1, dt * (rage ? 5 : 4)));
+        var w = b.dashWarn;
+        if (w) {
+          w.t = Math.max(0.05, 0.7 - b.stateT);
+          var aim = Math.atan2(p.y - b.y, p.x - b.x);
+          w.x = b.x + Math.cos(aim) * Math.min(240, Math.max(90, dist(b.x, b.y, p.x, p.y)));
+          w.y = b.y + Math.sin(aim) * Math.min(240, Math.max(90, dist(b.x, b.y, p.x, p.y)));
+        }
+        if (b.stateT >= 0.7) {
+          b.state = 'dash'; b.stateT = 0;
+          b.dashAng = Math.atan2(p.y - b.y, p.x - b.x);
+          if (b.dashWarn) { b.dashWarn.dead = true; b.dashWarn = null; }
+          A.warn();
+        }
+      } else if (b.state === 'dash') {
+        b.stateT += dt;
+        b.x += Math.cos(b.dashAng) * (rage ? 520 : 470) * dt;
+        b.y += Math.sin(b.dashAng) * (rage ? 520 : 470) * dt;
+        // 유령 잔상
+        if ((b.trailT = (b.trailT || 0) + dt) > 0.05) {
+          b.trailT = 0;
+          S.fx.push({ x: b.x, y: b.y, life: .32, max: .32, r: b.w * 0.16, k: 'smoke', c: '#7bffd8' });
+        }
+        if (dist(b.x, b.y, p.x, p.y) < b.r + p.r + 4) hurtPlayer(rage ? 19 : 16, b);
+        if (b.stateT > 0.36) {
+          b.dashN--;
+          b.stateT = 0;
+          if (b.dashN > 0) {
+            // 다음 돌진 예고: 3(격노 4)연속 리듬이 읽히게 매번 새 예고선
+            b.state = 'wind';
+            b.dashWarn = { x: p.x, y: p.y, r: 70, t: 0.7, max: 0.7, k: 'dashline', dmg: 0, ax: b.x, ay: b.y };
+            S.warns.push(b.dashWarn);
+            A.warn();
+          } else b.state = 'idle';
         }
       } else {
-        var sp3 = b.def.spd * (d > 320 ? 1.2 : 0.2);
+        var sp3 = b.def.spd * (rage ? 1.15 : 1) * (d > 320 ? 1.2 : 0.2);
         b.x += Math.cos(ang) * sp3 * dt; b.y += Math.sin(ang) * sp3 * dt;
-        b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt);
+        b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt * (rage ? 1.4 : 1));
         if (b.atk <= 0) {
-          b.atk = 3.1;
+          b.atk = rage ? 2.2 : 3.1;
           b.atkI = (b.atkI + 1) % 2;
           if (b.atkI === 0) {
-            b.state = 'dash'; b.stateT = 0; b.dashN = 3; b.dashAng = ang;
-            S.warns.push({ x: p.x, y: p.y, r: 70, t: 0.7, max: 0.7, k: 'dashline', dmg: 0, ax: b.x, ay: b.y });
+            b.state = 'wind'; b.stateT = 0; b.dashN = rage ? 4 : 3; b.dashAng = ang;
+            b.dashWarn = { x: p.x, y: p.y, r: 70, t: 0.7, max: 0.7, k: 'dashline', dmg: 0, ax: b.x, ay: b.y };
+            S.warns.push(b.dashWarn);
             A.warn();
           } else {
-            // 빙결 포격 링
-            for (var r2 = 0; r2 < 12; r2++) {
-              var aa2 = r2 / 12 * TAU;
+            // 빙결 포격 링: 격노 시 12발 + 0.3초 뒤 16발 두 겹
+            for (var r2 = 0; r2 < (rage ? 12 : 12); r2++) {
+              var aa2 = r2 / 12 * TAU + (rage ? 0.15 : 0);
               S.ebullets.push({ x: b.x + Math.cos(aa2) * 30, y: b.y + Math.sin(aa2) * 30, vx: Math.cos(aa2) * 190, vy: Math.sin(aa2) * 190, life: 3, dmg: 10, r: 7, k: 'frost', rot: 0, slow: true });
             }
+            if (rage) { b.frost2 = 0.3; b.frost2Was = 1; }
             A.boss();
           }
         }
@@ -1336,7 +1460,7 @@ var G = (function () {
         }
         if (w.k === 'beam') {
           // 직선 판정
-          if (p && pointInBeam(w, p.x, p.y, 26)) hurtPlayer(w.dmg, null);
+          if (w.dmg > 0 && p && pointInBeam(w, p.x, p.y, 26)) hurtPlayer(w.dmg, null);
           for (var k = 0; k < 8; k++) {
             var dd = k * 70;
             S.fx.push({ x: w.x + Math.cos(w.ang) * (dd - 200), y: w.y + Math.sin(w.ang) * (dd - 200), vx: 0, vy: 0, life: .3, max: .3, r: 12, c: '#ffb066', k: 'spark' });
@@ -1606,7 +1730,8 @@ var G = (function () {
       hp: Math.round(p.hp || 0), maxHp: p.maxHp || 0,
       enemies: S.enemies.length, bullets: S.bullets.length, ebullets: S.ebullets.length,
       pickups: S.pickups.length, fx: S.fx.length, warns: S.warns.length,
-      boss: S.boss && !S.boss.dead ? { name: S.boss.def.name, hp: Math.round(S.boss.hp), maxHp: Math.round(S.boss.maxHp) } : null,
+      boss: S.boss && !S.boss.dead ? { name: S.boss.def.name, hp: Math.round(S.boss.hp), maxHp: Math.round(S.boss.maxHp), rage: !!S.boss.rage, state: S.boss.state, warnKinds: S.warns.map(function (w) { return w.k; }) } : null,
+      landmarks: S.landmarks.map(function (l) { return l.kind; }), landmarkPos: S.landmarks.map(function (l) { return [Math.round(l.x), Math.round(l.y)]; }),
       wep: JSON.parse(JSON.stringify(S.wep)), pas: JSON.parse(JSON.stringify(S.pas)), evo: JSON.parse(JSON.stringify(S.evo)),
       mods: S.mods ? Object.keys(S.mods).filter(function (k) { return S.mods[k]; }) : [], dailyKey: S.dailyKey || '',
       ship: S.ship ? S.ship.id : null, shipName: S.ship ? S.ship.name : '', playerX: Math.round(p.x || 0), playerY: Math.round(p.y || 0),

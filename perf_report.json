@@ -1,47 +1,142 @@
 {
- "v11_390": {
-  "idle": 60.3,
-  "swarm38": 58.9,
-  "boss": 60.3,
+ "390": {
+  "idle": 60.4,
+  "swarm38": 60.2,
+  "rage_state": {
+   "screen": "play",
+   "boss": {
+    "name": "철갑 화산선 바르바로사",
+    "hp": 4028,
+    "maxHp": 11750,
+    "rage": true,
+    "state": "idle",
+    "warnKinds": [
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma"
+    ]
+   }
+  },
+  "boss_rage": 60.4,
+  "rage_landmark": 60.3,
   "counts": {
    "enemies": 0,
    "bullets": 0,
-   "fx": 24,
-   "warns": 0
-  }
+   "ebullets": 18,
+   "fx": 53,
+   "warns": 12
+  },
+  "boss": {
+   "name": "철갑 화산선 바르바로사",
+   "hp": 3644,
+   "maxHp": 11750,
+   "rage": true,
+   "state": "idle",
+   "warnKinds": [
+    "magma",
+    "magma",
+    "magma",
+    "magma",
+    "magma",
+    "magma",
+    "magma",
+    "beam",
+    "beam",
+    "beam",
+    "magma",
+    "magma"
+   ]
+  },
+  "screen": "play"
  },
- "v11_1280": {
+ "1280": {
   "idle": 60.3,
   "swarm38": 60.3,
-  "boss": 60.3,
+  "rage_state": {
+   "screen": "play",
+   "boss": {
+    "name": "철갑 화산선 바르바로사",
+    "hp": 1569,
+    "maxHp": 11750,
+    "rage": true,
+    "state": "idle",
+    "warnKinds": [
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "mortar"
+    ]
+   }
+  },
+  "boss_rage": 60.4,
+  "rage_landmark": 60.3,
   "counts": {
-   "enemies": 0,
-   "bullets": 0,
-   "fx": 40,
-   "warns": 0
-  }
+   "enemies": 7,
+   "bullets": 13,
+   "ebullets": 0,
+   "fx": 153,
+   "warns": 2
+  },
+  "boss": null,
+  "screen": "play"
  },
- "v10_390": {
-  "idle": 60.3,
-  "swarm38": 60.4,
-  "boss": 60,
+ "844x390": {
+  "idle": 58.8,
+  "swarm38": 59.7,
+  "rage_state": {
+   "screen": "play",
+   "boss": {
+    "name": "철갑 화산선 바르바로사",
+    "hp": 1282,
+    "maxHp": 11750,
+    "rage": true,
+    "state": "idle",
+    "warnKinds": [
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma",
+     "magma"
+    ]
+   }
+  },
+  "boss_rage": 60.6,
+  "rage_landmark": 60.3,
   "counts": {
-   "enemies": 0,
-   "bullets": 0,
-   "fx": 187,
-   "warns": 14
-  }
- },
- "v10_1280": {
-  "idle": 60.2,
-  "swarm38": 60.2,
-  "boss": 60.3,
-  "counts": {
-   "enemies": 0,
-   "bullets": 1,
-   "fx": 44,
-   "warns": 0
-  }
- },
- "blank": 60.2
+   "enemies": 7,
+   "bullets": 14,
+   "ebullets": 0,
+   "fx": 92,
+   "warns": 2
+  },
+  "boss": null,
+  "screen": "play"
+ }
 }

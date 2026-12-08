@@ -12,7 +12,7 @@
  {
   "name": "live 390 버전",
   "ok": true,
-  "detail": "1.1.0"
+  "detail": "1.2.0"
  },
  {
   "name": "live 390 전투 진입",
@@ -27,7 +27,7 @@
  {
   "name": "live 390 실제 격침",
   "ok": true,
-  "detail": "kills=7 zoneT=226 hp=98"
+  "detail": "kills=5 zoneT=227 hp=130"
  },
  {
   "name": "live 390 레벨업 카드",
@@ -37,7 +37,7 @@
  {
   "name": "live 390 fps",
   "ok": true,
-  "detail": "59"
+  "detail": "60"
  },
  {
   "name": "live 390 도감",
@@ -48,6 +48,21 @@
   "name": "live 390 오늘의 항해 변형 2종",
   "ok": true,
   "detail": "['gale', 'fog']"
+ },
+ {
+  "name": "live 390 레벨 카드 3장",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 251, 'w': 366, 'h': 134}, {'x': 12, 'y': 391, 'w': 366, 'h': 134}, {'x': 12, 'y': 531, 'w': 366, 'h': 134}]"
+ },
+ {
+  "name": "live 390 보스 격노",
+  "ok": true,
+  "detail": "{'boss': {'name': '철갑 화산선 바르바로사', 'hp': 5875, 'maxHp': 11750, 'rage': True, 'state': 'idle', 'warnKinds': []}, 'bar': 'bossbar rage'}"
+ },
+ {
+  "name": "live 390 랜드마크",
+  "ok": true,
+  "detail": "['volcano', 'volcano', 'volcano']"
  },
  {
   "name": "live 390 콘솔 에러 0",
@@ -67,7 +82,7 @@
  {
   "name": "live 1280 버전",
   "ok": true,
-  "detail": "1.1.0"
+  "detail": "1.2.0"
  },
  {
   "name": "live 1280 전투 진입",
@@ -82,7 +97,7 @@
  {
   "name": "live 1280 실제 격침",
   "ok": true,
-  "detail": "kills=6 zoneT=230 hp=144"
+  "detail": "kills=4 zoneT=232 hp=144"
  },
  {
   "name": "live 1280 레벨업 카드",
@@ -92,7 +107,7 @@
  {
   "name": "live 1280 fps",
   "ok": true,
-  "detail": "60"
+  "detail": "61"
  },
  {
   "name": "live 1280 도감",
@@ -105,7 +120,97 @@
   "detail": "['gale', 'fog']"
  },
  {
+  "name": "live 1280 레벨 카드 3장",
+  "ok": true,
+  "detail": "[{'x': 182, 'y': 294, 'w': 300, 'h': 296}, {'x': 490, 'y': 294, 'w': 300, 'h': 296}, {'x': 798, 'y': 294, 'w': 300, 'h': 296}]"
+ },
+ {
+  "name": "live 1280 보스 격노",
+  "ok": true,
+  "detail": "{'boss': {'name': '철갑 화산선 바르바로사', 'hp': 5853, 'maxHp': 11750, 'rage': True, 'state': 'idle', 'warnKinds': []}, 'bar': 'bossbar rage'}"
+ },
+ {
+  "name": "live 1280 랜드마크",
+  "ok": true,
+  "detail": "['volcano', 'volcano', 'volcano']"
+ },
+ {
   "name": "live 1280 콘솔 에러 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "live 844x390 HTTP",
+  "ok": true,
+  "detail": "200"
+ },
+ {
+  "name": "live 844x390 타이틀",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 844x390 버전",
+  "ok": true,
+  "detail": "1.2.0"
+ },
+ {
+  "name": "live 844x390 전투 진입",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 844x390 함장 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack'}"
+ },
+ {
+  "name": "live 844x390 실제 격침",
+  "ok": true,
+  "detail": "kills=5 zoneT=230 hp=152"
+ },
+ {
+  "name": "live 844x390 레벨업 카드",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 844x390 fps",
+  "ok": true,
+  "detail": "60"
+ },
+ {
+  "name": "live 844x390 도감",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "live 844x390 오늘의 항해 변형 2종",
+  "ok": true,
+  "detail": "['gale', 'fog']"
+ },
+ {
+  "name": "live 844x390 가로 레벨 카드 높이 ≤ 245",
+  "ok": true,
+  "detail": "[232, 232, 232]"
+ },
+ {
+  "name": "live 844x390 레벨 카드 3장",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 85, 'w': 267, 'h': 232}, {'x': 289, 'y': 85, 'w': 267, 'h': 232}, {'x': 565, 'y': 85, 'w': 267, 'h': 232}]"
+ },
+ {
+  "name": "live 844x390 보스 격노",
+  "ok": true,
+  "detail": "{'boss': {'name': '철갑 화산선 바르바로사', 'hp': 5875, 'maxHp': 11750, 'rage': True, 'state': 'idle', 'warnKinds': []}, 'bar': 'bossbar rage'}"
+ },
+ {
+  "name": "live 844x390 랜드마크",
+  "ok": true,
+  "detail": "['volcano', 'volcano', 'volcano']"
+ },
+ {
+  "name": "live 844x390 콘솔 에러 0",
   "ok": true,
   "detail": "[]"
  },
@@ -120,8 +225,8 @@
   "detail": ""
  },
  {
-  "name": "허브 카드 v1.1.0",
+  "name": "허브 카드 v1.2.0",
   "ok": true,
-  "detail": "{'v': 'v1.1.0', 'tags': ['현측 자동 사격', '플로팅 조이스틱', '무기 진화 6', '도감 27종', '업적 20', '오늘의 항해', '보스 3종', '조선소 8종']}"
+  "detail": "{'v': 'v1.2.0', 'tags': ['현측 자동 사격', '플로팅 조이스틱', '무기 진화 6', '보스 격노', '실측 사운드', '도감 27종', '업적 20', '랜드마크 3해역']}"
  }
 ]

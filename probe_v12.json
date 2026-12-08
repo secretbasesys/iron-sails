@@ -1,0 +1,903 @@
+[
+ {
+  "name": "844x390 레벨 카드 3장 화면 안·버튼 비겹침",
+  "ok": true,
+  "detail": {
+   "cards": [
+    {
+     "y": 85.390625,
+     "h": 232,
+     "bottom": 317.390625,
+     "x": 12,
+     "w": 266.65625,
+     "icTop": 114.9375,
+     "icH": 76,
+     "bodyTop": 196.9375,
+     "bodyBottom": 289.84375
+    },
+    {
+     "y": 85.390625,
+     "h": 232,
+     "bottom": 317.390625,
+     "x": 288.65625,
+     "w": 266.671875,
+     "icTop": 121.859375,
+     "icH": 76,
+     "bodyTop": 203.859375,
+     "bodyBottom": 282.90625
+    },
+    {
+     "y": 85.390625,
+     "h": 232,
+     "bottom": 317.390625,
+     "x": 565.328125,
+     "w": 266.671875,
+     "icTop": 126.359375,
+     "icH": 76,
+     "bodyTop": 208.359375,
+     "bodyBottom": 278.40625
+    }
+   ],
+   "foot": {
+    "y": 353,
+    "h": 29,
+    "bottom": 382,
+    "x": 336.5,
+    "w": 171
+   }
+  }
+ },
+ {
+  "name": "844x390 레벨 카드 내용 채움 ≥ 60%",
+  "ok": true,
+  "detail": {
+   "fill": [
+    0.75,
+    0.69,
+    0.66
+   ],
+   "topGap": [
+    29.5,
+    36.5,
+    41.0
+   ]
+  }
+ },
+ {
+  "name": "844x390 레벨 화면 넘침 없음",
+  "ok": true,
+  "detail": {
+   "w": 844,
+   "h": 390
+  }
+ },
+ {
+  "name": "844x390 가로 카드 높이 ≤ 245",
+  "ok": true,
+  "detail": [
+   232,
+   232,
+   232
+  ]
+ },
+ {
+  "name": "844x390 가로 카드 위 여백 ≤ 45",
+  "ok": true,
+  "detail": [
+   29.5,
+   36.5,
+   41.0
+  ]
+ },
+ {
+  "name": "740x360 레벨 카드 3장 화면 안·버튼 비겹침",
+  "ok": true,
+  "detail": {
+   "cards": [
+    {
+     "y": 70.390625,
+     "h": 232,
+     "bottom": 302.390625,
+     "x": 12,
+     "w": 232,
+     "icTop": 99.9375,
+     "icH": 76,
+     "bodyTop": 181.9375,
+     "bodyBottom": 274.84375
+    },
+    {
+     "y": 70.390625,
+     "h": 232,
+     "bottom": 302.390625,
+     "x": 254,
+     "w": 232,
+     "icTop": 106.859375,
+     "icH": 76,
+     "bodyTop": 188.859375,
+     "bodyBottom": 267.90625
+    },
+    {
+     "y": 70.390625,
+     "h": 232,
+     "bottom": 302.390625,
+     "x": 496,
+     "w": 232,
+     "icTop": 111.359375,
+     "icH": 76,
+     "bodyTop": 193.359375,
+     "bodyBottom": 263.40625
+    }
+   ],
+   "foot": {
+    "y": 323,
+    "h": 29,
+    "bottom": 352,
+    "x": 284.5,
+    "w": 171
+   }
+  }
+ },
+ {
+  "name": "740x360 레벨 카드 내용 채움 ≥ 60%",
+  "ok": true,
+  "detail": {
+   "fill": [
+    0.75,
+    0.69,
+    0.66
+   ],
+   "topGap": [
+    29.5,
+    36.5,
+    41.0
+   ]
+  }
+ },
+ {
+  "name": "740x360 레벨 화면 넘침 없음",
+  "ok": true,
+  "detail": {
+   "w": 740,
+   "h": 360
+  }
+ },
+ {
+  "name": "740x360 가로 카드 높이 ≤ 245",
+  "ok": true,
+  "detail": [
+   232,
+   232,
+   232
+  ]
+ },
+ {
+  "name": "740x360 가로 카드 위 여백 ≤ 45",
+  "ok": true,
+  "detail": [
+   29.5,
+   36.5,
+   41.0
+  ]
+ },
+ {
+  "name": "390x844 레벨 카드 3장 화면 안·버튼 비겹침",
+  "ok": true,
+  "detail": {
+   "cards": [
+    {
+     "y": 265.421875,
+     "h": 134,
+     "bottom": 399.421875,
+     "x": 12,
+     "w": 366,
+     "icTop": 306.421875,
+     "icH": 52,
+     "bodyTop": 289.78125,
+     "bodyBottom": 375.0625
+    },
+    {
+     "y": 405.421875,
+     "h": 134,
+     "bottom": 539.421875,
+     "x": 12,
+     "w": 366,
+     "icTop": 446.421875,
+     "icH": 52,
+     "bodyTop": 437.03125,
+     "bodyBottom": 507.796875
+    },
+    {
+     "y": 545.421875,
+     "h": 134,
+     "bottom": 679.421875,
+     "x": 12,
+     "w": 366,
+     "icTop": 586.421875,
+     "icH": 52,
+     "bodyTop": 581.03125,
+     "bodyBottom": 643.796875
+    }
+   ],
+   "foot": {
+    "y": 792,
+    "h": 36,
+    "bottom": 828,
+    "x": 102,
+    "w": 186
+   }
+  }
+ },
+ {
+  "name": "390x844 레벨 카드 3장 동일 높이·간격",
+  "ok": true,
+  "detail": [
+   134,
+   134,
+   134
+  ]
+ },
+ {
+  "name": "390x844 레벨 화면 넘침 없음",
+  "ok": true,
+  "detail": {
+   "w": 390,
+   "h": 844
+  }
+ },
+ {
+  "name": "360x640 레벨 카드 3장 화면 안·버튼 비겹침",
+  "ok": true,
+  "detail": {
+   "cards": [
+    {
+     "y": 163.421875,
+     "h": 134,
+     "bottom": 297.421875,
+     "x": 12,
+     "w": 336,
+     "icTop": 204.421875,
+     "icH": 52,
+     "bodyTop": 187.78125,
+     "bodyBottom": 273.0625
+    },
+    {
+     "y": 303.421875,
+     "h": 134,
+     "bottom": 437.421875,
+     "x": 12,
+     "w": 336,
+     "icTop": 344.421875,
+     "icH": 52,
+     "bodyTop": 335.03125,
+     "bodyBottom": 405.796875
+    },
+    {
+     "y": 443.421875,
+     "h": 134,
+     "bottom": 577.421875,
+     "x": 12,
+     "w": 336,
+     "icTop": 484.421875,
+     "icH": 52,
+     "bodyTop": 479.03125,
+     "bodyBottom": 541.796875
+    }
+   ],
+   "foot": {
+    "y": 588,
+    "h": 36,
+    "bottom": 624,
+    "x": 87,
+    "w": 186
+   }
+  }
+ },
+ {
+  "name": "360x640 레벨 카드 3장 동일 높이·간격",
+  "ok": true,
+  "detail": [
+   134,
+   134,
+   134
+  ]
+ },
+ {
+  "name": "360x640 레벨 화면 넘침 없음",
+  "ok": true,
+  "detail": {
+   "w": 360,
+   "h": 640
+  }
+ },
+ {
+  "name": "1280x800 레벨 카드 3장 화면 안·버튼 비겹침",
+  "ok": true,
+  "detail": {
+   "cards": [
+    {
+     "y": 308.59375,
+     "h": 296,
+     "bottom": 604.59375,
+     "x": 182,
+     "w": 300,
+     "icTop": 328.59375,
+     "icH": 86,
+     "bodyTop": 422.59375,
+     "bodyBottom": 547.890625
+    },
+    {
+     "y": 308.59375,
+     "h": 296,
+     "bottom": 604.59375,
+     "x": 490,
+     "w": 300,
+     "icTop": 328.59375,
+     "icH": 86,
+     "bodyTop": 422.59375,
+     "bodyBottom": 529.140625
+    },
+    {
+     "y": 308.59375,
+     "h": 296,
+     "bottom": 604.59375,
+     "x": 798,
+     "w": 300,
+     "icTop": 328.59375,
+     "icH": 86,
+     "bodyTop": 422.59375,
+     "bodyBottom": 511.140625
+    }
+   ],
+   "foot": {
+    "y": 748,
+    "h": 36,
+    "bottom": 784,
+    "x": 547,
+    "w": 186
+   }
+  }
+ },
+ {
+  "name": "1280x800 레벨 카드 내용 채움 ≥ 60%",
+  "ok": true,
+  "detail": {
+   "fill": [
+    0.74,
+    0.68,
+    0.62
+   ],
+   "topGap": [
+    20.0,
+    20.0,
+    20.0
+   ]
+  }
+ },
+ {
+  "name": "1280x800 레벨 화면 넘침 없음",
+  "ok": true,
+  "detail": {
+   "w": 1280,
+   "h": 800
+  }
+ },
+ {
+  "name": "jack z1 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 2900
+ },
+ {
+  "name": "jack z1 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 1해역의 주인"
+  }
+ },
+ {
+  "name": "jack z1 격노 배너",
+  "ok": true,
+  "detail": "심해의 크라켄격노 — 촉수 4갈래 · 먹물 두 겹"
+ },
+ {
+  "name": "jack z1 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 29,
+   "warns": 0,
+   "kinds": []
+  }
+ },
+ {
+  "name": "jack z1 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "jack z2 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 5748
+ },
+ {
+  "name": "jack z2 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 2해역의 주인"
+  }
+ },
+ {
+  "name": "jack z2 격노 배너",
+  "ok": true,
+  "detail": "철갑 화산선 바르바로사격노 — 3줄 예고 → 9발 일제 · 화산탄 6발 · 용암 항적"
+ },
+ {
+  "name": "jack z2 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 0,
+   "warns": 4,
+   "kinds": [
+    "magma",
+    "magma",
+    "magma",
+    "magma"
+   ]
+  }
+ },
+ {
+  "name": "jack z2 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "jack z3 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 9623
+ },
+ {
+  "name": "jack z3 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 3해역의 주인"
+  }
+ },
+ {
+  "name": "jack z3 격노 배너",
+  "ok": true,
+  "detail": "유령 전열함 플라잉 호크격노 — 4연속 돌진 · 빙결 탄막 두 겹"
+ },
+ {
+  "name": "jack z3 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 28,
+   "warns": 1,
+   "kinds": [
+    "dashline"
+   ]
+  }
+ },
+ {
+  "name": "jack z3 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "lina z1 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 2707
+ },
+ {
+  "name": "lina z1 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 1해역의 주인"
+  }
+ },
+ {
+  "name": "lina z1 격노 배너",
+  "ok": true,
+  "detail": "심해의 크라켄격노 — 촉수 4갈래 · 먹물 두 겹"
+ },
+ {
+  "name": "lina z1 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 30,
+   "warns": 0,
+   "kinds": []
+  }
+ },
+ {
+  "name": "lina z1 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "lina z2 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 5682
+ },
+ {
+  "name": "lina z2 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 2해역의 주인"
+  }
+ },
+ {
+  "name": "lina z2 격노 배너",
+  "ok": true,
+  "detail": "철갑 화산선 바르바로사격노 — 3줄 예고 → 9발 일제 · 화산탄 6발 · 용암 항적"
+ },
+ {
+  "name": "lina z2 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 0,
+   "warns": 4,
+   "kinds": [
+    "magma",
+    "magma",
+    "magma",
+    "magma"
+   ]
+  }
+ },
+ {
+  "name": "lina z2 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "lina z3 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 9557
+ },
+ {
+  "name": "lina z3 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 3해역의 주인"
+  }
+ },
+ {
+  "name": "lina z3 격노 배너",
+  "ok": true,
+  "detail": "유령 전열함 플라잉 호크격노 — 4연속 돌진 · 빙결 탄막 두 겹"
+ },
+ {
+  "name": "lina z3 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 28,
+   "warns": 1,
+   "kinds": [
+    "dashline"
+   ]
+  }
+ },
+ {
+  "name": "lina z3 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "bram z1 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 2794
+ },
+ {
+  "name": "bram z1 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 1해역의 주인"
+  }
+ },
+ {
+  "name": "bram z1 격노 배너",
+  "ok": true,
+  "detail": "심해의 크라켄격노 — 촉수 4갈래 · 먹물 두 겹"
+ },
+ {
+  "name": "bram z1 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 30,
+   "warns": 0,
+   "kinds": []
+  }
+ },
+ {
+  "name": "bram z1 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "bram z2 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 5769
+ },
+ {
+  "name": "bram z2 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 2해역의 주인"
+  }
+ },
+ {
+  "name": "bram z2 격노 배너",
+  "ok": true,
+  "detail": "철갑 화산선 바르바로사격노 — 3줄 예고 → 9발 일제 · 화산탄 6발 · 용암 항적"
+ },
+ {
+  "name": "bram z2 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 0,
+   "warns": 4,
+   "kinds": [
+    "magma",
+    "magma",
+    "magma",
+    "magma"
+   ]
+  }
+ },
+ {
+  "name": "bram z2 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "bram z3 격노 진입(HP 50%)",
+  "ok": true,
+  "detail": 9602
+ },
+ {
+  "name": "bram z3 보스바 격노 표시",
+  "ok": true,
+  "detail": {
+   "rage": true,
+   "title": "격노 · 3해역의 주인"
+  }
+ },
+ {
+  "name": "bram z3 격노 배너",
+  "ok": true,
+  "detail": "유령 전열함 플라잉 호크격노 — 4연속 돌진 · 빙결 탄막 두 겹"
+ },
+ {
+  "name": "bram z3 격노 후 공격 패턴",
+  "ok": true,
+  "detail": {
+   "eb": 27,
+   "warns": 1,
+   "kinds": [
+    "dashline"
+   ]
+  }
+ },
+ {
+  "name": "bram z3 격노 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "z1 랜드마크 lighthouse 배치",
+  "ok": true,
+  "detail": {
+   "kinds": [
+    "lighthouse",
+    "lighthouse"
+   ],
+   "pos": [
+    [
+     1511,
+     1793
+    ],
+    [
+     -990,
+     -222
+    ]
+   ]
+  }
+ },
+ {
+  "name": "z1 랜드마크 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "z2 랜드마크 volcano 배치",
+  "ok": true,
+  "detail": {
+   "kinds": [
+    "volcano",
+    "volcano",
+    "volcano"
+   ],
+   "pos": [
+    [
+     1603,
+     1466
+    ],
+    [
+     -1103,
+     1551
+    ],
+    [
+     -91,
+     -1013
+    ]
+   ]
+  }
+ },
+ {
+  "name": "z2 랜드마크 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "z3 랜드마크 ice 배치",
+  "ok": true,
+  "detail": {
+   "kinds": [
+    "ice",
+    "ice",
+    "ice"
+   ],
+   "pos": [
+    [
+     1787,
+     341
+    ],
+    [
+     -1251,
+     1943
+    ],
+    [
+     -706,
+     -1866
+    ]
+   ]
+  }
+ },
+ {
+  "name": "z3 랜드마크 렌더 항등",
+  "ok": true,
+  "detail": {
+   "a": 1,
+   "b": 0,
+   "c": 0,
+   "d": 1,
+   "e": 0,
+   "f": 0,
+   "alpha": 1,
+   "gco": "source-over",
+   "finite": true
+  }
+ },
+ {
+  "name": "pageerror/console.error 0",
+  "ok": true,
+  "detail": []
+ }
+]

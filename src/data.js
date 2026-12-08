@@ -5,7 +5,7 @@
 'use strict';
 
 var D = (function () {
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -219,7 +219,7 @@ var D = (function () {
     });
     Object.keys(BOSSES).forEach(function (id) {
       var b = BOSSES[id];
-      out.push({ grp: 'boss', id: id, name: b.name, sprite: b.sprite, kind: 'sprite', desc: b.title + ' · 해역의 끝에서 기다린다.' });
+      out.push({ grp: 'boss', id: id, name: b.name, sprite: b.sprite, kind: 'sprite', desc: b.title + ' · 해역의 끝에서 기다린다. HP 절반에서 격노.' });
     });
     ZONES.forEach(function (z, i) {
       out.push({ grp: 'zone', id: z.id, name: z.name, zone: i, kind: 'zone', desc: z.desc + ' · 보스 ' + BOSSES[z.boss].name });

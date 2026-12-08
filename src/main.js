@@ -123,6 +123,8 @@
         G.spawnBoss(); return G.qaState();
       },
       setZone: function (z) { G.initZone(z); return G.qaState(); },
+      rage: function () { var b = G.state.boss; if (!b) return null; b.hp = Math.min(b.hp, b.maxHp * 0.5); G.update(1 / 60); return G.qaState(); },
+      step: function (n) { for (var i = 0; i < (n || 1); i++) G.update(1 / 60); return G.qaState(); },
       time: function (t) { G.state.zoneT = t == null ? 0.1 : t; return G.qaState(); },
       god: function () { var p = G.state.player; p.maxHp = 9999; p.hp = 9999; return G.qaState(); },
       hit: function (n) { G.hurtPlayer(n == null ? 10 : n); return G.qaState(); },
