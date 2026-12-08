@@ -3,3 +3,4 @@ shots/
 __pycache__/
 logs/
 perf_v10.html
+test_build.html
