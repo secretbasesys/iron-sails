@@ -175,6 +175,7 @@ var D = (function () {
 
   /* ---------------- 저장 ---------------- */
   var KEY = 'iron-sails-save-v1';
+  var RUN_KEY = 'iron-sails-run-v1';
   var meta = null;
   function freshMeta() {
     return {
@@ -219,7 +220,7 @@ var D = (function () {
     VERSION: VERSION, TAU: TAU, clamp: clamp, lerp: lerp, rand: rand, pick: pick, dist: dist, angDiff: angDiff,
     WEAPONS: WEAPONS, PASSIVES: PASSIVES, EVOLUTIONS: EVOLUTIONS, CAPTAINS: CAPTAINS,
     HULLS: HULLS, hullFor: hullFor, ENEMIES: ENEMIES, BOSSES: BOSSES, ZONES: ZONES, YARD: YARD,
-    yardCost: yardCost, KEY: KEY, meta: meta, loadMeta: loadMeta, saveMeta: saveMeta, freshMeta: freshMeta,
+    yardCost: yardCost, KEY: KEY, RUN_KEY: RUN_KEY, meta: meta, loadMeta: loadMeta, saveMeta: saveMeta, freshMeta: freshMeta,
     capCost: capCost, CAPTION: CAPTION,
     get M() { return meta; }
   };

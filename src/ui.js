@@ -24,6 +24,13 @@ var UI = (function () {
     document.querySelectorAll('[id]').forEach(function (n) { el[n.id] = n; });
 
     el.btnStart.onclick = function () { A.ui(); openCaps(); };
+    el.btnResumeRun.onclick = function () {
+      A.ui();
+      if (!G.resumeRun()) { toast('이어할 항해가 없습니다', 'bad'); syncTitle(); return; }
+      A.resume(); A.startMusic();
+      var st = D.M.settings; A.sfx(st.sfx); A.music(st.music);
+      afterStart(G.state.captain);
+    };
     el.btnCapsBack.onclick = function () { A.ui(); showScreen('title'); };
     el.btnYard.onclick = function () { A.ui(); openYard(); };
     el.btnHow.onclick = function () { A.ui(); showScreen('how'); };
@@ -154,6 +161,11 @@ var UI = (function () {
     var b = D.M.best;
     el.bestLine.textContent = b.runs ? ('최고 ' + (b.zone || 1) + '해역 · ' + fmtTime(b.time) + ' · 격침 ' + b.kills) : '항해 기록 없음';
     el.btnEndless.style.opacity = D.M.endless ? 1 : .5;
+    var run = G.hasRun ? G.hasRun() : null;
+    if (el.btnResumeRun) {
+      el.btnResumeRun.classList.toggle('hidden', !run);
+      if (run) el.btnResumeRun.textContent = '이어서 항해 · ' + ((run.zone || 0) % 3 + 1) + '해역 ' + fmtTime(run.zoneT || 0);
+    }
     // 배경 아트
     var bg = document.querySelector('.title-bg');
     var im = SP.get('title');
@@ -202,6 +214,10 @@ var UI = (function () {
 
   function startWith(id, mode) {
     G.startRun(mode || 'campaign', id);
+    afterStart(id);
+  }
+
+  function afterStart(id) {
     if (G.state) G.state.input.ax = null;
     el.bossbar.classList.add('hidden');
     el.banner.classList.add('hidden');

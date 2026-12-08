@@ -130,6 +130,8 @@
       killAll: function () { G.state.enemies.slice().forEach(function (e) { G.killEnemy(e); }); return G.qaState(); },
       ram: function () { G.pressRam(); return G.qaState(); },
       sink: function () { G.sink(); return G.qaState(); },
+      save: function () { G.saveRun(); return !!G.hasRun(); },
+      resume: function () { var r = G.resumeRun(); UI.showScreen('play'); UI.syncHud(true); return r; },
       frameCheck: function () {
         R.render();
         var c = document.getElementById('game').getContext('2d');

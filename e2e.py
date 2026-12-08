@@ -117,6 +117,14 @@ def run(pg, w, h, tag, dpr=1):
     pg.click("#btnResume")
     pg.wait_for_timeout(200)
     check(f"{tag} 계속 항해", pg.eval_on_selector("#hud", "e=>!e.classList.contains('hidden')"))
+    # 새로고침 이어하기
+    lvl0 = pg.evaluate("IS.state().level")
+    pg.evaluate("IS.debug.save()")
+    pg.reload(); pg.wait_for_timeout(800)
+    check(f"{tag} 이어하기 버튼", pg.is_visible("#btnResumeRun"), pg.inner_text("#btnResumeRun"))
+    pg.click("#btnResumeRun"); pg.wait_for_timeout(600)
+    st2 = pg.evaluate("IS.state()")
+    check(f"{tag} 새로고침 이어하기", st2["screen"] == "play" and st2["level"] >= lvl0, f"lv {lvl0}->{st2['level']}")
     # 보스
     pg.evaluate("IS.debug.god(); IS.debug.time(0.05)")
     pg.wait_for_timeout(1600)

@@ -286,6 +286,7 @@ var G = (function () {
   function sink() {
     if (S.screen === 'result') return;
     S.screen = 'result';
+    clearRun();
     var earned = Math.round(S.gold + (S.zone) * 40);
     meta.gold += earned;
     meta.best.runs++;
@@ -376,7 +377,7 @@ var G = (function () {
     var p = S.player;
     var a = rand(0, TAU);
     var b = {
-      type: z.boss, def: def, x: p.x + Math.cos(a) * 410, y: p.y + Math.sin(a) * 410,
+      type: z.boss, def: def, x: p.x + Math.cos(a) * 330, y: p.y + Math.sin(a) * 330,
       angle: Math.atan2(p.y - (p.y + Math.sin(a) * 520), p.x - (p.x + Math.cos(a) * 520)),
       hp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)), maxHp: def.hp * (1 + S.zone * (S.endless ? 0.7 : 0.25)),
       r: def.r, w: def.w, kind: def.kind, dead: false, hitT: 0, atk: 2.2, atkI: 0,
@@ -641,6 +642,7 @@ var G = (function () {
     if (c.t === 'wep' && evoReady(c.id)) toast(D.WEAPONS[c.id].name + ' 최대 — 대응 패시브 보유 중!', 'good', 3);
     recalc();
     S.pendingLevels--;
+    saveRun();
     if (S.pendingLevels > 0) { buildCards(); return true; }
     S.pendingLevels = 0;
     S.screen = 'play';
@@ -764,12 +766,14 @@ var G = (function () {
           meta.best.kills = Math.max(meta.best.kills, S.kills);
           meta.best.runs++;
           meta.endless = true; D.saveMeta();
+          clearRun();
           S.screen = 'result';
           emit('victory', { zone: S.zone, time: S.runTime, kills: S.kills, level: S.level, earned: Math.round(S.gold) });
           return;
         }
         initZone(S.zone);
         S.player.hp = Math.min(S.player.maxHp, S.player.hp + S.player.maxHp * 0.25);
+        saveRun();
       }
     }
 
@@ -982,8 +986,8 @@ var G = (function () {
 
     if (b.kind === 'kraken') {
       b.stateT += dt;
-      var want = 300;
-      var sp = b.def.spd * (d > want + 30 ? 1 : d < want - 40 ? -0.6 : 0);
+      var want = 250;
+      var sp = b.def.spd * (d > want + 30 ? 1.5 : d < want - 40 ? -0.6 : 0);
       b.x += Math.cos(ang) * sp * dt; b.y += Math.sin(ang) * sp * dt;
       b.angle = ang;
       b.atk -= dt;
@@ -1016,7 +1020,7 @@ var G = (function () {
     } else if (b.kind === 'volcano') {
       b.stateT += dt;
       b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), Math.min(1, dt * 1.2));
-      var sp2 = b.def.spd * (d > 320 ? 1 : d < 240 ? -0.5 : 0);
+      var sp2 = b.def.spd * (d > 290 ? 1.3 : d < 220 ? -0.5 : 0);
       b.x += Math.cos(ang) * sp2 * dt; b.y += Math.sin(ang) * sp2 * dt;
       b.atk -= dt;
       if (b.atk <= 0) {
@@ -1077,7 +1081,7 @@ var G = (function () {
           }
         }
       } else {
-        var sp3 = b.def.spd * (d > 380 ? 1 : 0.2);
+        var sp3 = b.def.spd * (d > 320 ? 1.2 : 0.2);
         b.x += Math.cos(ang) * sp3 * dt; b.y += Math.sin(ang) * sp3 * dt;
         b.angle = lerp(b.angle, b.angle + angDiff(b.angle, ang), dt);
         if (b.atk <= 0) {
@@ -1315,6 +1319,46 @@ var G = (function () {
     }
   }
 
+  /* ---------------- 항해 저장/이어하기 ---------------- */
+  function saveRun() {
+    if (!S || !S.player || S.screen === 'result' || S.screen === 'title') return;
+    try {
+      localStorage.setItem(D.RUN_KEY, JSON.stringify({
+        v: D.VERSION, mode: S.mode, captain: S.captain, zone: S.zone, zoneT: Math.max(1, S.zoneT),
+        level: S.level, xp: S.xp, gold: S.gold, kills: S.kills, runTime: S.runTime,
+        hp: Math.round(S.player.hp), maxHp: S.player.maxHp, wep: S.wep, pas: S.pas, evo: S.evo, endless: S.endless,
+        zoneLen: S.zoneMax, phase: S.phase === 'boss' ? 'sail' : S.phase
+      }));
+    } catch (e) { }
+  }
+  function hasRun() {
+    try { var raw = localStorage.getItem(D.RUN_KEY); if (!raw) return null; var o = JSON.parse(raw); return o && o.v ? o : null; } catch (e) { return null; }
+  }
+  function clearRun() { try { localStorage.removeItem(D.RUN_KEY); } catch (e) { } }
+  function resumeRun() {
+    var o = hasRun();
+    if (!o) return false;
+    startRun(o.mode || 'campaign', o.captain || 'jack');
+    S.zone = o.zone || 0;
+    S.level = Math.max(1, o.level || 1);
+    S.wep = o.wep || { broadside: 1 };
+    S.pas = o.pas || {};
+    S.evo = o.evo || {};
+    S.gold = o.gold || 0;
+    S.kills = o.kills || 0;
+    S.runTime = o.runTime || 0;
+    S.endless = !!o.endless;
+    initZone(S.zone);
+    S.zoneT = Math.min(S.zoneMax, Math.max(1, o.zoneT || S.zoneMax * 0.6));
+    recalc();
+    S.player.hp = Math.min(S.player.maxHp, o.hp || S.player.maxHp);
+    S.hintT = 0;
+    spawnEscorts();
+    emit('state');
+    toast('이어서 항해 — ' + (S.zone % 3 + 1) + '해역', 'good', 2.4);
+    return true;
+  }
+
   /* ---------------- 메타(조선소) ---------------- */
   function buyYard(id) {
     var u = null;
@@ -1363,7 +1407,8 @@ var G = (function () {
     recalc: recalc, gainXp: gainXp, spawnEnemy: spawnEnemy, spawnBoss: spawnBoss, initZone: initZone,
     hurtEnemy: hurtEnemy, killEnemy: killEnemy, hurtPlayer: hurtPlayer, sink: sink, openLevel: openLevel,
     qaState: qaState, banner: banner, toast: toast, coach: coach, addShake: addShake, boom: boom,
-    nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts, get state() { return S; },
+    nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts,
+    saveRun: saveRun, hasRun: hasRun, clearRun: clearRun, resumeRun: resumeRun, get state() { return S; },
     set state(v) { S = v; }, get meta() { return meta; }, set meta(v) { meta = v; }
   };
 })();
