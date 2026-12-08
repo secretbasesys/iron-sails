@@ -4393,6 +4393,7 @@ var UI = (function () {
     G.on('sink', function (d) { renderResult(false, d); });
     G.on('victory', function (d) { renderResult(true, d); });
     G.on('bossdown', function () { el.bossbar.classList.add('hidden'); });
+    G.on('resume', function () { if (G.state && G.state.screen === 'play') showScreen('play'); });
     G.on('codex', function (ent) {
       var S = G.state;
       if (S && S.screen === 'play' && S.runTime > 3.5) toast('도감 등록 — ' + ent.name, 'good', 1.8);

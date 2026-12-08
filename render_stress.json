@@ -432,7 +432,7 @@
  {
   "name": "선체 진화 충격파·폭죽 fx",
   "ok": true,
-  "detail": "{'smoke': 1, 'shock': 6, 'spark': 97, 'fw': 16, 'wake': 4}"
+  "detail": "{'smoke': 1, 'shock': 6, 'spark': 97, 'fw': 16, 'wake': 3}"
  },
  {
   "name": "진화 연출 후 transform 항등",

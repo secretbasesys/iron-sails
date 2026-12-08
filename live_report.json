@@ -27,7 +27,7 @@
  {
   "name": "live 390 실제 격침",
   "ok": true,
-  "detail": "kills=6 zoneT=229 hp=152"
+  "detail": "kills=7 zoneT=226 hp=98"
  },
  {
   "name": "live 390 레벨업 카드",
@@ -37,7 +37,7 @@
  {
   "name": "live 390 fps",
   "ok": true,
-  "detail": "61"
+  "detail": "59"
  },
  {
   "name": "live 390 도감",
@@ -82,7 +82,7 @@
  {
   "name": "live 1280 실제 격침",
   "ok": true,
-  "detail": "kills=5 zoneT=229 hp=146"
+  "detail": "kills=6 zoneT=230 hp=144"
  },
  {
   "name": "live 1280 레벨업 카드",
@@ -92,7 +92,7 @@
  {
   "name": "live 1280 fps",
   "ok": true,
-  "detail": "61"
+  "detail": "60"
  },
  {
   "name": "live 1280 도감",
