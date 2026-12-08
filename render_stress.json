@@ -380,6 +380,76 @@
   "detail": "['zone0 ok', 'zone1 ok', 'zone2 ok']"
  },
  {
+  "name": "도감 27종 구성",
+  "ok": true,
+  "detail": "{'codex': 27, 'ach': 20, 'hull': 3}"
+ },
+ {
+  "name": "업적 20종 구성",
+  "ok": true,
+  "detail": "{'codex': 27, 'ach': 20, 'hull': 3}"
+ },
+ {
+  "name": "도감 분류 수(선체3·무기6·진화6·적6·보스3·해역3)",
+  "ok": true,
+  "detail": "{'hull': 3, 'wep': 6, 'evo': 6, 'enemy': 6, 'boss': 3, 'zone': 3}"
+ },
+ {
+  "name": "오늘의 항해 변형 2종 고정",
+  "ok": true,
+  "detail": "[{'k': '2026-01-01', 'ids': ['treasure', 'swarm']}, {'k': '2026-01-02', 'ids': ['gale', 'tailwind']}, {'k': '2026-01-03', 'ids': ['tailwind', 'iron']}]"
+ },
+ {
+  "name": "오늘의 항해 변형 날짜별 다양",
+  "ok": true,
+  "detail": "18"
+ },
+ {
+  "name": "같은 날짜는 같은 변형",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "해저 타일 3해역×3변형",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "출항 시 도감 자동 등록",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "도감 발견 5종 이상",
+  "ok": true,
+  "detail": "{'found': 15, 'ach': 2}"
+ },
+ {
+  "name": "업적 2종 이상 달성",
+  "ok": true,
+  "detail": "{'found': 15, 'ach': 2}"
+ },
+ {
+  "name": "선체 진화 충격파·폭죽 fx",
+  "ok": true,
+  "detail": "{'smoke': 1, 'shock': 6, 'spark': 97, 'fw': 16, 'wake': 4}"
+ },
+ {
+  "name": "진화 연출 후 transform 항등",
+  "ok": true,
+  "detail": "{'a': 1, 'd': 1, 'gco': 'source-over', 'alpha': 1}"
+ },
+ {
+  "name": "오늘의 항해 모드 적용",
+  "ok": true,
+  "detail": "['gale', 'fog']"
+ },
+ {
+  "name": "오늘의 항해 렌더 정상",
+  "ok": true,
+  "detail": "{'finite': True, 'gco': 'source-over'}"
+ },
+ {
   "name": "업데이트 예외 없음",
   "ok": true,
   "detail": "None"

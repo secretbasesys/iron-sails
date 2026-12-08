@@ -1,3 +1,5 @@
 assets_raw/
 shots/
 __pycache__/
+logs/
+perf_v10.html

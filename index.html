@@ -452,6 +452,141 @@ button:disabled { opacity: .45; }
   .screen { padding-top: calc(6px + var(--safe-t)); padding-bottom: calc(6px + var(--safe-b)); }
 }
 
+/* ================= v1.1.0 ================= */
+/* HUD: 오늘의 항해 변형 */
+.modline { display: block; font-style: normal; font-size: 9.5px; color: #ffd9a8; margin-top: 1px; letter-spacing: -.2px; }
+.dailyline { margin: 0; text-align: center; font-size: 10px; color: #9fc2d8; min-height: 12px; line-height: 1.3; }
+.dailyline b { color: var(--gold); }
+
+/* 함장 선택: 오늘의 항해 변형 안내 */
+.capmode { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.capmode:empty { display: none; }
+.mchip { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; padding: 3px 7px;
+  background: #0b2234; border: 1px solid #2a5273; color: #d8ecf8; }
+.mchip b { color: var(--gold); font-weight: 700; }
+.mchip span { color: #9fc2d8; }
+
+/* 레벨업: 선체 등급 · 진화 진행 */
+.hullstrip { display: flex; align-items: center; gap: 5px; background: #0a1f31;
+  border: 1px solid #23445f; padding: 5px 7px; margin-bottom: 7px; }
+.hullstrip .hs-chip { font-size: 10.5px; color: #7f9db2; padding: 2px 5px; border: 1px solid #23445f; white-space: nowrap; }
+.hullstrip .hs-chip.done { color: #9fe8c0; border-color: #3c6b4f; }
+.hullstrip .hs-chip.on { color: #20160a; background: var(--gold); border-color: #8a6318; font-weight: 700; }
+.hullstrip .hs-bar { flex: 1; min-width: 34px; height: 6px; background: #123049; border: 1px solid #24486a; overflow: hidden; }
+.hullstrip .hs-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4bc2c0, var(--gold)); }
+.hullstrip .hs-txt { font-size: 10px; color: var(--dim); white-space: nowrap; }
+.evostrip { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin-top: 7px; }
+.evostrip:empty { display: none; }
+.evo-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; background: #0a1f31;
+  border: 1px solid #2a5273; padding: 3px 6px; color: #cfe6f4; }
+.evo-chip.ready { border-color: var(--gold); color: #ffe6a0; box-shadow: 0 0 8px rgba(255, 209, 102, .28); }
+.evo-chip img { width: 14px; height: 14px; image-rendering: pixelated; }
+.evo-chip i { font-style: normal; color: var(--gold); }
+
+.card .cbody { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.card .chev { display: none; }
+.card .evbadge { position: absolute; top: 4px; right: 5px; font-size: 9px; font-weight: 700;
+  color: #20160a; background: var(--gold); padding: 1px 4px; letter-spacing: .4px; }
+
+/* 모바일: 가로 전체 폭 3단 리스트 카드 */
+@media (max-width: 520px) {
+  #screenLevel .sheet-head { padding-bottom: 4px; }
+  #screenLevel .sheet-head h2 { font-size: 17px; }
+  #screenLevel .sheet-head p { font-size: 11px; }
+  #screenLevel .cards { flex-direction: column; gap: 6px; justify-content: center; overflow-y: auto; padding: 2px 0; }
+  #screenLevel .card {
+    flex: 1 1 0; width: 100%; max-width: none; max-height: 134px; min-height: 74px;
+    flex-direction: row; align-items: center; text-align: left;
+    padding: 8px 10px 8px 8px; gap: 10px;
+  }
+  #screenLevel .card .ic { width: 52px; height: 52px; flex: 0 0 52px; }
+  #screenLevel .card .cbody { flex: 1; min-width: 0; align-items: flex-start; gap: 1px; }
+  #screenLevel .card .kicker { font-size: 9px; }
+  #screenLevel .card b { font-size: 15px; line-height: 1.15; }
+  #screenLevel .card .pips { margin: 1px 0; }
+  #screenLevel .card .txt { font-size: 11px; line-height: 1.32; }
+  #screenLevel .card .plus { margin-top: 1px; font-size: 9.5px; color: var(--green); }
+  #screenLevel .card .chev { display: block; flex: 0 0 auto; color: #7fb4d4; font-size: 20px; line-height: 1; padding-left: 2px; }
+  #screenLevel .card .evbadge { top: 6px; right: 8px; }
+  #screenLevel .card.evo .txt { color: #ffe6a0; }
+}
+
+/* 도감 · 업적 */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 2px 0 8px; flex: 0 0 auto; }
+.tab { font-size: 11px; padding: 5px 8px; background: #0b2033; border: 1px solid #23445f; color: #a9c6d8; }
+.tab.on { background: var(--gold); color: #20160a; border-color: #8a6318; font-weight: 700; }
+.codexbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.crow { display: flex; gap: 9px; align-items: center; background: #0b2033; border: 1px solid #23445f; padding: 6px 8px; }
+.crow img { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated;
+  background: #06141f; border: 1px solid #23445f; flex: 0 0 42px; }
+.crow .cinfo { min-width: 0; flex: 1; }
+.crow .cinfo b { display: block; font-size: 13px; color: #f2fbff; }
+.crow .cinfo span { display: block; font-size: 10.5px; color: var(--dim); line-height: 1.35; }
+.crow.locked { opacity: .55; }
+.crow.locked img { filter: grayscale(1) brightness(.45); }
+.crow .cnt { margin-left: auto; font-size: 10px; color: var(--gold); white-space: nowrap; }
+.crow.arow.done { border-color: #3c6b4f; }
+.crow.arow.done .cnt { color: var(--green); }
+.crow.arow .barx { width: 54px; height: 4px; background: #23445f; margin-top: 3px; }
+.crow.arow .barx i { display: block; height: 100%; background: var(--gold); }
+@media (max-width: 380px) {
+  .crow img { width: 34px; height: 34px; flex-basis: 34px; }
+  .crow .cinfo b { font-size: 12px; }
+  .crow .cinfo span { font-size: 10px; }
+  .tab { font-size: 10px; padding: 4px 6px; }
+}
+
+/* 레벨업: 보유 칩은 한 줄 스크롤로 높이 고정 */
+#levelBuild { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: 100%; padding-bottom: 2px; }
+#levelBuild .bchip { flex: 0 0 auto; }
+
+@media (max-width: 400px) {
+  .hullstrip { gap: 3px; padding: 4px 5px; }
+  .hullstrip .hs-chip { font-size: 9.5px; padding: 2px 4px; }
+  .hullstrip .hs-txt { font-size: 9px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+  .hullstrip .hs-bar { min-width: 16px; }
+  #screenLevel .sheet-head h2 { font-size: 16px; }
+}
+
+/* 넓은 화면: 레벨업 카드를 크게, 가운데 정렬 */
+@media (min-width: 521px) and (min-height: 541px) {
+  #screenLevel .sheet-head { text-align: center; }
+  #screenLevel .sheet-head p { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #levelBuild { justify-content: center; flex-wrap: wrap; overflow: visible; }
+  #screenLevel .cards { align-items: center; }
+  #screenLevel .card {
+    max-width: 300px; min-height: 296px; padding: 18px 16px; gap: 8px; justify-content: flex-start;
+  }
+  #screenLevel .card .ic { width: 86px; height: 86px; }
+  #screenLevel .card .cbody { gap: 6px; }
+  #screenLevel .card b { font-size: 19px; }
+  #screenLevel .card .kicker { font-size: 10px; }
+  #screenLevel .card .txt { font-size: 12.5px; line-height: 1.5; }
+  #screenLevel .card .plus { font-size: 11px; margin-top: auto; }
+  #screenLevel .card .pips { margin: 3px 0 4px; }
+}
+
+/* 낮은 가로 화면: 3열 유지 + 머리말 축약 */
+@media (min-width: 521px) and (max-height: 540px) {
+  #screenLevel .sheet-head { padding-bottom: 3px; text-align: center; }
+  #screenLevel .sheet-head h2 { font-size: 15px; }
+  #screenLevel .sheet-head p { display: none; }
+  #lvEvo { display: none; }
+  #levelBuild { display: none; }
+  .hullstrip { margin-bottom: 4px; padding: 3px 6px; }
+  #screenLevel .cards { gap: 6px; align-items: stretch; }
+  #screenLevel .card { flex: 1 1 0; min-width: 0; max-width: none; max-height: none; min-height: 0; padding: 10px 10px; gap: 5px; justify-content: center; }
+  #screenLevel .card .ic { width: 52px; height: 52px; }
+  #screenLevel .card .cbody { gap: 1px; }
+  #screenLevel .card b { font-size: 14px; }
+  #screenLevel .card .kicker { font-size: 9px; }
+  #screenLevel .card .txt { font-size: 10px; line-height: 1.3; max-height: 42px; overflow: hidden; }
+  #screenLevel .card .plus { font-size: 9.5px; margin-top: 2px; }
+  #screenLevel .card .pips { margin: 1px 0; }
+  #screenLevel .sheet-foot { padding: 4px 0 2px; }
+  #screenLevel .sheet-foot .small { padding: 5px 10px; font-size: 11px; }
+}
+
 </style>
 </head>
 <body>
@@ -465,6 +600,7 @@ button:disabled { opacity: .45; }
       <div class="zonebox">
         <b id="zoneName">에메랄드 여울</b>
         <span id="zoneTimer">4:00</span>
+        <em id="modLine" class="modline hidden"></em>
       </div>
       <div class="prog"><i id="progFill"></i><em id="progBoss">◆</em></div>
       <div class="topright">
@@ -515,9 +651,14 @@ button:disabled { opacity: .45; }
           <button id="btnYard" class="mid">항구 조선소</button>
           <button id="btnEndless" class="mid">끝없는 대항해</button>
         </div>
+        <div class="menu-row">
+          <button id="btnDaily" class="mid">오늘의 항해</button>
+          <button id="btnCodex" class="mid">도감 · 업적</button>
+        </div>
         <button id="btnHow" class="small">어떻게 하나요?</button>
       </div>
       <div class="purse"><span class="coin"></span><b id="titleGold">0</b> 금화 · <span id="bestLine">항해 기록 없음</span></div>
+      <p id="dailyLine" class="dailyline"></p>
     </div>
   </section>
 
@@ -526,6 +667,7 @@ button:disabled { opacity: .45; }
     <div class="sheet-head">
       <h2>함장 선택</h2>
       <p>함장마다 시작 무기와 특성이 다릅니다.</p>
+      <div id="capMode" class="capmode hidden"></div>
       <button class="x" data-close="caps">✕</button>
     </div>
     <div id="capList" class="caplist"></div>
@@ -535,8 +677,10 @@ button:disabled { opacity: .45; }
   <!-- ============ 레벨업 3택 ============ -->
   <section id="screenLevel" class="screen sheet level hidden">
     <div class="sheet-head">
+      <div id="lvHull" class="hullstrip"></div>
       <h2>레벨 <span id="lvNum">2</span> — 하나를 고르세요</h2>
       <p id="lvHint">현측 대포를 최대까지 올리면 화약과 함께 진화합니다.</p>
+      <div id="lvEvo" class="evostrip"></div>
       <div id="levelBuild"></div>
     </div>
     <div id="cardList" class="cards"></div>
@@ -565,6 +709,7 @@ button:disabled { opacity: .45; }
       <button id="btnResume" class="big gold">계속 항해</button>
       <button id="btnSound" class="mid">소리 켜짐</button>
       <button id="btnHow2" class="mid">조작 안내</button>
+      <button id="btnCodex2" class="mid">도감 · 업적</button>
       <button id="btnQuit" class="mid danger">항해 포기</button>
     </div>
     <div id="buildList" class="buildlist"></div>
@@ -581,6 +726,17 @@ button:disabled { opacity: .45; }
       <button id="btnAgain" class="big gold">다시 출항</button>
       <button id="btnPort" class="mid">항구로</button>
     </div>
+  </section>
+
+  <!-- ============ 도감 · 업적 ============ -->
+  <section id="screenCodex" class="screen sheet codex hidden">
+    <div class="sheet-head">
+      <h2>해적 도감</h2>
+      <p id="codexSub">발견 0/27 · 업적 0/20</p>
+      <button class="x" data-close="codex">✕</button>
+    </div>
+    <div id="codexTabs" class="tabs"></div>
+    <div id="codexBody" class="codexbody"></div>
   </section>
 
   <!-- ============ 안내 ============ -->
@@ -608,7 +764,7 @@ button:disabled { opacity: .45; }
 'use strict';
 
 var D = (function () {
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -759,6 +915,102 @@ var D = (function () {
     }
   ];
 
+  /* ---------------- 오늘의 항해 (Daily Voyage) ---------------- */
+  var DAILY_MODS = [
+    { id: 'tailwind', name: '순풍', short: '항해 속도 +25%', color: '#8ce0ff', desc: '돛이 부풀어 배가 빨라집니다.' },
+    { id: 'fog', name: '짙은 안개', short: '시야가 좁아집니다', color: '#cfe3ef', desc: '안개가 깔려 멀리 보이지 않습니다.' },
+    { id: 'treasure', name: '보물의 바다', short: '금화 2배', color: '#ffd166', desc: '떨어진 금화가 두 배로 쌓입니다.' },
+    { id: 'swarm', name: '해적의 날', short: '적 함대 1.5배', color: '#ff8f7a', desc: '해적 떼가 떼로 몰려옵니다.' },
+    { id: 'gale', name: '거센 바람', short: '적이 빠르고 선회가 둔함', color: '#b7a6ff', desc: '적함이 빨라지고 키가 무거워집니다.' },
+    { id: 'iron', name: '철갑 함대', short: '철갑함이 몰려옴', color: '#b9c4d6', desc: '단단한 철갑함이 자주 나옵니다.' }
+  ];
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0);
+  }
+  function todayKey(d) {
+    d = d || new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function dailyModsFor(key) {
+    var seed = hashStr('iron-sails-daily-' + key);
+    var pool = DAILY_MODS.slice();
+    var out = [];
+    for (var k = 0; k < 2; k++) {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      var r = ((t ^ t >>> 14) >>> 0) / 4294967296;
+      var idx = Math.floor(r * pool.length) % pool.length;
+      out.push(pool.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  /* ---------------- 도감 ---------------- */
+  var ENEMY_INFO = {
+    sloop: '해적 무리의 발. 옆구리를 향해 예고 사격을 흩뿌린다.',
+    ram: '닻을 떼고 곧장 들이받는 쾌속정. 얇지만 빠르다.',
+    barge: '멀리서 박격포를 쏘아 올리는 바지선. 착탄 지점을 피하자.',
+    fire: '불을 싣고 부딪히려 달려드는 화공선. 붙기 전에 격침.',
+    iron: '철판을 두른 중무장함. 정면에서 쏟아지는 일제 사격이 아프다.',
+    galleon: '포문을 가득 채운 박격포 갤리온. 해역의 실질적 중간 보스.',
+  };
+  function codexEntries() {
+    var out = [];
+    HULLS.forEach(function (h) {
+      out.push({ grp: 'hull', id: h.id, name: h.name, sprite: h.sprite, kind: 'sprite',
+        desc: '선체 ' + h.ports + '문 · ' + (h.at === 1 ? '출항 등급' : 'Lv ' + h.at + ' 도달 시 진화') });
+    });
+    Object.keys(WEAPONS).forEach(function (id) {
+      var w = WEAPONS[id];
+      out.push({ grp: 'wep', id: id, name: w.name, icon: w.icon, kind: 'icon', desc: w.desc + ' (' + w.evoDesc + ')' });
+    });
+    Object.keys(EVOLUTIONS).forEach(function (id) {
+      var e = EVOLUTIONS[id];
+      out.push({ grp: 'evo', id: id, name: e.name, icon: e.icon, kind: 'icon', desc: e.desc });
+    });
+    Object.keys(ENEMIES).forEach(function (id) {
+      var e = ENEMIES[id];
+      out.push({ grp: 'enemy', id: id, name: e.name, sprite: e.sprite, kind: 'sprite', desc: ENEMY_INFO[id] || '' });
+    });
+    Object.keys(BOSSES).forEach(function (id) {
+      var b = BOSSES[id];
+      out.push({ grp: 'boss', id: id, name: b.name, sprite: b.sprite, kind: 'sprite', desc: b.title + ' · 해역의 끝에서 기다린다.' });
+    });
+    ZONES.forEach(function (z, i) {
+      out.push({ grp: 'zone', id: z.id, name: z.name, zone: i, kind: 'zone', desc: z.desc + ' · 보스 ' + BOSSES[z.boss].name });
+    });
+    return out;
+  }
+  var CODEX = codexEntries();
+
+  /* ---------------- 업적 20 ---------------- */
+  var ACH = [
+    { id: 'first_sail', name: '첫 항해', desc: '항해를 시작했다', kind: 'runs', n: 1 },
+    { id: 'kill_50', name: '해적 사냥꾼', desc: '누적 50척 격침', kind: 'kills', n: 50 },
+    { id: 'kill_300', name: '바다의 공포', desc: '누적 300척 격침', kind: 'kills', n: 300 },
+    { id: 'kill_1000', name: '전설의 함장', desc: '누적 1000척 격침', kind: 'kills', n: 1000 },
+    { id: 'reach2', name: '항로 개척', desc: '2해역 도달', kind: 'zone', n: 2 },
+    { id: 'reach3', name: '유령해의 끝', desc: '3해역 도달', kind: 'zone', n: 3 },
+    { id: 'clear1', name: '첫 해역 돌파', desc: '보스를 처음 격침', kind: 'bosses', n: 1 },
+    { id: 'clear3', name: '대항해 완주', desc: '해역 3곳을 모두 돌파', kind: 'clears', n: 3 },
+    { id: 'endless', name: '끝없는 항해', desc: '끝없는 대항해 해금', kind: 'endless', n: 1 },
+    { id: 'lv10', name: '브리건틴 함장', desc: '한 항해에서 Lv10', kind: 'maxLv', n: 10 },
+    { id: 'lv16', name: '전열함의 주인', desc: '한 항해에서 Lv16', kind: 'maxLv', n: 16 },
+    { id: 'hull3', name: '전열함', desc: '전열함까지 진화', kind: 'hull', n: 3 },
+    { id: 'evo1', name: '첫 진화', desc: '무기를 한 번 진화', kind: 'evos', n: 1 },
+    { id: 'evo6', name: '진화 수집가', desc: '진화 6종을 모두 달성', kind: 'evoSet', n: 6 },
+    { id: 'gold1000', name: '황금 항해', desc: '한 항해에서 금화 1000', kind: 'gold', n: 1000 },
+    { id: 'boss3', name: '보스 사냥꾼', desc: '보스 3종을 모두 격침', kind: 'bossSet', n: 3 },
+    { id: 'daily3', name: '오늘도 항해', desc: '오늘의 항해 3회', kind: 'dailies', n: 3 },
+    { id: 'caps3', name: '선원 모집', desc: '함장 3명 영입', kind: 'caps', n: 3 },
+    { id: 'yard10', name: '조선소 단골', desc: '조선소 강화 10회', kind: 'yards', n: 10 },
+    { id: 'codex15', name: '바다의 기록자', desc: '도감 15종 등록', kind: 'codex', n: 15 }
+  ];
+
   /* ---------------- 항구 조선소 (영구 성장) ---------------- */
   var YARD = [
     { id: 'hull', name: '선체 보강', icon: 'oak', desc: '최대 선체 +14', max: 6, cost: 140, step: 1.9 },
@@ -780,11 +1032,18 @@ var D = (function () {
   var KEY = 'iron-sails-save-v1';
   var RUN_KEY = 'iron-sails-run-v1';
   var meta = null;
+  function freshStat() {
+    return {
+      runs: 0, kills: 0, bossKills: {}, clears: 0, maxLv: 1, evos: {}, evoSet: {},
+      hullMax: 1, goldBest: 0, dailies: 0, yards: 0, codex: {}
+    };
+  }
   function freshMeta() {
     return {
       gold: 0, up: {}, caps: { jack: 1, lina: 0, bram: 0 },
       best: { zone: 0, time: 0, kills: 0, endless: 0, runs: 0, boss: 0 },
       endless: false, seenShip: false,
+      stat: freshStat(), ach: {}, daily: { key: '', best: null, runs: 0 },
       settings: { music: true, sfx: true },
       version: VERSION
     };
@@ -803,6 +1062,13 @@ var D = (function () {
           meta.endless = !!o.endless;
           meta.seenShip = !!o.seenShip;
           meta.settings = Object.assign(meta.settings, o.settings || {});
+          meta.stat = Object.assign(freshStat(), o.stat || {});
+          meta.stat.bossKills = o.stat && o.stat.bossKills ? o.stat.bossKills : {};
+          meta.stat.evos = o.stat && o.stat.evos ? o.stat.evos : {};
+          meta.stat.evoSet = o.stat && o.stat.evoSet ? o.stat.evoSet : {};
+          meta.stat.codex = o.stat && o.stat.codex ? o.stat.codex : {};
+          meta.ach = o.ach || {};
+          meta.daily = Object.assign({ key: '', best: null, runs: 0 }, o.daily || {});
         }
       }
     } catch (e) { }
@@ -823,6 +1089,8 @@ var D = (function () {
     VERSION: VERSION, TAU: TAU, clamp: clamp, lerp: lerp, rand: rand, pick: pick, dist: dist, angDiff: angDiff,
     WEAPONS: WEAPONS, PASSIVES: PASSIVES, EVOLUTIONS: EVOLUTIONS, CAPTAINS: CAPTAINS,
     HULLS: HULLS, hullFor: hullFor, ENEMIES: ENEMIES, BOSSES: BOSSES, ZONES: ZONES, YARD: YARD,
+    DAILY_MODS: DAILY_MODS, todayKey: todayKey, dailyModsFor: dailyModsFor, hashStr: hashStr,
+    CODEX: CODEX, ACH: ACH,
     yardCost: yardCost, KEY: KEY, RUN_KEY: RUN_KEY, meta: meta, loadMeta: loadMeta, saveMeta: saveMeta, freshMeta: freshMeta,
     capCost: capCost, CAPTION: CAPTION,
     get M() { return meta; }
@@ -1041,9 +1309,30 @@ var SP = (function () {
     return iconData(id, 16);
   }
 
+  /* 도감용 해역 칩 — 해색·물결·섬 실루엣 */
+  var zoneChipCache = {};
+  function zoneChip(zi) {
+    var k = zi % 3;
+    if (zoneChipCache[k]) return zoneChipCache[k];
+    var z = D.ZONES[k];
+    var c = document.createElement('canvas'); c.width = c.height = 32;
+    var x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    x.fillStyle = z.sea; x.fillRect(0, 0, 32, 32);
+    x.fillStyle = z.sea2; x.fillRect(0, 20, 32, 12);
+    x.globalAlpha = .55; x.fillStyle = z.foam;
+    x.fillRect(4, 10, 10, 2); x.fillRect(16, 16, 12, 2); x.fillRect(6, 25, 9, 2); x.fillRect(20, 6, 7, 2);
+    x.globalAlpha = 1;
+    x.fillStyle = 'rgba(4,20,26,0.62)';
+    x.beginPath(); x.moveTo(2, 20); x.lineTo(9, 12); x.lineTo(17, 20); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,236,180,0.55)'; x.fillRect(24, 3, 2, 2);
+    zoneChipCache[k] = c.toDataURL();
+    return zoneChipCache[k];
+  }
+
   return {
     load: load, get: get, draw: draw, iconCanvas: iconCanvas, iconData: iconData, iconSrc: iconSrc,
-    seaTile: seaTile, PAL: PAL,
+    seaTile: seaTile, PAL: PAL, zoneChip: zoneChip,
     get ready() { return loaded; }
   };
 })();
@@ -1186,6 +1475,16 @@ var A = (function () {
     var t = now();
     [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, t + i * 0.11, 0.3, 'square', 0.1); });
   }
+  /* 축포: 낮은 포성 3연발 + 금빛 종소리 */
+  function sfxSalute() {
+    if (!AC || !sfxOn) return;
+    var t = now();
+    for (var i = 0; i < 3; i++) {
+      noise(t + i * 0.17, 0.28, 0.20 - i * 0.03, 260 - i * 40, 0.5);
+      tone(64 - i * 6, t + i * 0.17, 0.26, 'sine', 0.20, sg, 26);
+    }
+    [1046, 1318, 1568].forEach(function (f, k) { tone(f, t + 0.42 + k * 0.07, 0.22, 'triangle', 0.07); });
+  }
 
   /* ---------- BGM ---------- */
   /* 6/8 항해곡 — D 단조, 16스텝 */
@@ -1269,6 +1568,7 @@ var A = (function () {
     resume: resume, startMusic: startMusic, setMood: setMood, music: music, sfx: sfx, suspend: suspend,
     cannon: sfxCannon, splash: sfxSplash, hit: sfxHit, boom: sfxBoom, coin: sfxCoin, level: sfxLevel,
     evo: sfxEvo, ram: sfxRam, hurt: sfxHurt, boss: sfxBoss, ui: sfxUi, warn: sfxWarn, win: sfxWin,
+    salute: sfxSalute,
     get ctx() { return AC; }
   };
 })();
@@ -1303,7 +1603,8 @@ var G = (function () {
       spawnT: 0, wave: 0, firstBossSeen: false,
       pendingLevels: 0, cardSet: [], rerolled: 0, paused: false,
       stats: null, ship: null, hintT: 9, coach: {}, lastHull: 0,
-      dmgFlash: 0, healFlash: 0, endless: 0
+      dmgFlash: 0, healFlash: 0, endless: 0,
+      mods: null, dailyKey: '', evoFx: 0, goldFx: 0, decor: [], ambient: []
     };
   }
 
@@ -1328,6 +1629,9 @@ var G = (function () {
     if (S.captain === 'jack') s.dmgW = { broadside: 1.2 };
     if (S.captain === 'lina') { s.speed = 1.12; s.dmgW = { harpoon: 1.2 }; }
     if (S.captain === 'bram') { s.hpBonus += 30; s.ramMul *= 1.5; }
+    if (S.mods && S.mods.tailwind) s.speed *= 1.25;
+    if (S.mods && S.mods.gale) s.turn *= 0.9;
+    if (S.mods && S.mods.treasure) S.goldMul = 2; else S.goldMul = 1;
     var prevMax = p.baseMax;
     var base = 152 + hull.hp + s.hpBonus;
     p.maxHp = Math.round(base);
@@ -1350,13 +1654,99 @@ var G = (function () {
     return m;
   }
 
+  /* ---------------- 도감 · 업적 ---------------- */
+  function markCodex(grp, id) {
+    if (!meta) meta = D.M;
+    meta.stat = meta.stat || D.freshMeta().stat;
+    var key = grp + ':' + id;
+    if (meta.stat.codex[key]) return false;
+    meta.stat.codex[key] = 1;
+    var ent = null;
+    for (var i = 0; i < D.CODEX.length; i++) if (D.CODEX[i].grp === grp && D.CODEX[i].id === id) ent = D.CODEX[i];
+    D.saveMeta();
+    if (ent) emit('codex', ent);
+    return true;
+  }
+  function codexCount() { return Object.keys((meta && meta.stat && meta.stat.codex) || {}).length; }
+
+  function achValue(kind) {
+    var st = meta.stat || {};
+    switch (kind) {
+      case 'runs': return st.runs || 0;
+      case 'kills': return (st.kills || 0) + (S && S.screen === 'play' ? S.kills : 0);
+      case 'zone': return Math.max(meta.best.zone || 0, S && S.screen === 'play' ? S.zone + 1 : 0);
+      case 'bosses': case 'bossSet': return Object.keys(st.bossKills || {}).length;
+      case 'clears': return st.clears || 0;
+      case 'endless': return meta.endless ? 1 : 0;
+      case 'maxLv': return Math.max(st.maxLv || 1, S && S.screen === 'play' ? S.level : 0);
+      case 'hull': return Math.max(st.hullMax || 1, S && S.ship ? D.HULLS.indexOf(S.ship) + 1 : 0);
+      case 'evos': return Object.keys(st.evos || {}).length;
+      case 'evoSet': return Object.keys(st.evoSet || {}).length;
+      case 'gold': return Math.max(st.goldBest || 0, S && S.screen === 'play' ? S.gold : 0);
+      case 'dailies': return st.dailies || 0;
+      case 'caps': return Object.keys(meta.caps || {}).filter(function (k) { return meta.caps[k]; }).length;
+      case 'yards': return st.yards || 0;
+      case 'codex': return codexCount();
+      default: return 0;
+    }
+  }
+
+  function checkAch() {
+    if (!meta) return [];
+    meta.ach = meta.ach || {};
+    var out = [];
+    for (var i = 0; i < D.ACH.length; i++) {
+      var a = D.ACH[i];
+      if (meta.ach[a.id]) continue;
+      if (achValue(a.kind) >= a.n) {
+        meta.ach[a.id] = 1;
+        out.push(a);
+      }
+    }
+    if (out.length) {
+      D.saveMeta();
+      emit('ach', out);
+    }
+    return out;
+  }
+
+  function recordRun() {
+    if (!meta || !S) return;
+    meta.stat.kills = (meta.stat.kills || 0) + Math.max(0, S.kills);
+    meta.stat.maxLv = Math.max(meta.stat.maxLv || 1, S.level);
+    meta.stat.goldBest = Math.max(meta.stat.goldBest || 0, Math.round(S.gold));
+    if (S.ship) meta.stat.hullMax = Math.max(meta.stat.hullMax || 1, D.HULLS.indexOf(S.ship) + 1);
+    if (S.mode === 'daily') {
+      var b = meta.daily.best;
+      var cand = { zone: S.zone + 1, time: Math.floor(S.runTime), kills: S.kills, gold: Math.round(S.gold) };
+      if (!b || cand.zone > b.zone || (cand.zone === b.zone && cand.time > b.time)) meta.daily.best = cand;
+    }
+    D.saveMeta();
+    checkAch();
+  }
+
   /* ---------------- 시작 ---------------- */
-  function startRun(mode, captain) {
+  function startRun(mode, captain, dailyKey, silent) {
     newState();
     meta = D.M;
     S.mode = mode || 'campaign';
     S.captain = captain || 'jack';
     S.endless = mode === 'endless';
+    S.dailyKey = '';
+    S.mods = null;
+    if (S.mode === 'daily') {
+      S.dailyKey = dailyKey || D.todayKey();
+      var mlist = D.dailyModsFor(S.dailyKey), mm = {};
+      mlist.forEach(function (m) { mm[m.id] = 1; });
+      S.mods = mm;
+      if (!silent) {
+        meta.stat.dailies = (meta.stat.dailies || 0) + 1;
+        if (meta.daily.key !== S.dailyKey) { meta.daily.key = S.dailyKey; meta.daily.best = null; meta.daily.runs = 0; }
+        meta.daily.runs = (meta.daily.runs || 0) + 1;
+        D.saveMeta();
+      }
+    }
+    if (!silent) meta.stat.runs = (meta.stat.runs || 0) + 1;
     S.screen = 'play';
     var c = D.CAPTAINS[S.captain];
     var hull = D.hullFor(1 + yardLv('level'));
@@ -1380,7 +1770,10 @@ var G = (function () {
     recalc();
     S.player.hp = S.player.maxHp;
     spawnEscorts();
+    markCodex('hull', hull.id);
+    Object.keys(S.wep).forEach(function (w) { markCodex('wep', w); });
     initZone(0);
+    checkAch();
     emit('state');
     return S;
   }
@@ -1398,6 +1791,9 @@ var G = (function () {
     S.enemies.length = 0; S.ebullets.length = 0; S.warns.length = 0; S.bullets.length = 0;
     S.spawnT = 0.35; S.wave = 0;
     genRocks();
+    genDecor();
+    genAmbient();
+    markCodex('zone', z.id);
     var pp = S.player;
     if (pp) {
       for (var q = 0; q < 4; q++) {
@@ -1426,6 +1822,32 @@ var G = (function () {
         r: 26 + rnd() * 34, rot: rnd() * TAU,
         kind: S.zone % 3 === 2 ? (rnd() < 0.5 ? 'ice' : 'rock') : 'rock',
         seed: rnd() * 100
+      });
+    }
+  }
+
+  /* 장식용 난파선·암초 실루엣 — 충돌 판정 없음, 시야를 가리지 않게 아래쪽에 깔린다 */
+  function genDecor() {
+    S.decor.length = 0;
+    var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })((S.zone + 1) * 3571 + (S.dailyKey ? D.hashStr(S.dailyKey) % 977 : 0));
+    var kinds = ['wreck', 'reef', 'wreck', 'reef', 'wreck'];
+    for (var i = 0; i < 8; i++) {
+      var a = rnd() * TAU, r = 260 + rnd() * 1500;
+      S.decor.push({
+        x: Math.cos(a) * r, y: Math.sin(a) * r,
+        kind: S.zone % 3 === 2 ? (rnd() < 0.45 ? 'wreck' : 'reef') : kinds[(rnd() * kinds.length) | 0],
+        s: 0.75 + rnd() * 0.7, rot: rnd() * TAU, seed: rnd() * 100
+      });
+    }
+  }
+
+  /* 떠다니는 기포·부유물 — 화면 근처에서만 유지 */
+  function genAmbient() {
+    S.ambient.length = 0;
+    for (var i = 0; i < 26; i++) {
+      S.ambient.push({
+        x: Math.cos(i * 2.4) * 520 + rand(-260, 260), y: Math.sin(i * 3.1) * 520 + rand(-260, 260),
+        vx: rand(-9, 9), vy: rand(-16, -4), r: rand(1.4, 3.4), t: rand(0, 9), k: S.zone % 3 === 2 ? 'snow' : (i % 3 === 0 ? 'weed' : 'bubble')
       });
     }
   }
@@ -1468,6 +1890,51 @@ var G = (function () {
 
   /* ---------------- 유틸 ---------------- */
   function addShake(v) { S.cam.shake = Math.min(18, S.cam.shake + v); }
+
+  /* 선체 진화: 화면 중앙 황금 배너 + 충격미 + 팽죽/축포 */
+  function hullCelebrate(hull) {
+    var p = S.player;
+    S.evoFx = 1.7;
+    for (var i = 0; i < 3; i++) {
+      S.fx.push({ x: p.x, y: p.y, life: 1.0 + i * 0.22, max: 1.0 + i * 0.22, r: 40 + i * 26, k: 'shock', c: i === 0 ? '#fff3c4' : '#ffe08a', wait: i * 0.14 });
+    }
+    for (var wave = 0; wave < 3; wave++) {
+      for (var s2 = 0; s2 < 16; s2++) {
+        var a = rand(0, TAU), sp = rand(150, 400);
+        S.fx.push({
+          x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50,
+          life: rand(.8, 1.3), max: 1.3, r: rand(2.5, 5.5),
+          c: s2 % 3 === 0 ? '#fff6dc' : (s2 % 3 === 1 ? '#ffd166' : '#ffb066'),
+          k: 'spark', big: s2 % 3 === 0, wait: wave * 0.14 + rand(0, .06)
+        });
+      }
+    }
+    for (var f = 0; f < 8; f++) {
+      var fa = rand(0, TAU), fr = rand(50, 160);
+      S.fx.push({
+        x: p.x + Math.cos(fa) * fr, y: p.y + Math.sin(fa) * fr - 8,
+        life: 1.2, max: 1.2, r: rand(24, 36), k: 'fw',
+        c: ['#ffd166', '#ff8f7a', '#8ce0ff', '#8ef0b0', '#ffe08a', '#b7a6ff', '#ffd166', '#8ce0ff'][f], wait: 0.24 + f * 0.14
+      });
+    }
+    addShake(15);
+    A.evo();
+    if (A.salute) A.salute();
+    banner(hull.name + ' 진화!', '선체가 커지고 포문이 ' + hull.ports + '문으로 늘었습니다');
+  }
+
+  function evoCelebrate(name) {
+    var p = S.player;
+    S.evoFx = Math.max(S.evoFx, 0.9);
+    S.fx.push({ x: p.x, y: p.y, life: .8, max: .8, r: 54, k: 'shock', c: '#fff3c4' });
+    for (var f = 0; f < 3; f++) {
+      var fa = rand(0, TAU), fr = rand(30, 90);
+      S.fx.push({ x: p.x + Math.cos(fa) * fr, y: p.y + Math.sin(fa) * fr, life: 1.05, max: 1.05, r: rand(20, 30), k: 'fw', c: ['#ffd166', '#8ce0ff', '#ff8f7a'][f], wait: 0.1 + f * 0.16 });
+    }
+    addShake(9);
+    if (A.salute) A.salute();
+    banner(name, '진화 완료 — 무기가 새로워졌습니다');
+  }
   function banner(text, small) { emit('banner', { text: text, small: small || '' }); }
   function toast(text, cls, dur) { emit('toast', { text: text, cls: cls || '', dur: dur || 2.2 }); }
   function coach(key, text, dur) {
@@ -1513,8 +1980,8 @@ var G = (function () {
     if (e.dead) return;
     e.dead = true;
     var isBoss = (e === S.boss);
-    if (!isBoss) S.kills++;
-    var g = Math.round(((e.def && e.def.gold) || (isBoss ? 60 : 8)) * (e.elite ? 2.6 : 1) * (S.endless && S.zone > 2 ? 1.3 : 1));
+    if (!isBoss) { S.kills++; if (S.kills % 20 === 0) checkAch(); }
+    var g = Math.round(((e.def && e.def.gold) || (isBoss ? 60 : 8)) * (e.elite ? 2.6 : 1) * (S.endless && S.zone > 2 ? 1.3 : 1) * (S.goldMul || 1));
     var xp = ((e.def && e.def.xp) || (isBoss ? 20 : 2)) * (e.elite ? 2.5 : 1);
     // 금화 조각 + 경험치 구슬
     var pieces = Math.min(5, 1 + Math.floor(g / 7));
@@ -1526,9 +1993,17 @@ var G = (function () {
     if (e.elite) {
       S.pickups.push({ x: e.x, y: e.y, vx: 0, vy: 0, k: 'chest', v: Math.round(g * 1.2), xp: 6, life: 30, t: 0 });
     }
-    // 폭발 연출
+    // 폭발 연출 + 침몰: 기울며 물거품 속으로 가라앉는다
     boom(e.x, e.y, e.def ? e.def.w * 0.35 : 20, e.kind === 'fire');
-    e.sinkT = 0.9;
+    e.sinkT = 1.25;
+    e.sinkDur = 1.25;
+    e.sinkDir = Math.random() < 0.5 ? -1 : 1;
+    var bw2 = (e.def ? e.def.w : 40) * 0.34;
+    S.fx.push({ x: e.x, y: e.y, life: .8, max: .8, r: bw2, k: 'sinkring', c: '#dff8ff' });
+    for (var bj = 0; bj < 10; bj++) {
+      var bb = rand(0, TAU);
+      S.fx.push({ x: e.x + Math.cos(bb) * bw2 * 0.8, y: e.y + Math.sin(bb) * bw2 * 0.6, vx: Math.cos(bb) * rand(8, 34), vy: Math.sin(bb) * rand(4, 18) - 6, life: rand(.6, 1.2), max: 1.2, r: rand(2, 4), c: '#eafcff', k: 'foam' });
+    }
     for (var j = 0; j < 8; j++) {
       var aa = rand(0, TAU);
       S.fx.push({ x: e.x, y: e.y, vx: Math.cos(aa) * rand(20, 90), vy: Math.sin(aa) * rand(20, 90), life: rand(.4, .9), max: .9, r: rand(2, 4), c: '#d8b184', k: 'wood', rot: rand(0, 6) });
@@ -1570,6 +2045,7 @@ var G = (function () {
     meta.best.time = Math.max(meta.best.time, Math.floor(S.runTime));
     meta.best.kills = Math.max(meta.best.kills, S.kills);
     if (S.zone >= 3) meta.endless = true;
+    recordRun();
     D.saveMeta();
     A.boom();
     A.setMood('port');
@@ -1591,7 +2067,11 @@ var G = (function () {
     var zclear = S.zone + 1;
     meta.best.boss = Math.max(meta.best.boss, zclear);
     if (zclear >= 3) meta.endless = true;
+    meta.stat.bossKills = meta.stat.bossKills || {};
+    meta.stat.bossKills[S.zone % 3] = 1;
+    meta.stat.clears = (meta.stat.clears || 0) + 1;
     D.saveMeta();
+    checkAch();
     S.lastBossTime = Math.round(S.runTime - (S.bossStart || S.runTime));
     if (S.bossLog && S.bossLog.length) S.bossLog[S.bossLog.length - 1].dur = S.lastBossTime;
     banner('해역 돌파!', D.ZONES[S.zone % 3].name + '의 주인을 격침했습니다');
@@ -1617,12 +2097,14 @@ var G = (function () {
       targetAngle: rand(0, TAU), chargeT: 0, ink: 0
     };
     S.enemies.push(e);
+    markCodex('enemy', type);
     return e;
   }
 
   function pickType() {
     var z = D.ZONES[S.zone % 3];
     var list = z.enemies;
+    if (S.mods && S.mods.iron && Math.random() < 0.38) return S.zone === 0 ? 'barge' : 'iron';
     return list[(Math.random() * list.length) | 0];
   }
 
@@ -1631,7 +2113,8 @@ var G = (function () {
     var t = S.zoneT / S.zoneMax;
     var p = S.player;
     var n = 2 + Math.floor((1 - t) * 2.5) + Math.floor(S.zone * 0.5);
-    var cap = 26 + S.zone * 5;
+    if (S.mods && S.mods.swarm) n = Math.round(n * 1.5);
+    var cap = 26 + S.zone * 5 + (S.mods && S.mods.swarm ? 10 : 0);
     for (var i = 0; i < n && S.enemies.length < cap; i++) {
       var a = rand(0, TAU), r = rand(520, 760);
       var e = spawnEnemy(pickType(), p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, false);
@@ -1661,6 +2144,7 @@ var G = (function () {
       targetAngle: 0, telegraph: [], tint: null
     };
     S.boss = b;
+    markCodex('boss', z.boss);
     S.phase = 'boss';
     S.bossStart = S.runTime;
     (S.bossLog = S.bossLog || []).push({ zone: S.zone, t: S.runTime });
@@ -1839,14 +2323,14 @@ var G = (function () {
       var newHull = D.hullFor(S.level);
       if (newHull !== S.ship) {
         recalc();
-        banner(newHull.name + ' 진화!', '선체가 커지고 포문이 늘었습니다');
         S.player.hp = Math.min(S.player.maxHp, S.player.hp + 30);
-        A.evo(); addShake(8);
-        for (var i = 0; i < 24; i++) {
-          var a = rand(0, TAU);
-          S.fx.push({ x: S.player.x, y: S.player.y, vx: Math.cos(a) * rand(60, 190), vy: Math.sin(a) * rand(60, 190), life: rand(.4, .9), max: .9, r: rand(2, 5), c: '#ffe08a', k: 'spark' });
-        }
+        hullCelebrate(newHull);
+        markCodex('hull', newHull.id);
+        meta.stat.hullMax = Math.max(meta.stat.hullMax || 1, D.HULLS.indexOf(newHull) + 1);
+        checkAch();
       }
+      if (meta && S.level > (meta.stat.maxLv || 0)) meta.stat.maxLv = S.level;
+      if (S.level === 10 || S.level === 16) checkAch();
     }
     if (S.pendingLevels > 0 && S.screen === 'play') openLevel();
   }
@@ -1908,13 +2392,20 @@ var G = (function () {
       S.evo[c.id] = 1;
       S.wep[c.id] = D.WEAPONS[c.id].max;
       if (c.id === 'escort') spawnEscorts();
-      A.evo();
-      banner(D.EVOLUTIONS[D.WEAPONS[c.id].evo].name, '진화 완료');
-      addShake(6);
+      markCodex('evo', D.WEAPONS[c.id].evo);
+      markCodex('wep', c.id);
+      meta.stat.evos = meta.stat.evos || {};
+      meta.stat.evoSet = meta.stat.evoSet || {};
+      meta.stat.evos[c.id] = 1;
+      meta.stat.evoSet[c.id] = 1;
+      evoCelebrate(D.EVOLUTIONS[D.WEAPONS[c.id].evo].name);
+      checkAch();
     } else if (c.t === 'heal') {
       S.player.hp = Math.min(S.player.maxHp, S.player.hp + Math.round(S.player.maxHp * 0.45));
       A.coin();
     }
+    if (c.t === 'wep') markCodex('wep', c.id);
+    if (c.t === 'pas') { /* 패시브는 도감 항목 밖 */ }
     if (c.t === 'wep' && evoReady(c.id)) toast(D.WEAPONS[c.id].name + ' 최대 — 대응 패시브 보유 중!', 'good', 3);
     recalc();
     S.pendingLevels--;
@@ -2033,7 +2524,7 @@ var G = (function () {
       S.pendingBoss -= dt;
       if (S.pendingBoss <= 0) {
         S.zone++;
-        if (S.mode === 'campaign' && S.zone >= 3) {
+        if (S.mode !== 'endless' && S.zone >= 3) {
           // 캐мпе인 완주
           S.gold += 200;
           meta.gold += Math.round(S.gold);
@@ -2041,7 +2532,9 @@ var G = (function () {
           meta.best.time = Math.max(meta.best.time, Math.floor(S.runTime));
           meta.best.kills = Math.max(meta.best.kills, S.kills);
           meta.best.runs++;
-          meta.endless = true; D.saveMeta();
+          meta.endless = true;
+          recordRun();
+          D.saveMeta();
           clearRun();
           S.screen = 'result';
           emit('victory', { zone: S.zone, time: S.runTime, kills: S.kills, level: S.level, earned: Math.round(S.gold) });
@@ -2085,6 +2578,17 @@ var G = (function () {
     cam.shake = Math.max(0, cam.shake - dt * 26);
     var sh = cam.shake;
     cam.sx = rand(-sh, sh) * 0.4; cam.sy = rand(-sh, sh) * 0.4;
+
+    /* --- 떠다니는 기포·부유물 --- */
+    for (var ai = 0; ai < S.ambient.length; ai++) {
+      var am = S.ambient[ai];
+      am.x += am.vx * dt; am.y += am.vy * dt; am.t += dt;
+      var ddx = am.x - p.x, ddy = am.y - p.y;
+      if (ddx > 620) am.x -= 1240; else if (ddx < -620) am.x += 1240;
+      if (ddy > 640) am.y -= 1280; else if (ddy < -640) am.y += 1280;
+    }
+    if (S.evoFx > 0) S.evoFx = Math.max(0, S.evoFx - dt);
+    if (S.goldFx > 0) S.goldFx = Math.max(0, S.goldFx - dt);
 
     /* --- 진행 --- */
     if (S.player.hp <= 0 && S.screen === 'play') sink();
@@ -2177,7 +2681,7 @@ var G = (function () {
       }
       var d = dist(e.x, e.y, p.x, p.y);
       var ang = Math.atan2(p.y - e.y, p.x - e.x);
-      var spd = e.def.spd * (e.slow > 0 ? 0.45 : 1) * (1 + S.zone * 0.02);
+      var spd = e.def.spd * (e.slow > 0 ? 0.45 : 1) * (1 + S.zone * 0.02) * (S.mods && S.mods.gale ? 1.12 : 1);
       if (e.slow > 0) e.slow -= dt;
       if (e.stun > 0) spd = 0;
 
@@ -2562,7 +3066,11 @@ var G = (function () {
         var pull = k.t > 3.2 ? Math.min(190, 90 + k.t * 12) : 260 + (mag - d) * 3;
         k.vx = lerp(k.vx || 0, Math.cos(a) * pull, dt * 6);
         k.vy = lerp(k.vy || 0, Math.sin(a) * pull, dt * 6);
-      } else {
+        k.pull = true;
+        k.trail = k.trail || [];
+        k.trail.push([k.x, k.y]);
+        if (k.trail.length > 7) k.trail.shift();
+      } else { k.pull = false; if (k.trail) k.trail.shift();
         k.vx *= (1 - dt * 1.4); k.vy *= (1 - dt * 1.4);
       }
       k.x += (k.vx || 0) * dt; k.y += (k.vy || 0) * dt;
@@ -2587,6 +3095,7 @@ var G = (function () {
   function stepFx(dt) {
     for (var i = S.fx.length - 1; i >= 0; i--) {
       var f = S.fx[i];
+      if (f.wait > 0) { f.wait -= dt; continue; }
       f.life -= dt;
       if (f.life <= 0) { S.fx.splice(i, 1); continue; }
       if (f.vx) f.x += f.vx * dt;
@@ -2603,7 +3112,7 @@ var G = (function () {
         v: D.VERSION, mode: S.mode, captain: S.captain, zone: S.zone, zoneT: Math.max(1, S.zoneT),
         level: S.level, xp: S.xp, gold: S.gold, kills: S.kills, runTime: S.runTime,
         hp: Math.round(S.player.hp), maxHp: S.player.maxHp, wep: S.wep, pas: S.pas, evo: S.evo, endless: S.endless,
-        zoneLen: S.zoneMax, phase: S.phase === 'boss' ? 'sail' : S.phase
+        zoneLen: S.zoneMax, phase: S.phase === 'boss' ? 'sail' : S.phase, dailyKey: S.dailyKey, mods: S.mods
       }));
     } catch (e) { }
   }
@@ -2614,7 +3123,8 @@ var G = (function () {
   function resumeRun() {
     var o = hasRun();
     if (!o) return false;
-    startRun(o.mode || 'campaign', o.captain || 'jack');
+    startRun(o.mode || 'campaign', o.captain || 'jack', o.dailyKey, true);
+    if (o.mods) S.mods = o.mods;
     S.zone = o.zone || 0;
     S.level = Math.max(1, o.level || 1);
     S.wep = o.wep || { broadside: 1 };
@@ -2646,7 +3156,9 @@ var G = (function () {
     if (meta.gold < cost) return false;
     meta.gold -= cost;
     meta.up[id] = lv + 1;
+    meta.stat.yards = (meta.stat.yards || 0) + 1;
     D.saveMeta();
+    checkAch();
     emit('yard');
     return true;
   }
@@ -2657,6 +3169,7 @@ var G = (function () {
     meta.gold -= cost;
     meta.caps[id] = 1;
     D.saveMeta();
+    checkAch();
     emit('yard');
     return true;
   }
@@ -2671,7 +3184,8 @@ var G = (function () {
       pickups: S.pickups.length, fx: S.fx.length, warns: S.warns.length,
       boss: S.boss && !S.boss.dead ? { name: S.boss.def.name, hp: Math.round(S.boss.hp), maxHp: Math.round(S.boss.maxHp) } : null,
       wep: JSON.parse(JSON.stringify(S.wep)), pas: JSON.parse(JSON.stringify(S.pas)), evo: JSON.parse(JSON.stringify(S.evo)),
-      ship: S.ship ? S.ship.id : null, playerX: Math.round(p.x || 0), playerY: Math.round(p.y || 0),
+      mods: S.mods ? Object.keys(S.mods).filter(function (k) { return S.mods[k]; }) : [], dailyKey: S.dailyKey || '',
+      ship: S.ship ? S.ship.id : null, shipName: S.ship ? S.ship.name : '', playerX: Math.round(p.x || 0), playerY: Math.round(p.y || 0),
       angle: p.angle || 0, speed: Math.round(p.speed || 0), ramCd: p.ramCd || 0,
       cards: S.cardSet.map(function (c) { return c.t + ':' + c.id; })
     };
@@ -2683,7 +3197,8 @@ var G = (function () {
     recalc: recalc, gainXp: gainXp, spawnEnemy: spawnEnemy, spawnBoss: spawnBoss, initZone: initZone,
     hurtEnemy: hurtEnemy, killEnemy: killEnemy, hurtPlayer: hurtPlayer, sink: sink, openLevel: openLevel,
     qaState: qaState, banner: banner, toast: toast, coach: coach, addShake: addShake, boom: boom,
-    nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts,
+    nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts, markCodex: markCodex, checkAch: checkAch,
+    achValue: achValue, codexCount: codexCount, recordRun: recordRun,
     saveRun: saveRun, hasRun: hasRun, clearRun: clearRun, resumeRun: resumeRun, get state() { return S; },
     set state(v) { S = v; }, get meta() { return meta; }, set meta(v) { meta = v; }
   };
@@ -2750,14 +3265,200 @@ var R = (function () {
   }
 
   /* ---------------- 바다 ---------------- */
+  /* ---------------- 바다 ---------------- */
+  var bedCache = {};
+  function mulberry(a) {
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  /* 해저 타일 — 해역별 얕은 모래톱 / 용암 균열 / 유빙 그림자 */
+  function bedTile(zi, v) {
+    v = v || 0;
+    var bk = zi + '_' + v;
+    if (bedCache[bk]) return bedCache[bk];
+    var S2 = 256, c = document.createElement('canvas');
+    c.width = c.height = S2;
+    var x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    var rnd = mulberry((zi + 1) * 911 + 17 + v * 7919);
+    if (zi % 3 === 0) {
+      // 에메랄드 여울: 잔 모래톱 줄무늬 + 작은 산호 무리 + 해초
+      for (var i = 0; i < 34; i++) {
+        x.globalAlpha = 0.05 + rnd() * 0.07;
+        x.fillStyle = rnd() < 0.35 ? '#bff6ef' : '#f2fffb';
+        x.fillRect(rnd() * S2, rnd() * S2, 10 + rnd() * 30, 1 + rnd() * 2);
+      }
+      for (var k = 0; k < 9; k++) {
+        var cx0 = 8 + rnd() * (S2 - 16), cy0 = 8 + rnd() * (S2 - 16);
+        x.globalAlpha = .20 + rnd() * .12;
+        x.fillStyle = ['#ff9dc0', '#ffc07a', '#c9a6ff'][k % 3];
+        for (var b = 0; b < 4; b++) x.fillRect(cx0 + b * 2 - 4, cy0 - (b % 2) * 2, 2, 3 + (b % 3) * 2);
+        x.globalAlpha = .16; x.fillStyle = '#5fc39a';
+        x.fillRect(cx0 - 5, cy0 + 4, 1.5, 6); x.fillRect(cx0 - 2, cy0 + 4, 1.5, 8);
+      }
+    } else if (zi % 3 === 1) {
+      // 화산 해협: 현무암 판 + 균열의 용암 빛
+      for (var j = 0; j < 14; j++) {
+        x.globalAlpha = .10 + rnd() * .08;
+        x.fillStyle = rnd() < .4 ? '#1d0c08' : '#3a1a12';
+        x.fillRect(rnd() * S2, rnd() * S2, 16 + rnd() * 52, 8 + rnd() * 22);
+      }
+      for (var r2 = 0; r2 < 4; r2++) {
+        x.globalAlpha = .22 + rnd() * .18;
+        x.strokeStyle = rnd() < .5 ? '#ff7a3d' : '#ffb066';
+        x.lineWidth = 1;
+        x.beginPath();
+        var px = rnd() * S2, py = rnd() * S2;
+        x.moveTo(px, py);
+        for (var s2 = 0; s2 < 4; s2++) { px += (rnd() - .5) * 34; py += (rnd() - .5) * 26; x.lineTo(px, py); }
+        x.stroke();
+      }
+      for (var e2 = 0; e2 < 8; e2++) { x.globalAlpha = .18; x.fillStyle = '#ffb066'; x.fillRect(rnd() * S2, rnd() * S2, 1.5, 1.5); }
+    } else {
+      // 유령해: 유빙 판 그림자 + 금 간 선
+      for (var m = 0; m < 10; m++) {
+        var ix = rnd() * S2, iy = rnd() * S2, iw = 18 + rnd() * 40, ih = 12 + rnd() * 26;
+        x.globalAlpha = .08 + rnd() * .07;
+        x.fillStyle = '#cdf2ff';
+        x.beginPath(); x.moveTo(ix, iy); x.lineTo(ix + iw, iy + (rnd() - .5) * 8); x.lineTo(ix + iw * .8, iy + ih); x.lineTo(ix + iw * .2, iy + ih * .9); x.closePath(); x.fill();
+        x.globalAlpha = .13; x.strokeStyle = '#eafcff'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(ix + iw * .2, iy + 3); x.lineTo(ix + iw * .34, iy + ih * .8); x.lineTo(ix + iw * .6, iy + ih * .4); x.stroke();
+      }
+    }
+    x.globalAlpha = 1;
+    bedCache[bk] = c;
+    return c;
+  }
+
+  /* 패럴럭스 해저 레이어 — 절반 해상도 오프스크린에 그려 한 번만 합성(픽셀 느낌 유지·비용 1/4) */
+  var bedCv = null, bedCtx = null;
+  function bedLayer(ctx2, S, p, alpha, t) {
+    var worldTile = 330;
+    var size = worldTile * SC;
+    var drift = t * 2.2 * p;
+    var gx0 = Math.floor((S.cam.x * p - (W / 2) / SC - drift) / worldTile) - 1;
+    var gx1 = Math.ceil((S.cam.x * p + (W / 2) / SC - drift) / worldTile) + 1;
+    var gy0 = Math.floor((S.cam.y * p - (H / 2) / SC) / worldTile) - 1;
+    var gy1 = Math.ceil((S.cam.y * p + (H / 2) / SC) / worldTile) + 1;
+    var zi = S.zone % 3;
+    ctx2.globalAlpha = alpha;
+    for (var gy = gy0; gy <= gy1; gy++) {
+      for (var gx = gx0; gx <= gx1; gx++) {
+        var px = W / 2 + (gx * worldTile - S.cam.x * p) * SC - drift * SC;
+        var py = H / 2 + (gy * worldTile - S.cam.y * p) * SC;
+        var v = Math.floor(hash(gx * 17.3 + gy * 9.1) * 3) % 3;
+        ctx2.drawImage(bedTile(zi, v), px, py, size, size);
+      }
+    }
+    ctx2.globalAlpha = 1;
+  }
+
+  function drawBedAll(S, t, bedA) {
+    var bw = Math.max(2, Math.round(W / 2)), bh = Math.max(2, Math.round(H / 2));
+    if (!bedCv) { bedCv = document.createElement('canvas'); bedCtx = bedCv.getContext('2d'); }
+    if (bedCv.width !== bw || bedCv.height !== bh) { bedCv.width = bw; bedCv.height = bh; }
+    bedCtx.setTransform(1, 0, 0, 1, 0, 0);
+    bedCtx.clearRect(0, 0, bw, bh);
+    bedCtx.imageSmoothingEnabled = false;
+    bedCtx.setTransform(0.5 * SC, 0, 0, 0.5 * SC, 0, 0);
+    bedLayer(bedCtx, S, 0.16, bedA * 0.42, t);
+    bedLayer(bedCtx, S, 0.40, bedA * 0.72, t);
+    bedCtx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalAlpha = 1;
+    cx.drawImage(bedCv, 0, 0, W, H);
+  }
+
+  function drawDecor(S) {
+    for (var i = 0; i < S.decor.length; i++) {
+      var d = S.decor[i];
+      var px = sx(d.x), py = sy(d.y), rad = 110 * d.s * SC;
+      if (px < -rad || px > W + rad || py < -rad || py > H + rad) continue;
+      if (d.kind === 'wreck') {
+        var im = tinted('e_galleon', '#03121e');
+        if (im) {
+          var pw = 130 * d.s * SC, ph = pw * im.height / im.width;
+          cx.save();
+          cx.globalAlpha = .30;
+          cx.translate(px, py); cx.rotate(d.rot);
+          cx.drawImage(im, -pw / 2, -ph / 2, pw, ph);
+          cx.restore();
+          cx.globalAlpha = .10; cx.strokeStyle = '#eafcff'; cx.lineWidth = 2 * SC;
+          cx.beginPath(); cx.ellipse(px, py + ph * .16, pw * .46, ph * .30, d.rot, 0, Math.PI * 2); cx.stroke();
+          cx.globalAlpha = 1;
+        }
+      } else {
+        var n = 8, pts = [];
+        for (var k = 0; k < n; k++) {
+          var aa = d.rot + k / n * Math.PI * 2;
+          var rr = 34 * d.s * SC * (0.7 + hash(d.seed + k * 3.1) * 0.5);
+          pts.push([px + Math.cos(aa) * rr, py + Math.sin(aa) * rr * .8]);
+        }
+        cx.globalAlpha = .22; cx.fillStyle = '#041a24';
+        cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+        for (var k2 = 1; k2 < n; k2++) cx.lineTo(pts[k2][0], pts[k2][1]);
+        cx.closePath(); cx.fill();
+        cx.globalAlpha = .18; cx.fillStyle = S.zone % 3 === 1 ? '#8a2a12' : '#2f9a7a';
+        for (var c2 = 0; c2 < 3; c2++) cx.fillRect(px - 8 * SC + c2 * 7 * SC, py - 4 * SC + c2 * 3 * SC, 5 * SC, 3 * SC);
+        cx.globalAlpha = 1;
+      }
+    }
+  }
+
+  /* 떠다니는 기포 · 해초 · 눈발 */
+  function drawAmbient(S) {
+    for (var i = 0; i < S.ambient.length; i++) {
+      var a = S.ambient[i];
+      var px = sx(a.x), py = sy(a.y);
+      if (px < -12 || px > W + 12 || py < -12 || py > H + 12) continue;
+      if (a.k === 'bubble') {
+        cx.globalAlpha = .26 + .14 * Math.sin(a.t * 3 + i);
+        cx.strokeStyle = '#eafcff'; cx.lineWidth = 1;
+        cx.beginPath(); cx.arc(px, py, a.r * SC, 0, Math.PI * 2); cx.stroke();
+      } else if (a.k === 'weed') {
+        cx.globalAlpha = .20; cx.strokeStyle = S.zone % 3 === 1 ? '#7a3a1c' : '#4f9c74'; cx.lineWidth = 1.4 * SC;
+        cx.beginPath(); cx.moveTo(px, py);
+        cx.quadraticCurveTo(px + Math.sin(a.t) * 4 * SC, py - 6 * SC, px + Math.sin(a.t + 1) * 6 * SC, py - 12 * SC);
+        cx.stroke();
+      } else {
+        cx.globalAlpha = .30; cx.fillStyle = '#eafcff'; cx.fillRect(px, py, 1.6 * SC, 1.6 * SC);
+      }
+      cx.globalAlpha = 1;
+    }
+  }
+
+  function drawFog(S, t) {
+    if (!(S.mods && S.mods.fog)) return;
+    var g = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.16, W / 2, H / 2, Math.max(W, H) * 0.62);
+    g.addColorStop(0, 'rgba(198,220,228,0.04)');
+    g.addColorStop(0.55, 'rgba(172,198,210,0.16)');
+    g.addColorStop(1, 'rgba(126,152,166,0.40)');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 4; i++) {
+      var y = ((i * H / 3 + t * 9) % (H + 140)) - 70;
+      cx.globalAlpha = .09; cx.fillStyle = '#dfe9ee';
+      cx.beginPath();
+      for (var x = -40; x <= W + 40; x += 40) {
+        var yy = y + Math.sin((x + t * 18 + i * 90) * 0.01) * 14;
+        if (x <= -40) cx.moveTo(x, yy); else cx.lineTo(x, yy);
+      }
+      cx.lineTo(W + 40, H + 10); cx.lineTo(-40, H + 10); cx.closePath(); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+
   function drawSea(zone, t) {
     var z = zone || D.ZONES[0];
-    var v = view();
+    var S = G.state;
+    var camx = S.cam.x - W / 2 / SC, camy = S.cam.y - H / 2 / SC;
+    var wWorld = W / SC, hWorld = H / SC;
     var g = cx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, z.sea2);
-    g.addColorStop(1, z.sea);
+    g.addColorStop(0.55, z.sea);
+    g.addColorStop(1, z.sea2);
     cx.fillStyle = g;
     cx.fillRect(0, 0, W, H);
+    // 해저 패럴럭스 2겹: 먼 모래톱/유빙 그림자 → 가까운 산호/용암 균열
+    var bedA = z.sky === 'sunset' ? 0.46 : z.sky === 'glacier' ? 0.40 : 0.50;
+    drawBedAll(S, t, bedA);
     // 깊이감: 큰 빛무리 + 가장자리 어둡게
     var flick = Math.sin(t * 0.14) * 40;
     var rg = cx.createRadialGradient(W * 0.42 + flick, H * 0.38, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
@@ -2766,17 +3467,17 @@ var R = (function () {
     rg.addColorStop(1, 'rgba(2,10,20,0.42)');
     cx.fillStyle = rg;
     cx.fillRect(0, 0, W, H);
-    // 잔물결 두 번째 겹
+    // 잔물결 두 번째 겹 (월드 좌표, 작은 마디)
     var step2 = 54;
     var d0 = Math.floor((camx - step2) / step2), d1 = Math.ceil((camx + wWorld) / step2);
     var e0 = Math.floor((camy - step2) / step2), e1 = Math.ceil((camy + hWorld) / step2);
     for (var gy = e0; gy <= e1; gy++) {
       for (var gxi = d0; gxi <= d1; gxi++) {
         var hh = hash(gxi * 11.7 + gy * 53.1);
-        if (hh < 0.62) continue;
+        if (hh < 0.52) continue;
         var ggx = sx(gxi * step2 + hh * 40), ggy = sy(gy * step2 + hash(gy * 5.3 + gxi) * 40);
         if (ggx < -6 || ggx > W + 6 || ggy < -6 || ggy > H + 6) continue;
-        cx.globalAlpha = 0.07 + hh * 0.06;
+        cx.globalAlpha = 0.07 + hh * 0.08;
         cx.fillStyle = z.foam;
         cx.fillRect(ggx, ggy, (3 + hh * 5) * SC, Math.max(1, SC));
       }
@@ -2798,10 +3499,6 @@ var R = (function () {
     cx.globalAlpha = 1;
     // 타일 물결
     var step = 86;
-    var x0 = Math.floor((v.ox < 0 ? -v.ox / SC : 0) / step) * step - step;
-    var y0 = Math.floor((v.oy < 0 ? -v.oy / SC : 0) / step) * step - step;
-    var wWorld = W / SC + step * 2, hWorld = H / SC + step * 2;
-    var camx = G.state.cam.x - W / 2 / SC, camy = G.state.cam.y - H / 2 / SC;
     var c0 = Math.floor((camx - step) / step), c1 = Math.ceil((camx + wWorld) / step);
     var r0 = Math.floor((camy - step) / step), r1 = Math.ceil((camy + hWorld) / step);
     for (var ry = r0; ry <= r1; ry++) {
@@ -2809,9 +3506,9 @@ var R = (function () {
         var h = hash(rxi * 37.3 + ry * 91.7);
         if (h < 0.42) continue;
         var bx = rxi * step + h * 60;
-        var by = ry * step + hash(rxi * 3.1 + ry * 7.7) * 70;
+        var by2 = ry * step + hash(rxi * 3.1 + ry * 7.7) * 70;
         var wob = Math.sin(t * 1.3 + h * 9) * 4;
-        var px = sx(bx + wob), py = sy(by);
+        var px = sx(bx + wob), py = sy(by2);
         if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
         cx.globalAlpha = 0.10 + h * 0.10;
         cx.fillStyle = z.foam;
@@ -2822,7 +3519,7 @@ var R = (function () {
     cx.globalAlpha = 1;
     // 화산 해역 불티 / 유령해 눈보라
     if (z.sky === 'sunset') {
-      for (var i = 0; i < 14; i++) {
+      for (var i = 0; i < 16; i++) {
         var fx = (hash(i) * W + t * (8 + i)) % W;
         var fy = (hash(i * 3) * H + t * (14 + i * 2)) % H;
         cx.globalAlpha = .25 + .2 * Math.sin(t + i);
@@ -3003,6 +3700,18 @@ var R = (function () {
       var k = S.pickups[i];
       var px = sx(k.x), py = sy(k.y);
       if (px < -30 || px > W + 30 || py < -30 || py > H + 30) continue;
+      // 자석 흡입 궤적
+      if (k.trail && k.trail.length > 1) {
+        cx.globalAlpha = k.k === 'chest' ? .32 : .26;
+        cx.strokeStyle = k.k === 'chest' ? '#ffe08a' : '#ffd166';
+        cx.lineWidth = (k.k === 'chest' ? 2.2 : 1.5) * SC;
+        cx.beginPath();
+        cx.moveTo(sx(k.trail[0][0]), sy(k.trail[0][1]));
+        for (var ti = 1; ti < k.trail.length; ti++) cx.lineTo(sx(k.trail[ti][0]), sy(k.trail[ti][1]));
+        cx.lineTo(px, py);
+        cx.stroke();
+        cx.globalAlpha = 1;
+      }
       if (k.k === 'coin') {
         var bob = Math.sin(k.t * 5) * 1.5 * SC;
         cx.globalAlpha = .9;
@@ -3158,16 +3867,35 @@ var R = (function () {
         cx.beginPath(); cx.arc(sx(e.x), sy(e.y), pr, 0, Math.PI * 2); cx.stroke();
         cx.globalAlpha = 1;
       }
-      var alpha = e.dead ? Math.max(0, e.sinkT / 0.9) : 1;
-      shadow(e.x, e.y, e.r, .2 * alpha);
+      var alpha = e.dead ? Math.min(1, Math.max(0, e.sinkT / (e.sinkDur || 1.25)) * 1.8) : 1;
+      // 침몰: 기울며 물거품 위로 가라앉는다
+      var sinkT = e.dead ? 1 - Math.max(0, Math.min(1, e.sinkT / (e.sinkDur || 1.15))) : 0;
+      var ex = e.x + (e.dead ? Math.cos(e.angle + Math.PI / 2) * sinkT * 6 : 0);
+      var ey = e.y + (e.dead ? sinkT * 13 : 0);
+      var eang = e.angle + (e.dead ? (e.sinkDir || 1) * sinkT * 0.95 : 0);
+      shadow(ex, e.y + (e.dead ? sinkT * 6 : 0), e.r * (1 - sinkT * 0.25), .2 * alpha);
+      // 물거품 고리 + 공기 방울
+      if (e.dead) {
+        cx.globalAlpha = alpha * 0.55;
+        cx.strokeStyle = '#eafcff'; cx.lineWidth = 2 * SC;
+        cx.beginPath(); cx.ellipse(sx(e.x), sy(e.y), e.r * (1.1 + sinkT * 0.7) * SC, e.r * (0.62 + sinkT * 0.4) * SC, 0, 0, Math.PI * 2);
+        cx.stroke();
+        cx.globalAlpha = alpha * 0.5;
+        cx.fillStyle = '#f2feff';
+        for (var sbi = 0; sbi < 4; sbi++) {
+          var sba = T * 1.6 + sbi * 1.7;
+          cx.fillRect(sx(e.x) + Math.cos(sba) * e.r * 0.8 * SC, sy(e.y) + Math.sin(sba) * e.r * 0.4 * SC - sinkT * 16 * SC, 2.2 * SC, 2.2 * SC);
+        }
+        cx.globalAlpha = 1;
+      }
       var tint = e.tint || (e.burn > 0 ? '#ff9a5a' : null);
-      if (e.elite) {
+      if (e.elite && !e.dead) {
         cx.globalAlpha = .30;
         cx.fillStyle = '#ffd166';
         cx.beginPath(); cx.ellipse(sx(e.x), sy(e.y), e.r * 1.5 * SC, e.r * 1.1 * SC, 0, 0, Math.PI * 2); cx.fill();
         cx.globalAlpha = 1;
       }
-      drawShipSprite(e.def.sprite, e.x, e.y, e.angle, e.w * 1.25, alpha, e.hitT, tint);
+      drawShipSprite(e.def.sprite, ex, ey, eang, e.w * 1.25 * (1 - sinkT * 0.12), alpha, e.hitT && !e.dead ? e.hitT : 0, tint);
       // 화공선 점화 예고
       if (e.kind === 'fire' && e.fuse > 0.35 && !e.exploded) {
         cx.globalAlpha = .4 + .4 * Math.sin(T * 20);
@@ -3253,11 +3981,47 @@ var R = (function () {
   function drawFx(S) {
     for (var i = 0; i < S.fx.length; i++) {
       var f = S.fx[i];
+      if (f.wait > 0) continue;
       var k = f.life / f.max;
       var px = sx(f.x), py = sy(f.y);
-      if (px < -80 || px > W + 80 || py < -80 || py > H + 80) continue;
+      if (px < -120 || px > W + 120 || py < -120 || py > H + 120) continue;
       cx.globalAlpha = Math.max(0, k);
-      if (f.k === 'wake') {
+      if (f.k === 'shock') {
+        var grow = 1 - k;
+        cx.globalAlpha = Math.max(0, k) * 0.9;
+        cx.strokeStyle = f.c || '#ffe08a';
+        cx.lineWidth = Math.max(1, 9 * SC * k);
+        cx.beginPath(); cx.arc(px, py, (f.r || 40) * SC * (0.5 + grow * 2.4), 0, Math.PI * 2); cx.stroke();
+        cx.globalAlpha = Math.max(0, k) * 0.4;
+        cx.lineWidth = Math.max(1, 2 * SC);
+        cx.beginPath(); cx.arc(px, py, (f.r || 40) * SC * (0.2 + grow * 1.5), 0, Math.PI * 2); cx.stroke();
+      } else if (f.k === 'fw') {
+        var gr = (1 - k) * 2.1;
+        var fr = (f.r || 26) * SC;
+        cx.globalCompositeOperation = 'lighter';
+        cx.globalAlpha = Math.max(0, k) * 0.95;
+        cx.strokeStyle = f.c || '#ffd166'; cx.lineWidth = Math.max(1.2, 3.4 * SC * k);
+        cx.beginPath(); cx.arc(px, py, fr * (0.35 + gr), 0, Math.PI * 2); cx.stroke();
+        cx.fillStyle = f.c || '#ffd166';
+        for (var fw2 = 0; fw2 < 14; fw2++) {
+          var fa2 = fw2 / 14 * Math.PI * 2 + (f.r || 0);
+          var frr = fr * (0.7 + gr * 1.5);
+          var trailR = fr * (0.25 + gr * 0.9);
+          cx.globalAlpha = Math.max(0, k) * 0.5;
+          cx.fillRect(px + Math.cos(fa2) * trailR - 1.2 * SC, py + Math.sin(fa2) * trailR - 1.2 * SC, Math.max(1, (frr - trailR) * 0.9), 2.2 * SC);
+          cx.globalAlpha = Math.max(0, k) * 0.95;
+          cx.fillRect(px + Math.cos(fa2) * frr - 2.2 * SC, py + Math.sin(fa2) * frr - 2.2 * SC, 4.4 * SC, 4.4 * SC);
+        }
+        cx.globalAlpha = Math.max(0, k);
+        cx.fillStyle = '#fffdf2';
+        cx.beginPath(); cx.arc(px, py, Math.max(0, 6 * SC * k), 0, Math.PI * 2); cx.fill();
+        cx.globalCompositeOperation = 'source-over';
+      } else if (f.k === 'sinkring') {
+        var sr = (1 - k);
+        cx.globalAlpha = Math.max(0, k) * 0.7;
+        cx.strokeStyle = f.c || '#dff8ff'; cx.lineWidth = Math.max(1, 3 * SC * k);
+        cx.beginPath(); cx.ellipse(px, py, (f.r || 20) * SC * (1 + sr * 1.5), (f.r || 20) * SC * 0.55 * (1 + sr * 1.5), 0, 0, Math.PI * 2); cx.stroke();
+      } else if (f.k === 'wake') {
         cx.fillStyle = '#e9fbff';
         cx.globalAlpha *= 0.18;
         cx.beginPath();
@@ -3267,8 +4031,20 @@ var R = (function () {
         cx.fillStyle = '#e9fbff';
         cx.fillRect(px - f.r * SC / 2, py - f.r * SC / 2, f.r * SC, f.r * SC);
       } else if (f.k === 'spark') {
-        cx.fillStyle = f.c || '#fff';
-        cx.fillRect(px - f.r * SC / 2, py - f.r * SC / 2, f.r * SC, f.r * SC);
+        var ssz = f.r * SC;
+        if (f.big) {
+          cx.globalCompositeOperation = 'lighter';
+          cx.globalAlpha = Math.max(0, k) * 0.9;
+          cx.fillStyle = f.c || '#fff';
+          cx.fillRect(px - ssz, py - ssz * 0.5, ssz * 2, ssz);
+          cx.fillRect(px - ssz * 0.5, py - ssz, ssz, ssz * 2);
+          cx.globalCompositeOperation = 'source-over';
+          cx.fillStyle = '#fffdf2';
+          cx.fillRect(px - ssz * 0.4, py - ssz * 0.4, ssz * 0.8, ssz * 0.8);
+        } else {
+          cx.fillStyle = f.c || '#fff';
+          cx.fillRect(px - ssz / 2, py - ssz / 2, ssz, ssz);
+        }
       } else if (f.k === 'wood') {
         cx.save(); cx.translate(px, py); cx.rotate(f.rot || 0);
         cx.fillStyle = '#b98a52';
@@ -3366,7 +4142,9 @@ var R = (function () {
     cx.save();
     cx.scale(DPR, DPR);
     drawSea(zone, T);
+    drawDecor(S);
     drawRocks(S);
+    drawAmbient(S);
     drawWarns(S);
     drawPickups(S);
     drawBoss(S);
@@ -3375,7 +4153,18 @@ var R = (function () {
     drawPlayer(S);
     drawBullets(S);
     drawFx(S);
+    drawFog(S, T);
     drawEdgeMarkers(S);
+    // 선체 진화 황금 섬광
+    if (S.evoFx > 0) {
+      cx.globalAlpha = Math.min(.30, S.evoFx * 0.26);
+      var eg = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.1, W / 2, H / 2, Math.max(W, H) * 0.7);
+      eg.addColorStop(0, 'rgba(255,235,170,0.9)');
+      eg.addColorStop(0.5, 'rgba(255,209,102,0.35)');
+      eg.addColorStop(1, 'rgba(255,190,60,0)');
+      cx.fillStyle = eg; cx.fillRect(0, 0, W, H);
+      cx.globalAlpha = 1;
+    }
     // 피격 붉은 비네트
     if (S.dmgFlash > 0) {
       cx.globalAlpha = Math.min(.45, S.dmgFlash * 1.6);
@@ -3410,7 +4199,7 @@ var R = (function () {
     render();
   }
 
-  return { init: init, resize: resize, frame: frame, render: render, reset: reset, view: view,
+  return { init: init, resize: resize, frame: frame, render: render, reset: reset, view: view, bedTile: bedTile,
     get W() { return W; }, get H() { return H; }, get scale() { return SC; } };
 })();
 
@@ -3425,6 +4214,7 @@ var UI = (function () {
   var el = {}, iconCache = {};
   var toastT = 0, bannerT = 0, coachT = 0;
   var joy = { active: false, id: null, ax: 0, ay: 0, dx: 0, dy: 0, len: 0 };
+  var codexOpen = false, codexTab = 'hull', codexFrom = 'title', capFaceKey = '', fallbackFaces = {}, modKey = '';
 
   function $(id) { return document.getElementById(id); }
   function icon(id) {
@@ -3435,6 +4225,50 @@ var UI = (function () {
     s = Math.max(0, Math.ceil(s));
     var m = Math.floor(s / 60), r = s % 60;
     return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  /* 함장 초상화 — 어떤 진입 경로든 빈 박스가 남지 않게: 아트 우선, 실패하면 코드 픽셀 얼굴 */
+  function fallbackFace(id) {
+    if (fallbackFaces[id]) return fallbackFaces[id];
+    var c = document.createElement('canvas'); c.width = c.height = 16;
+    var g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    function r(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+    var col = { jack: ['#2a1a12', '#ffd166', '#8a2634'], lina: ['#0b2c3c', '#8ce0ff', '#1c6a7a'], bram: ['#22262c', '#b9c4d6', '#4a5560'] }[id] || ['#2a1a12', '#ffd166', '#8a2634'];
+    r(0, 0, 16, 16, '#0a1a2a');
+    r(0, 12, 16, 4, '#123049');
+    r(2, 12, 12, 4, col[2]);
+    r(6, 12, 4, 4, '#e8eef4');
+    r(4, 5, 8, 7, '#f2c9a0');
+    r(3, 5, 1, 7, '#d9a97b'); r(12, 5, 1, 7, '#d9a97b');
+    r(6, 8, 1, 2, '#1a1210'); r(10, 8, 1, 2, '#1a1210');
+    if (id === 'jack') { r(9, 7, 3, 2, '#0a0a0a'); r(9, 9, 1, 1, '#0a0a0a'); }
+    if (id === 'bram') { r(5, 10, 6, 3, '#c9d3e0'); r(6, 9, 4, 1, '#c9d3e0'); }
+    if (id === 'jack') { r(1, 2, 14, 3, col[0]); r(3, 0, 10, 2, col[0]); r(7, 3, 2, 1, col[1]); }
+    else if (id === 'lina') { r(2, 2, 12, 3, col[1]); r(11, 5, 3, 3, col[1]); r(4, 4, 8, 1, '#e8faff'); }
+    else { r(2, 2, 12, 4, col[0]); r(3, 1, 10, 1, col[1]); r(7, 4, 2, 2, col[1]); }
+    fallbackFaces[id] = c.toDataURL();
+    return fallbackFaces[id];
+  }
+
+  function syncCapFace(force) {
+    var S = G.state;
+    if (!S || !el.capFace) return;
+    var id = S.captain || 'jack';
+    if (!force && capFaceKey === id && el.capFace.getAttribute('src')) return;
+    capFaceKey = id;
+    var c = D.CAPTAINS[id] || D.CAPTAINS.jack;
+    el.capFace.onerror = function () { el.capFace.onerror = null; el.capFace.src = fallbackFace(id); };
+    var art = SP.get(c.sprite);
+    if (art && art.complete && art.naturalWidth > 0) {
+      el.capFace.src = art.src;
+    } else {
+      el.capFace.src = fallbackFace(id);
+      if (art) art.addEventListener('load', function () {
+        if (G.state && (G.state.captain || 'jack') === id) el.capFace.src = art.src;
+      });
+    }
+    el.capFace.dataset.cap = id;
   }
 
   function init() {
@@ -3457,6 +4291,10 @@ var UI = (function () {
       if (!D.M.endless) { toast('3해역을 돌파하면 열립니다', 'bad', 2.2); return; }
       openCaps('endless');
     };
+    el.btnDaily.onclick = function () { A.ui(); openCaps('daily'); };
+    el.btnCodex.onclick = function () { A.ui(); openCodex(); };
+    if (el.btnCodex2) el.btnCodex2.onclick = function () { A.ui(); codexOpen = false; openCodex(); };   // 일시정지 안 도감
+
     el.btnPause.onclick = function () { A.ui(); openPause(); };
     el.btnResume.onclick = function () { A.ui(); closePause(); };
     el.btnQuit.onclick = function () { A.ui(); if (confirmQuit()) { closePause(); G.sink(); } };
@@ -3478,6 +4316,7 @@ var UI = (function () {
         if (w === 'how') showScreen(G.state && G.state.screen === 'pause' ? 'pause' : 'title');
         else if (w === 'caps') showScreen('title');
         else if (w === 'yard') showScreen('title');
+        else if (w === 'codex') { showScreen(codexFrom === 'pause' ? 'pause' : 'title'); if (codexFrom !== 'pause') syncTitle(); }
       };
     });
 
@@ -3554,6 +4393,18 @@ var UI = (function () {
     G.on('sink', function (d) { renderResult(false, d); });
     G.on('victory', function (d) { renderResult(true, d); });
     G.on('bossdown', function () { el.bossbar.classList.add('hidden'); });
+    G.on('codex', function (ent) {
+      var S = G.state;
+      if (S && S.screen === 'play' && S.runTime > 3.5) toast('도감 등록 — ' + ent.name, 'good', 1.8);
+      if (codexOpen) renderCodex();
+    });
+    G.on('ach', function (list) {
+      if (!list || !list.length) return;
+      var txt = list.length === 1 ? list[0].name : list[0].name + ' 외 ' + (list.length - 1) + '개';
+      toast('업적 달성 — ' + txt, 'good', 3.0);
+      A.level();
+      if (codexOpen) renderCodex();
+    });
 
     SP.load(function () { });
     syncTitle();
@@ -3561,11 +4412,12 @@ var UI = (function () {
   }
 
   function showScreen(name) {
-    ['title', 'caps', 'level', 'yard', 'pause', 'result', 'how'].forEach(function (k) {
+    ['title', 'caps', 'level', 'yard', 'pause', 'result', 'how', 'codex'].forEach(function (k) {
       var s = el['screen' + k[0].toUpperCase() + k.slice(1)];
       if (s) s.classList.add('hidden');
     });
-    var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow };
+    var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow, codex: el.screenCodex };
+    if (name !== 'codex') codexOpen = false;
     if (map[name]) map[name].classList.remove('hidden');
     var inGame = name === 'pause';
     if (G.state && G.state.screen === 'play') inGame = true;
@@ -3578,6 +4430,14 @@ var UI = (function () {
     var b = D.M.best;
     el.bestLine.textContent = b.runs ? ('최고 ' + (b.zone || 1) + '해역 · ' + fmtTime(b.time) + ' · 격침 ' + b.kills) : '항해 기록 없음';
     el.btnEndless.style.opacity = D.M.endless ? 1 : .5;
+    // 오늘의 항해 — 오늘의 변형과 최고 기록
+    if (el.dailyLine) {
+      var today = D.todayKey();
+      var mods = D.dailyModsFor(today);
+      var best = (D.M.daily && D.M.daily.key === today) ? D.M.daily.best : null;
+      el.dailyLine.innerHTML = '오늘의 항해 · <b>' + mods.map(function (m) { return m.name; }).join(' · ') + '</b>' +
+        (best ? ' · 최고 ' + best.zone + '해역' : ' · 기록 없음');
+    }
     var run = G.hasRun ? G.hasRun() : null;
     if (el.btnResumeRun) {
       el.btnResumeRun.classList.toggle('hidden', !run);
@@ -3593,6 +4453,22 @@ var UI = (function () {
   /* ---------------- 함장 ---------------- */
   function openCaps(mode) {
     el.capList.innerHTML = '';
+    var isDaily = mode === 'daily';
+    if (el.capMode) {
+      if (isDaily) {
+        var mods = D.dailyModsFor(D.todayKey());
+        el.capMode.innerHTML = '<span class="mchip"><b>오늘의 항해</b><span>' + D.todayKey() + '</span></span>' +
+          mods.map(function (m) { return '<span class="mchip"><b>' + m.name + '</b><span>' + m.short + '</span></span>'; }).join('');
+        el.capMode.classList.remove('hidden');
+        var h2 = el.screenCaps.querySelector('h2');
+        if (h2) h2.textContent = '오늘의 항해 · 함장 선택';
+      } else {
+        el.capMode.innerHTML = '';
+        el.capMode.classList.add('hidden');
+        var h2b = el.screenCaps.querySelector('h2');
+        if (h2b) h2b.textContent = '함장 선택';
+      }
+    }
     var order = ['jack', 'lina', 'bram'];
     order.forEach(function (id) {
       var c = D.CAPTAINS[id];
@@ -3630,7 +4506,8 @@ var UI = (function () {
   }
 
   function startWith(id, mode) {
-    G.startRun(mode || 'campaign', id);
+    var m = mode || 'campaign';
+    G.startRun(m, id, m === 'daily' ? D.todayKey() : undefined);
     afterStart(id);
   }
 
@@ -3643,9 +4520,9 @@ var UI = (function () {
     showScreen('play');
     el.btnRam.classList.remove('cooling');
     el.btnRam.classList.add('ready');
-    // 함장 얼굴
-    var art = SP.get(D.CAPTAINS[id].sprite);
-    if (art && art.src) el.capFace.src = art.src;
+    // 함장 얼굴 — 이전 화면 상태와 무관하게 항상 채운다
+    capFaceKey = '';
+    syncCapFace(true);
     syncHud(true);
   }
 
@@ -3679,15 +4556,43 @@ var UI = (function () {
 
   /* ---------------- 레벨업 카드 ---------------- */
   function syncLevelHead() {
-    el.lvNum.textContent = G.state.level;
-    var hint = '현측 대포를 최대까지 올리면 화약과 함께 진화합니다.';
-    var ev = null;
-    Object.keys(G.state.wep).forEach(function (id) {
-      var w = D.WEAPONS[id];
-      if (!w || G.state.evo[id]) return;
-      if (G.state.wep[id] >= w.max && (G.state.pas[w.evoPassive] || 0) >= 2) ev = id;
+    var S = G.state;
+    el.lvNum.textContent = S.level;
+    // 선체 등급 단계 · 다음 진화까지 진행
+    if (el.lvHull) {
+      var cur = D.hullFor(S.level), idx = -1;
+      D.HULLS.forEach(function (h, i) { if (h === cur) idx = i; });
+      var next = D.HULLS[idx + 1] || null;
+      var frac = next ? Math.min(1, Math.max(0, (S.level - cur.at) / (next.at - cur.at))) : 1;
+      var html = D.HULLS.map(function (h, i) {
+        return '<span class="hs-chip ' + (i === idx ? 'on' : (i < idx ? 'done' : '')) + '">' + h.name + '</span>';
+      }).join('<span class="hs-txt">›</span>');
+      html += '<span class="hs-bar"><i style="width:' + (frac * 100).toFixed(0) + '%"></i></span>';
+      html += '<span class="hs-txt">' + (next ? next.name + ' Lv' + next.at : '최종 선체') + '</span>';
+      el.lvHull.innerHTML = html;
+    }
+    // 진화 진행 배지
+    var chips = [], readyNames = [];
+    Object.keys(S.wep).forEach(function (id) {
+      var w = D.WEAPONS[id]; if (!w) return;
+      var pv = S.pas[w.evoPassive] || 0;
+      var evoName = D.EVOLUTIONS[w.evo].name;
+      if (S.evo[id]) {
+        chips.push('<span class="evo-chip ready"><img src="' + icon(w.icon) + '" alt="">' + evoName + ' <i>진화</i></span>');
+        return;
+      }
+      if (S.wep[id] >= w.max) {
+        var ready = pv >= 2;
+        if (ready) readyNames.push(evoName);
+        chips.push('<span class="evo-chip' + (ready ? ' ready' : '') + '"><img src="' + icon(w.icon) + '" alt="">' + w.name + ' <i>' + (ready ? '진화 가능' : D.PASSIVES[w.evoPassive].name + ' ' + pv + '/2') + '</i></span>');
+      } else if (pv > 0) {
+        chips.push('<span class="evo-chip"><img src="' + icon(w.icon) + '" alt="">' + w.name + ' ' + S.wep[id] + '/' + w.max + ' <i>' + D.PASSIVES[w.evoPassive].name + ' ' + pv + '/2</i></span>');
+      }
     });
-    if (ev) hint = D.EVOLUTIONS[D.WEAPONS[ev].evo].name + ' 진화 가능!';
+    if (el.lvEvo) el.lvEvo.innerHTML = chips.slice(0, 3).join('');
+    var hint = '현측 대포를 최대까지 올리면 화약과 함께 진화합니다.';
+    if (readyNames.length) hint = readyNames[0] + ' 진화 가능 — 황금 카드를 고르세요';
+    else if (chips.length) hint = '무기를 최대(5)로 올리고 + 화약·장전수 등 대응 패시브 2까지 올리면 진화합니다.';
     el.lvHint.textContent = hint;
     el.btnReroll.textContent = '다시 뽑기 (' + 20 + ' 금화) · ' + Math.max(0, 4 - G.state.rerolled) + '회';
     el.btnReroll.disabled = G.state.gold < 20 || G.state.rerolled >= 4;
@@ -3717,13 +4622,17 @@ var UI = (function () {
     cards.forEach(function (c, i) {
       var box = document.createElement('button');
       var cls = 'card';
-      var kick = '', name = '', desc = '', lvl = 0, max = 5, ic = 'cannon', plus = '';
+      var kick = '', name = '', desc = '', lvl = 0, max = 5, ic = 'cannon', plus = '', badge = '';
       if (c.t === 'wep') {
         var w = D.WEAPONS[c.id];
+        var pv = G.state.pas[w.evoPassive] || 0;
         lvl = (G.state.wep[c.id] || 0) + 1; max = w.max; ic = w.icon;
         kick = '무기 · Lv ' + lvl + (lvl >= max ? ' 최대' : '');
         name = w.name; desc = w.desc;
-        if (lvl >= max && (G.state.pas[w.evoPassive] || 0) >= 2) { cls += ' evo'; kick = '진화 조건 충족'; }
+        var evoName = D.EVOLUTIONS[w.evo].name;
+        if (lvl >= max && pv >= 2) { cls += ' evo'; kick = '진화 조건 충족'; badge = '진화 가능!'; plus = '+' + D.PASSIVES[w.evoPassive].name + ' → ' + evoName; }
+        else if (lvl >= max) { plus = '+' + D.PASSIVES[w.evoPassive].name + ' ' + pv + '/2 → ' + evoName; }
+        else if (pv > 0) { plus = '+' + D.PASSIVES[w.evoPassive].name + ' 보유 → ' + evoName; }
       } else if (c.t === 'pas') {
         var p = D.PASSIVES[c.id];
         lvl = (G.state.pas[c.id] || 0) + 1; max = p.max; ic = p.icon;
@@ -3734,7 +4643,7 @@ var UI = (function () {
           var w = D.WEAPONS[id];
           if (w && w.evoPassive === c.id && !G.state.evo[id] && G.state.wep[id] >= w.max) evoFor = w;
         });
-        if (evoFor && lvl >= 2) { cls += ' evo'; plus = evoFor.name + ' 진화 준비!'; }
+        if (evoFor && lvl >= 2) { cls += ' evo'; badge = '진화 가능!'; plus = evoFor.name + ' + ' + p.name + ' → ' + D.EVOLUTIONS[evoFor.evo].name; }
         else if (evoFor) plus = '한 단계 더 → ' + D.EVOLUTIONS[evoFor.evo].name;
       } else if (c.t === 'evo') {
         var w2 = D.WEAPONS[c.id], e = D.EVOLUTIONS[w2.evo];
@@ -3748,12 +4657,16 @@ var UI = (function () {
       for (var k = 0; k < max; k++) pips += '<i class="pip ' + (k < lvl ? 'on' : '') + '"></i>';
       box.className = cls;
       box.innerHTML = (c.t === 'evo' ? '<span class="rare"></span>' : '') +
+        (badge ? '<span class="evbadge">' + badge + '</span>' : '') +
         '<img class="ic" src="' + icon(ic) + '" alt="">' +
-        '<span class="kicker' + (c.t === 'evo' ? ' evo' : '') + '">' + kick + '</span>' +
-        '<b>' + name + '</b>' +
-        (max > 1 && c.t !== 'evo' ? '<span class="pips">' + pips + '</span>' : '') +
-        '<span class="txt">' + desc + '</span>' +
-        '<span class="plus">' + (plus || '고르기') + '</span>';
+        '<div class="cbody">' +
+          '<span class="kicker' + (c.t === 'evo' ? ' evo' : '') + '">' + kick + '</span>' +
+          '<b>' + name + '</b>' +
+          (max > 1 && c.t !== 'evo' ? '<span class="pips">' + pips + '</span>' : '') +
+          '<span class="txt">' + desc + '</span>' +
+          '<span class="plus">' + (plus || '고르기') + '</span>' +
+        '</div>' +
+        '<span class="chev">›</span>';
       box.onclick = function () {
         A.ui();
         G.chooseCard(i);
@@ -3813,6 +4726,14 @@ var UI = (function () {
       ['획득 금화', '+' + Math.round(earned)],
       ['보유 금화', D.M.gold + ' (조선소에서 사용)']
     ];
+    if (S.mode === 'daily') {
+      var ms = Object.keys(S.mods || {}).map(function (id) {
+        var found = null; D.DAILY_MODS.forEach(function (m) { if (m.id === id) found = m; });
+        return found ? found.name : id;
+      });
+      var db = (D.M.daily && D.M.daily.key === S.dailyKey) ? D.M.daily.best : null;
+      rows.push(['오늘의 항해', ms.join(' · ') + (db ? ' · 오늘 최고 ' + db.zone + '해역' : '')]);
+    }
     if (win) rows.unshift(['결과', '3해역 돌파 — 끝없는 대항해 해금']);
     rows.push(['다음', '조선소에서 배를 강화하고 다시 출항']);
     el.resStats.innerHTML = rows.map(function (r, i) {
@@ -3825,6 +4746,22 @@ var UI = (function () {
   function syncHud(force) {
     var S = G.state; if (!S || !S.player) return;
     var p = S.player;
+    syncCapFace(false);
+    if (force) modKey = '__';
+    if ((S.dailyKey || '') !== modKey) {
+      modKey = S.dailyKey || '';
+      if (S.mods) {
+        var names = Object.keys(S.mods).map(function (id) {
+          var found = null; D.DAILY_MODS.forEach(function (m) { if (m.id === id) found = m; });
+          return found ? found.name : id;
+        });
+        el.modLine.textContent = '오늘의 항해 · ' + names.join(' · ');
+        el.modLine.classList.remove('hidden');
+      } else {
+        el.modLine.textContent = '';
+        el.modLine.classList.add('hidden');
+      }
+    }
     var z = D.ZONES[S.zone % 3];
     el.zoneName.textContent = (S.zone % 3 + 1) + '해역 · ' + z.name;
     el.zoneTimer.textContent = S.phase === 'boss' ? '보스전' : (S.phase === 'clear' ? '돌파!' : fmtTime(S.zoneT));
@@ -3914,9 +4851,69 @@ var UI = (function () {
 
   function onState() { }
 
+  /* ---------------- 도감 · 업적 ---------------- */
+  function codexImg(ent) {
+    if (ent.kind === 'icon') return icon(ent.icon);
+    if (ent.kind === 'zone') return SP.zoneChip ? SP.zoneChip(ent.zone) : icon('sail');
+    var im = SP.get(ent.sprite);
+    if (im && im.src) return im.src;
+    return icon('skull');
+  }
+  function openCodex(tab) {
+    if (tab) codexTab = tab;
+    var S = G.state;
+    if (S && S.screen === 'play') { S.paused = true; codexFrom = 'pause'; }
+    else codexFrom = 'title';
+    codexOpen = true;
+    renderCodex();
+    showScreen('codex');
+  }
+  function renderCodex() {
+    if (!el.codexBody) return;
+    var found = 0;
+    D.CODEX.forEach(function (e) { if (D.M.stat.codex[e.grp + ':' + e.id]) found++; });
+    var achDone = Object.keys(D.M.ach || {}).length;
+    el.codexSub.textContent = '발견 ' + found + '/' + D.CODEX.length + ' · 업적 ' + achDone + '/' + D.ACH.length;
+    var tabs = [['hull', '선체'], ['wep', '무기'], ['evo', '진화'], ['enemy', '적함'], ['boss', '보스'], ['zone', '해역'], ['ach', '업적']];
+    el.codexTabs.innerHTML = tabs.map(function (t) {
+      var label = t[1];
+      if (t[0] === 'ach') label += ' ' + achDone + '/' + D.ACH.length;
+      else {
+        var tot = 0, got = 0;
+        D.CODEX.forEach(function (e) { if (e.grp === t[0]) { tot++; if (D.M.stat.codex[e.grp + ':' + e.id]) got++; } });
+        label += ' ' + got + '/' + tot;
+      }
+      return '<button class="tab ' + (codexTab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + label + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(el.codexTabs.querySelectorAll('.tab'), function (b) {
+      b.onclick = function () { A.ui(); codexTab = b.getAttribute('data-tab'); renderCodex(); };
+    });
+    if (codexTab === 'ach') {
+      el.codexBody.innerHTML = D.ACH.map(function (a) {
+        var done = !!D.M.ach[a.id];
+        var v = G.achValue ? G.achValue(a.kind) : 0;
+        var pct = Math.min(100, Math.round(v / a.n * 100));
+        return '<div class="crow arow ' + (done ? 'done' : '') + '">' +
+          '<div class="cinfo"><b>' + a.name + '</b><span>' + a.desc + '</span>' +
+          '<div class="barx"><i style="width:' + (done ? 100 : pct) + '%"></i></div></div>' +
+          '<span class="cnt">' + (done ? '달성' : Math.min(v, a.n) + '/' + a.n) + '</span></div>';
+      }).join('');
+      return;
+    }
+    var list = D.CODEX.filter(function (e) { return e.grp === codexTab; });
+    el.codexBody.innerHTML = list.map(function (e) {
+      var got = !!D.M.stat.codex[e.grp + ':' + e.id];
+      return '<div class="crow ' + (got ? '' : 'locked') + '">' +
+        '<img src="' + codexImg(e) + '" alt="">' +
+        '<div class="cinfo"><b>' + (got ? e.name : '???') + '</b><span>' + (got ? e.desc : '아직 만나지 못했습니다.') + '</span></div>' +
+        (got ? '<span class="cnt">등록</span>' : '') + '</div>';
+    }).join('');
+  }
+
   return { init: init, tick: tick, showScreen: showScreen, syncTitle: syncTitle, syncHud: syncHud,
     onState: onState, openPause: openPause, closePause: closePause, drawJoystick: drawJoystick,
-    renderResult: renderResult, get joy() { return joy; } };
+    renderResult: renderResult, syncCapFace: syncCapFace, openCodex: openCodex, renderCodex: renderCodex, renderCards: renderCards,
+    get codexOpen() { return codexOpen; }, get joy() { return joy; } };
 })();
 
 /* ==== src/main.js ==== */
@@ -4094,6 +5091,36 @@ var UI = (function () {
       },
       setPlayer: function (x, y, a) { var p = G.state.player; p.x = x; p.y = y; if (a != null) p.angle = a; return G.qaState(); },
       meta: function (g) { if (g != null) { D.M.gold = g; } D.saveMeta(); return { gold: D.M.gold, up: D.M.up, endless: D.M.endless, caps: D.M.caps }; },
+      daily: function (cap) { G.startRun('daily', cap || 'jack', D.todayKey()); UI.showScreen('play'); UI.syncHud(true); return G.qaState(); },
+      dailyMods: function (key) { return D.dailyModsFor(key || D.todayKey()).map(function (m) { return m.id; }); },
+      codex: function (tab) { UI.openCodex(tab); return { open: true, tab: tab || 'hull' }; },
+      ach: function () { return { done: Object.keys(D.M.ach || {}).length, all: D.ACH.length }; },
+      capFace: function () {
+        var im = document.getElementById('capFace');
+        var r = im.getBoundingClientRect();
+        return { src: !!im.getAttribute('src'), len: (im.getAttribute('src') || '').length, nw: im.naturalWidth, nh: im.naturalHeight, complete: im.complete, cap: im.dataset.cap || '', x: Math.round(r.x), y: Math.round(r.y), bw: Math.round(r.width), bh: Math.round(r.height) };
+      },
+      cards: function () {
+        return Array.prototype.map.call(document.querySelectorAll('#cardList .card'), function (b) {
+          var r = b.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        });
+      },
+      cardBox: function () {
+        var e = document.getElementById('cardList'); var r = e.getBoundingClientRect();
+        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+      },
+      mods: function () { return G.state.mods ? Object.keys(G.state.mods) : null; },
+      hullEvo: function (n) { G.state.level = (n || 3); G.gainXp(999); return G.qaState(); },
+      forceCards: function (list) {
+        var S = G.state;
+        S.cardSet = list.map(function (t) { var p = t.split(':'); return { t: p[0], id: p[1] }; });
+        S.screen = 'level'; S.paused = true;
+        UI.showScreen('level'); UI.renderCards();
+        return G.qaState();
+      },
+      skipLevels: function () { var S = G.state; S.pendingLevels = 0; S.screen = 'play'; S.paused = false; UI.showScreen('play'); UI.syncHud(true); return G.qaState(); },
+      evoFx: function () { var S = G.state; S.player.hp = S.player.maxHp; return { evoFx: S.evoFx }; },
       resetMeta: function () { D.loadMeta(); var m = D.freshMeta(); Object.keys(m).forEach(function (k) { D.M[k] = m[k]; }); D.saveMeta(); return D.M.gold; },
       unlock: function () { D.M.endless = true; D.M.caps.lina = 1; D.M.caps.bram = 1; D.saveMeta(); return true; },
       stress: function () {

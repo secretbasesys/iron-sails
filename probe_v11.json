@@ -1,0 +1,602 @@
+[
+ {
+  "name": "320 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "320 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "320 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "320 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "320 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 163, 'w': 296, 'h': 110}, {'x': 12, 'y': 279, 'w': 296, 'h': 110}, {'x': 12, 'y': 396, 'w': 296, 'h': 110}]"
+ },
+ {
+  "name": "320 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 12, 'y': 163, 'w': 296, 'h': 110}, {'x': 12, 'y': 279, 'w': 296, 'h': 110}, {'x': 12, 'y': 396, 'w': 296, 'h': 110}], 'reroll': {'y': 516, 'h': 36}}"
+ },
+ {
+  "name": "320 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "320 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174.40625, 'right': 186.40625}, {'w': 145.609375, 'right': 157.609375}]"
+ },
+ {
+  "name": "320 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "320 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "320 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 4:00"
+ },
+ {
+  "name": "320 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "320 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "320 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "360 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "360 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "360 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "360 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "360 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 163, 'w': 336, 'h': 134}, {'x': 12, 'y': 303, 'w': 336, 'h': 134}, {'x': 12, 'y': 443, 'w': 336, 'h': 134}]"
+ },
+ {
+  "name": "360 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 12, 'y': 163, 'w': 336, 'h': 134}, {'x': 12, 'y': 303, 'w': 336, 'h': 134}, {'x': 12, 'y': 443, 'w': 336, 'h': 134}], 'reroll': {'y': 588, 'h': 36}}"
+ },
+ {
+  "name": "360 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "360 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174.40625, 'right': 328.40625}, {'w': 145.609375, 'right': 157.609375}]"
+ },
+ {
+  "name": "360 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "360 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "360 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 4:00"
+ },
+ {
+  "name": "360 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "360 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "360 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "390 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "390 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "390 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "390 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "390 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 265, 'w': 366, 'h': 134}, {'x': 12, 'y': 405, 'w': 366, 'h': 134}, {'x': 12, 'y': 545, 'w': 366, 'h': 134}]"
+ },
+ {
+  "name": "390 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 12, 'y': 265, 'w': 366, 'h': 134}, {'x': 12, 'y': 405, 'w': 366, 'h': 134}, {'x': 12, 'y': 545, 'w': 366, 'h': 134}], 'reroll': {'y': 792, 'h': 36}}"
+ },
+ {
+  "name": "390 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "390 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174.40625, 'right': 328.40625}, {'w': 145.609375, 'right': 157.609375}]"
+ },
+ {
+  "name": "390 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "390 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "390 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 4:00"
+ },
+ {
+  "name": "390 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "390 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "390 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "412 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "412 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "412 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "412 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "412 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 303, 'w': 388, 'h': 134}, {'x': 12, 'y': 443, 'w': 388, 'h': 134}, {'x': 12, 'y': 583, 'w': 388, 'h': 134}]"
+ },
+ {
+  "name": "412 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 12, 'y': 303, 'w': 388, 'h': 134}, {'x': 12, 'y': 443, 'w': 388, 'h': 134}, {'x': 12, 'y': 583, 'w': 388, 'h': 134}], 'reroll': {'y': 863, 'h': 36}}"
+ },
+ {
+  "name": "412 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "412 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174.40625, 'right': 328.40625}, {'w': 145.609375, 'right': 157.609375}]"
+ },
+ {
+  "name": "412 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "412 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "412 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 3:59"
+ },
+ {
+  "name": "412 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "412 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "412 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "1280 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "1280 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "1280 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "1280 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "1280 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 182, 'y': 309, 'w': 300, 'h': 296}, {'x': 490, 'y': 309, 'w': 300, 'h': 296}, {'x': 798, 'y': 309, 'w': 300, 'h': 296}]"
+ },
+ {
+  "name": "1280 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 182, 'y': 309, 'w': 300, 'h': 296}, {'x': 490, 'y': 309, 'w': 300, 'h': 296}, {'x': 798, 'y': 309, 'w': 300, 'h': 296}], 'reroll': {'y': 748, 'h': 36}}"
+ },
+ {
+  "name": "1280 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "1280 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174, 'right': 328}, {'w': 145, 'right': 477}]"
+ },
+ {
+  "name": "1280 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "1280 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "1280 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 4:00"
+ },
+ {
+  "name": "1280 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "1280 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1280 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "844x390 타이틀 버튼 6개 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "844x390 타이틀 오늘의 항해 한 줄",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 타이틀 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 jack 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 30406, 'cap': 'jack', 'nw': 220}"
+ },
+ {
+  "name": "844x390 lina 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "844x390 bram 초상화 픽셀",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 32134, 'cap': 'bram', 'nw': 220}"
+ },
+ {
+  "name": "844x390 레벨 카드 화면 안",
+  "ok": true,
+  "detail": "[{'x': 12, 'y': 70, 'w': 269, 'h': 279}, {'x': 287, 'y': 70, 'w': 269, 'h': 279}, {'x': 563, 'y': 70, 'w': 269, 'h': 279}]"
+ },
+ {
+  "name": "844x390 레벨 카드·버튼 겹침 없음",
+  "ok": true,
+  "detail": "{'cards': [{'x': 12, 'y': 70, 'w': 269, 'h': 279}, {'x': 287, 'y': 70, 'w': 269, 'h': 279}, {'x': 563, 'y': 70, 'w': 269, 'h': 279}], 'reroll': {'y': 353, 'h': 29}}"
+ },
+ {
+  "name": "844x390 레벨 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 도감 업적 20행",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 도감 탭 화면 안",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "844x390 도감 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 오늘의 항해 변형 칩",
+  "ok": true,
+  "detail": "[{'w': 138, 'right': 150}, {'w': 174.40625, 'right': 328.40625}, {'w': 145.609375, 'right': 478.015625}]"
+ },
+ {
+  "name": "844x390 HUD 변형 문구",
+  "ok": true,
+  "detail": "오늘의 항해 · 거센 바람 · 짙은 안개"
+ },
+ {
+  "name": "844x390 오늘의 항해 넘침 없음",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 오늘의 항해 초상화(lina)",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "844x390 이어서 항해 버튼",
+  "ok": true,
+  "detail": "이어서 항해 · 1해역 4:00"
+ },
+ {
+  "name": "844x390 이어하기 후 초상화",
+  "ok": true,
+  "detail": "{'ok': True, 'lit': 31611, 'cap': 'lina', 'nw': 220}"
+ },
+ {
+  "name": "844x390 이어하기 변형 표시",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "844x390 pageerror 0",
+  "ok": true,
+  "detail": "[]"
+ }
+]

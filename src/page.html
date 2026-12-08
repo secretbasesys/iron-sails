@@ -20,6 +20,7 @@
       <div class="zonebox">
         <b id="zoneName">에메랄드 여울</b>
         <span id="zoneTimer">4:00</span>
+        <em id="modLine" class="modline hidden"></em>
       </div>
       <div class="prog"><i id="progFill"></i><em id="progBoss">◆</em></div>
       <div class="topright">
@@ -70,9 +71,14 @@
           <button id="btnYard" class="mid">항구 조선소</button>
           <button id="btnEndless" class="mid">끝없는 대항해</button>
         </div>
+        <div class="menu-row">
+          <button id="btnDaily" class="mid">오늘의 항해</button>
+          <button id="btnCodex" class="mid">도감 · 업적</button>
+        </div>
         <button id="btnHow" class="small">어떻게 하나요?</button>
       </div>
       <div class="purse"><span class="coin"></span><b id="titleGold">0</b> 금화 · <span id="bestLine">항해 기록 없음</span></div>
+      <p id="dailyLine" class="dailyline"></p>
     </div>
   </section>
 
@@ -81,6 +87,7 @@
     <div class="sheet-head">
       <h2>함장 선택</h2>
       <p>함장마다 시작 무기와 특성이 다릅니다.</p>
+      <div id="capMode" class="capmode hidden"></div>
       <button class="x" data-close="caps">✕</button>
     </div>
     <div id="capList" class="caplist"></div>
@@ -90,8 +97,10 @@
   <!-- ============ 레벨업 3택 ============ -->
   <section id="screenLevel" class="screen sheet level hidden">
     <div class="sheet-head">
+      <div id="lvHull" class="hullstrip"></div>
       <h2>레벨 <span id="lvNum">2</span> — 하나를 고르세요</h2>
       <p id="lvHint">현측 대포를 최대까지 올리면 화약과 함께 진화합니다.</p>
+      <div id="lvEvo" class="evostrip"></div>
       <div id="levelBuild"></div>
     </div>
     <div id="cardList" class="cards"></div>
@@ -120,6 +129,7 @@
       <button id="btnResume" class="big gold">계속 항해</button>
       <button id="btnSound" class="mid">소리 켜짐</button>
       <button id="btnHow2" class="mid">조작 안내</button>
+      <button id="btnCodex2" class="mid">도감 · 업적</button>
       <button id="btnQuit" class="mid danger">항해 포기</button>
     </div>
     <div id="buildList" class="buildlist"></div>
@@ -136,6 +146,17 @@
       <button id="btnAgain" class="big gold">다시 출항</button>
       <button id="btnPort" class="mid">항구로</button>
     </div>
+  </section>
+
+  <!-- ============ 도감 · 업적 ============ -->
+  <section id="screenCodex" class="screen sheet codex hidden">
+    <div class="sheet-head">
+      <h2>해적 도감</h2>
+      <p id="codexSub">발견 0/27 · 업적 0/20</p>
+      <button class="x" data-close="codex">✕</button>
+    </div>
+    <div id="codexTabs" class="tabs"></div>
+    <div id="codexBody" class="codexbody"></div>
   </section>
 
   <!-- ============ 안내 ============ -->

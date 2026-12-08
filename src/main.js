@@ -172,6 +172,36 @@
       },
       setPlayer: function (x, y, a) { var p = G.state.player; p.x = x; p.y = y; if (a != null) p.angle = a; return G.qaState(); },
       meta: function (g) { if (g != null) { D.M.gold = g; } D.saveMeta(); return { gold: D.M.gold, up: D.M.up, endless: D.M.endless, caps: D.M.caps }; },
+      daily: function (cap) { G.startRun('daily', cap || 'jack', D.todayKey()); UI.showScreen('play'); UI.syncHud(true); return G.qaState(); },
+      dailyMods: function (key) { return D.dailyModsFor(key || D.todayKey()).map(function (m) { return m.id; }); },
+      codex: function (tab) { UI.openCodex(tab); return { open: true, tab: tab || 'hull' }; },
+      ach: function () { return { done: Object.keys(D.M.ach || {}).length, all: D.ACH.length }; },
+      capFace: function () {
+        var im = document.getElementById('capFace');
+        var r = im.getBoundingClientRect();
+        return { src: !!im.getAttribute('src'), len: (im.getAttribute('src') || '').length, nw: im.naturalWidth, nh: im.naturalHeight, complete: im.complete, cap: im.dataset.cap || '', x: Math.round(r.x), y: Math.round(r.y), bw: Math.round(r.width), bh: Math.round(r.height) };
+      },
+      cards: function () {
+        return Array.prototype.map.call(document.querySelectorAll('#cardList .card'), function (b) {
+          var r = b.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        });
+      },
+      cardBox: function () {
+        var e = document.getElementById('cardList'); var r = e.getBoundingClientRect();
+        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+      },
+      mods: function () { return G.state.mods ? Object.keys(G.state.mods) : null; },
+      hullEvo: function (n) { G.state.level = (n || 3); G.gainXp(999); return G.qaState(); },
+      forceCards: function (list) {
+        var S = G.state;
+        S.cardSet = list.map(function (t) { var p = t.split(':'); return { t: p[0], id: p[1] }; });
+        S.screen = 'level'; S.paused = true;
+        UI.showScreen('level'); UI.renderCards();
+        return G.qaState();
+      },
+      skipLevels: function () { var S = G.state; S.pendingLevels = 0; S.screen = 'play'; S.paused = false; UI.showScreen('play'); UI.syncHud(true); return G.qaState(); },
+      evoFx: function () { var S = G.state; S.player.hp = S.player.maxHp; return { evoFx: S.evoFx }; },
       resetMeta: function () { D.loadMeta(); var m = D.freshMeta(); Object.keys(m).forEach(function (k) { D.M[k] = m[k]; }); D.saveMeta(); return D.M.gold; },
       unlock: function () { D.M.endless = true; D.M.caps.lina = 1; D.M.caps.bram = 1; D.saveMeta(); return true; },
       stress: function () {

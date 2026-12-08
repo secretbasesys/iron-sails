@@ -29,10 +29,17 @@ def main():
             pg.wait_for_timeout(900)
             check(f"live {tag} 타이틀", pg.is_visible("#screenTitle"))
             ver = pg.evaluate("IS.version()")
-            check(f"live {tag} 버전", ver == "1.0.0", ver)
+            check(f"live {tag} 버전", ver == "1.1.0", ver)
             pg.click("#btnStart"); pg.wait_for_timeout(250)
             pg.click("#capList .capcard:first-child"); pg.wait_for_timeout(500)
             check(f"live {tag} 전투 진입", pg.eval_on_selector("#hud", "e=>!e.classList.contains('hidden')"))
+            ps = pg.evaluate("""()=>{const im=document.getElementById('capFace');
+              if(!im||!im.getAttribute('src')||!im.naturalWidth) return {ok:false};
+              const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+              const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;
+              let lit=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>0&&d[i]+d[i+1]+d[i+2]>40)lit++;}
+              return {ok:lit>400,lit:lit,cap:im.dataset.cap||''};}""")
+            check(f"live {tag} 함장 초상화 픽셀", ps.get("ok"), ps)
             # 실제 드래그로 8초
             cx, cy = w * 0.3, h * 0.62
             pg.mouse.move(cx, cy); pg.mouse.down()
@@ -49,6 +56,16 @@ def main():
             check(f"live {tag} 레벨업", st["level"] >= 2, st["level"])
             fps = pg.evaluate("""()=>new Promise(r=>{let n=0,t0=performance.now();function f(){n++;if(performance.now()-t0<1500)requestAnimationFrame(f);else r(Math.round(n/((performance.now()-t0)/1000)));}requestAnimationFrame(f);})""")
             check(f"live {tag} fps", fps >= 45, fps)
+            # 도감 · 오늘의 항해 (로컬 파일 아닌 라이브에서도)
+            pg.evaluate("IS.debug.skipLevels()")
+            pg.evaluate("IS.debug.codex('wep')"); pg.wait_for_timeout(350)
+            check(f"live {tag} 도감", pg.is_visible("#screenCodex") and pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 7)
+            pg.screenshot(path=f"{SHOTS}/live_{tag}_codex.png")
+            pg.click("#screenCodex .x"); pg.wait_for_timeout(250)
+            pg.evaluate("IS.debug.skipLevels()")
+            pg.evaluate("IS.debug.daily('jack')"); pg.wait_for_timeout(600)
+            mods = pg.evaluate("IS.state().mods")
+            check(f"live {tag} 오늘의 항해 변형 2종", isinstance(mods, list) and len(mods) == 2, mods)
             check(f"live {tag} 콘솔 에러 0", len(errs) == 0, errs[:3])
             pg.screenshot(path=f"{SHOTS}/live_{tag}.png")
             pg.close()
@@ -59,6 +76,8 @@ def main():
         txt = pg.inner_text("body")
         check("허브에 아이언 세일즈 카드", "아이언 세일즈" in txt)
         check("허브 카드 링크", pg.evaluate("!!document.querySelector('a[href*=\"iron-sails\"]')"))
+        hs = pg.evaluate("async()=>{const r=await fetch('games.json');const d=await r.json();const g=d.games.find(x=>x.slug==='iron-sails');return g?{v:g.version,tags:g.tags}:null;}")
+        check("허브 카드 v1.1.0", hs and hs.get("v") == "v1.1.0", hs)
         pg.screenshot(path=f"{SHOTS}/live_hub.png", full_page=False)
         pg.close()
         b.close()

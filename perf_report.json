@@ -1,0 +1,47 @@
+{
+ "v11_390": {
+  "idle": 60.3,
+  "swarm38": 58.9,
+  "boss": 60.3,
+  "counts": {
+   "enemies": 0,
+   "bullets": 0,
+   "fx": 24,
+   "warns": 0
+  }
+ },
+ "v11_1280": {
+  "idle": 60.3,
+  "swarm38": 60.3,
+  "boss": 60.3,
+  "counts": {
+   "enemies": 0,
+   "bullets": 0,
+   "fx": 40,
+   "warns": 0
+  }
+ },
+ "v10_390": {
+  "idle": 60.3,
+  "swarm38": 60.4,
+  "boss": 60,
+  "counts": {
+   "enemies": 0,
+   "bullets": 0,
+   "fx": 187,
+   "warns": 14
+  }
+ },
+ "v10_1280": {
+  "idle": 60.2,
+  "swarm38": 60.2,
+  "boss": 60.3,
+  "counts": {
+   "enemies": 0,
+   "bullets": 1,
+   "fx": 44,
+   "warns": 0
+  }
+ },
+ "blank": 60.2
+}

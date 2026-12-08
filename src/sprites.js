@@ -209,9 +209,30 @@ var SP = (function () {
     return iconData(id, 16);
   }
 
+  /* 도감용 해역 칩 — 해색·물결·섬 실루엣 */
+  var zoneChipCache = {};
+  function zoneChip(zi) {
+    var k = zi % 3;
+    if (zoneChipCache[k]) return zoneChipCache[k];
+    var z = D.ZONES[k];
+    var c = document.createElement('canvas'); c.width = c.height = 32;
+    var x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    x.fillStyle = z.sea; x.fillRect(0, 0, 32, 32);
+    x.fillStyle = z.sea2; x.fillRect(0, 20, 32, 12);
+    x.globalAlpha = .55; x.fillStyle = z.foam;
+    x.fillRect(4, 10, 10, 2); x.fillRect(16, 16, 12, 2); x.fillRect(6, 25, 9, 2); x.fillRect(20, 6, 7, 2);
+    x.globalAlpha = 1;
+    x.fillStyle = 'rgba(4,20,26,0.62)';
+    x.beginPath(); x.moveTo(2, 20); x.lineTo(9, 12); x.lineTo(17, 20); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,236,180,0.55)'; x.fillRect(24, 3, 2, 2);
+    zoneChipCache[k] = c.toDataURL();
+    return zoneChipCache[k];
+  }
+
   return {
     load: load, get: get, draw: draw, iconCanvas: iconCanvas, iconData: iconData, iconSrc: iconSrc,
-    seaTile: seaTile, PAL: PAL,
+    seaTile: seaTile, PAL: PAL, zoneChip: zoneChip,
     get ready() { return loaded; }
   };
 })();

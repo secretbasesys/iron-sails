@@ -135,6 +135,16 @@ var A = (function () {
     var t = now();
     [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, t + i * 0.11, 0.3, 'square', 0.1); });
   }
+  /* 축포: 낮은 포성 3연발 + 금빛 종소리 */
+  function sfxSalute() {
+    if (!AC || !sfxOn) return;
+    var t = now();
+    for (var i = 0; i < 3; i++) {
+      noise(t + i * 0.17, 0.28, 0.20 - i * 0.03, 260 - i * 40, 0.5);
+      tone(64 - i * 6, t + i * 0.17, 0.26, 'sine', 0.20, sg, 26);
+    }
+    [1046, 1318, 1568].forEach(function (f, k) { tone(f, t + 0.42 + k * 0.07, 0.22, 'triangle', 0.07); });
+  }
 
   /* ---------- BGM ---------- */
   /* 6/8 항해곡 — D 단조, 16스텝 */
@@ -218,6 +228,7 @@ var A = (function () {
     resume: resume, startMusic: startMusic, setMood: setMood, music: music, sfx: sfx, suspend: suspend,
     cannon: sfxCannon, splash: sfxSplash, hit: sfxHit, boom: sfxBoom, coin: sfxCoin, level: sfxLevel,
     evo: sfxEvo, ram: sfxRam, hurt: sfxHurt, boss: sfxBoss, ui: sfxUi, warn: sfxWarn, win: sfxWin,
+    salute: sfxSalute,
     get ctx() { return AC; }
   };
 })();

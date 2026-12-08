@@ -5,7 +5,7 @@
 'use strict';
 
 var D = (function () {
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -156,6 +156,102 @@ var D = (function () {
     }
   ];
 
+  /* ---------------- 오늘의 항해 (Daily Voyage) ---------------- */
+  var DAILY_MODS = [
+    { id: 'tailwind', name: '순풍', short: '항해 속도 +25%', color: '#8ce0ff', desc: '돛이 부풀어 배가 빨라집니다.' },
+    { id: 'fog', name: '짙은 안개', short: '시야가 좁아집니다', color: '#cfe3ef', desc: '안개가 깔려 멀리 보이지 않습니다.' },
+    { id: 'treasure', name: '보물의 바다', short: '금화 2배', color: '#ffd166', desc: '떨어진 금화가 두 배로 쌓입니다.' },
+    { id: 'swarm', name: '해적의 날', short: '적 함대 1.5배', color: '#ff8f7a', desc: '해적 떼가 떼로 몰려옵니다.' },
+    { id: 'gale', name: '거센 바람', short: '적이 빠르고 선회가 둔함', color: '#b7a6ff', desc: '적함이 빨라지고 키가 무거워집니다.' },
+    { id: 'iron', name: '철갑 함대', short: '철갑함이 몰려옴', color: '#b9c4d6', desc: '단단한 철갑함이 자주 나옵니다.' }
+  ];
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0);
+  }
+  function todayKey(d) {
+    d = d || new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function dailyModsFor(key) {
+    var seed = hashStr('iron-sails-daily-' + key);
+    var pool = DAILY_MODS.slice();
+    var out = [];
+    for (var k = 0; k < 2; k++) {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      var r = ((t ^ t >>> 14) >>> 0) / 4294967296;
+      var idx = Math.floor(r * pool.length) % pool.length;
+      out.push(pool.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  /* ---------------- 도감 ---------------- */
+  var ENEMY_INFO = {
+    sloop: '해적 무리의 발. 옆구리를 향해 예고 사격을 흩뿌린다.',
+    ram: '닻을 떼고 곧장 들이받는 쾌속정. 얇지만 빠르다.',
+    barge: '멀리서 박격포를 쏘아 올리는 바지선. 착탄 지점을 피하자.',
+    fire: '불을 싣고 부딪히려 달려드는 화공선. 붙기 전에 격침.',
+    iron: '철판을 두른 중무장함. 정면에서 쏟아지는 일제 사격이 아프다.',
+    galleon: '포문을 가득 채운 박격포 갤리온. 해역의 실질적 중간 보스.',
+  };
+  function codexEntries() {
+    var out = [];
+    HULLS.forEach(function (h) {
+      out.push({ grp: 'hull', id: h.id, name: h.name, sprite: h.sprite, kind: 'sprite',
+        desc: '선체 ' + h.ports + '문 · ' + (h.at === 1 ? '출항 등급' : 'Lv ' + h.at + ' 도달 시 진화') });
+    });
+    Object.keys(WEAPONS).forEach(function (id) {
+      var w = WEAPONS[id];
+      out.push({ grp: 'wep', id: id, name: w.name, icon: w.icon, kind: 'icon', desc: w.desc + ' (' + w.evoDesc + ')' });
+    });
+    Object.keys(EVOLUTIONS).forEach(function (id) {
+      var e = EVOLUTIONS[id];
+      out.push({ grp: 'evo', id: id, name: e.name, icon: e.icon, kind: 'icon', desc: e.desc });
+    });
+    Object.keys(ENEMIES).forEach(function (id) {
+      var e = ENEMIES[id];
+      out.push({ grp: 'enemy', id: id, name: e.name, sprite: e.sprite, kind: 'sprite', desc: ENEMY_INFO[id] || '' });
+    });
+    Object.keys(BOSSES).forEach(function (id) {
+      var b = BOSSES[id];
+      out.push({ grp: 'boss', id: id, name: b.name, sprite: b.sprite, kind: 'sprite', desc: b.title + ' · 해역의 끝에서 기다린다.' });
+    });
+    ZONES.forEach(function (z, i) {
+      out.push({ grp: 'zone', id: z.id, name: z.name, zone: i, kind: 'zone', desc: z.desc + ' · 보스 ' + BOSSES[z.boss].name });
+    });
+    return out;
+  }
+  var CODEX = codexEntries();
+
+  /* ---------------- 업적 20 ---------------- */
+  var ACH = [
+    { id: 'first_sail', name: '첫 항해', desc: '항해를 시작했다', kind: 'runs', n: 1 },
+    { id: 'kill_50', name: '해적 사냥꾼', desc: '누적 50척 격침', kind: 'kills', n: 50 },
+    { id: 'kill_300', name: '바다의 공포', desc: '누적 300척 격침', kind: 'kills', n: 300 },
+    { id: 'kill_1000', name: '전설의 함장', desc: '누적 1000척 격침', kind: 'kills', n: 1000 },
+    { id: 'reach2', name: '항로 개척', desc: '2해역 도달', kind: 'zone', n: 2 },
+    { id: 'reach3', name: '유령해의 끝', desc: '3해역 도달', kind: 'zone', n: 3 },
+    { id: 'clear1', name: '첫 해역 돌파', desc: '보스를 처음 격침', kind: 'bosses', n: 1 },
+    { id: 'clear3', name: '대항해 완주', desc: '해역 3곳을 모두 돌파', kind: 'clears', n: 3 },
+    { id: 'endless', name: '끝없는 항해', desc: '끝없는 대항해 해금', kind: 'endless', n: 1 },
+    { id: 'lv10', name: '브리건틴 함장', desc: '한 항해에서 Lv10', kind: 'maxLv', n: 10 },
+    { id: 'lv16', name: '전열함의 주인', desc: '한 항해에서 Lv16', kind: 'maxLv', n: 16 },
+    { id: 'hull3', name: '전열함', desc: '전열함까지 진화', kind: 'hull', n: 3 },
+    { id: 'evo1', name: '첫 진화', desc: '무기를 한 번 진화', kind: 'evos', n: 1 },
+    { id: 'evo6', name: '진화 수집가', desc: '진화 6종을 모두 달성', kind: 'evoSet', n: 6 },
+    { id: 'gold1000', name: '황금 항해', desc: '한 항해에서 금화 1000', kind: 'gold', n: 1000 },
+    { id: 'boss3', name: '보스 사냥꾼', desc: '보스 3종을 모두 격침', kind: 'bossSet', n: 3 },
+    { id: 'daily3', name: '오늘도 항해', desc: '오늘의 항해 3회', kind: 'dailies', n: 3 },
+    { id: 'caps3', name: '선원 모집', desc: '함장 3명 영입', kind: 'caps', n: 3 },
+    { id: 'yard10', name: '조선소 단골', desc: '조선소 강화 10회', kind: 'yards', n: 10 },
+    { id: 'codex15', name: '바다의 기록자', desc: '도감 15종 등록', kind: 'codex', n: 15 }
+  ];
+
   /* ---------------- 항구 조선소 (영구 성장) ---------------- */
   var YARD = [
     { id: 'hull', name: '선체 보강', icon: 'oak', desc: '최대 선체 +14', max: 6, cost: 140, step: 1.9 },
@@ -177,11 +273,18 @@ var D = (function () {
   var KEY = 'iron-sails-save-v1';
   var RUN_KEY = 'iron-sails-run-v1';
   var meta = null;
+  function freshStat() {
+    return {
+      runs: 0, kills: 0, bossKills: {}, clears: 0, maxLv: 1, evos: {}, evoSet: {},
+      hullMax: 1, goldBest: 0, dailies: 0, yards: 0, codex: {}
+    };
+  }
   function freshMeta() {
     return {
       gold: 0, up: {}, caps: { jack: 1, lina: 0, bram: 0 },
       best: { zone: 0, time: 0, kills: 0, endless: 0, runs: 0, boss: 0 },
       endless: false, seenShip: false,
+      stat: freshStat(), ach: {}, daily: { key: '', best: null, runs: 0 },
       settings: { music: true, sfx: true },
       version: VERSION
     };
@@ -200,6 +303,13 @@ var D = (function () {
           meta.endless = !!o.endless;
           meta.seenShip = !!o.seenShip;
           meta.settings = Object.assign(meta.settings, o.settings || {});
+          meta.stat = Object.assign(freshStat(), o.stat || {});
+          meta.stat.bossKills = o.stat && o.stat.bossKills ? o.stat.bossKills : {};
+          meta.stat.evos = o.stat && o.stat.evos ? o.stat.evos : {};
+          meta.stat.evoSet = o.stat && o.stat.evoSet ? o.stat.evoSet : {};
+          meta.stat.codex = o.stat && o.stat.codex ? o.stat.codex : {};
+          meta.ach = o.ach || {};
+          meta.daily = Object.assign({ key: '', best: null, runs: 0 }, o.daily || {});
         }
       }
     } catch (e) { }
@@ -220,6 +330,8 @@ var D = (function () {
     VERSION: VERSION, TAU: TAU, clamp: clamp, lerp: lerp, rand: rand, pick: pick, dist: dist, angDiff: angDiff,
     WEAPONS: WEAPONS, PASSIVES: PASSIVES, EVOLUTIONS: EVOLUTIONS, CAPTAINS: CAPTAINS,
     HULLS: HULLS, hullFor: hullFor, ENEMIES: ENEMIES, BOSSES: BOSSES, ZONES: ZONES, YARD: YARD,
+    DAILY_MODS: DAILY_MODS, todayKey: todayKey, dailyModsFor: dailyModsFor, hashStr: hashStr,
+    CODEX: CODEX, ACH: ACH,
     yardCost: yardCost, KEY: KEY, RUN_KEY: RUN_KEY, meta: meta, loadMeta: loadMeta, saveMeta: saveMeta, freshMeta: freshMeta,
     capCost: capCost, CAPTION: CAPTION,
     get M() { return meta; }

@@ -17,6 +17,19 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ("  " + str(detail) if detail else ""), flush=True)
 
 
+PORTRAIT_JS = """()=>{const im=document.getElementById('capFace');
+  if(!im) return {ok:false,why:'no img'};
+  if(!im.getAttribute('src')) return {ok:false,why:'src empty'};
+  if(!im.naturalWidth) return {ok:false,why:'not decoded', complete:im.complete};
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+  const g=c.getContext('2d'); g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data; let lit=0, cols={};
+  for(let i=0;i<d.length;i+=4){ const s=d[i]+d[i+1]+d[i+2]; if(d[i+3]>0 && s>40) lit++; cols[(d[i]>>5)+'_'+(d[i+1]>>5)+'_'+(d[i+2]>>5)]=1; }
+  const r=im.getBoundingClientRect();
+  return {ok:lit>400, lit:lit, colors:Object.keys(cols).length, nw:im.naturalWidth, nh:im.naturalHeight,
+          w:Math.round(r.width), h:Math.round(r.height), cap:im.dataset.cap||''};}"""
+
+
 def overflow(pg):
     return pg.evaluate("()=>({sw:document.documentElement.scrollWidth, iw:window.innerWidth, sh:document.documentElement.scrollHeight, ih:window.innerHeight})")
 
@@ -24,6 +37,17 @@ def overflow(pg):
 def steer_to(pg, ang, w, h, hold=140):
     cx, cy = w * 0.30, h * 0.62
     pg.mouse.move(cx + math.cos(ang) * 66, cy + math.sin(ang) * 66)
+
+
+def clear_levels(pg):
+    for _ in range(10):
+        if pg.evaluate("IS.state().screen") != "level":
+            break
+        try:
+            pg.click("#cardList .card:first-child", timeout=2500)
+        except Exception:
+            break
+        pg.wait_for_timeout(140)
 
 
 def play(pg, secs, w, h, tag=""):
@@ -83,6 +107,8 @@ def run(pg, w, h, tag, dpr=1):
     pg.click("#capList .capcard:first-child")
     pg.wait_for_timeout(400)
     check(f"{tag} 전투 진입", pg.is_visible("#hud") and pg.eval_on_selector("#hud", "e=>!e.classList.contains('hidden')"))
+    ps0 = pg.evaluate(PORTRAIT_JS)
+    check(f"{tag} 출항 직후 함장 초상화 픽셀", ps0.get("ok"), ps0)
     # 조타
     a0 = pg.evaluate("IS.debug.pos().angle")
     pg.mouse.move(w * 0.3, h * 0.62)
@@ -110,13 +136,15 @@ def run(pg, w, h, tag, dpr=1):
     cd1 = pg.evaluate("IS.state().ramCd")
     check(f"{tag} 돌격 버튼", cd1 > 0.5, f"cd {cd0}->{cd1:.2f}")
     # 일시정지
+    clear_levels(pg)
     pg.click("#btnPause")
     pg.wait_for_timeout(200)
     check(f"{tag} 일시정지", pg.is_visible("#screenPause"))
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_pause.png")
     pg.click("#btnResume")
     pg.wait_for_timeout(200)
-    check(f"{tag} 계속 항해", pg.eval_on_selector("#hud", "e=>!e.classList.contains('hidden')"))
+    stp = pg.evaluate("IS.state()")
+    check(f"{tag} 계속 항해", stp["screen"] in ("play", "level") and (not stp.get("paused") or stp["screen"] == "level"), stp["screen"])
     # 새로고침 이어하기
     lvl0 = pg.evaluate("IS.state().level")
     pg.evaluate("IS.debug.save()")
@@ -125,7 +153,71 @@ def run(pg, w, h, tag, dpr=1):
     pg.click("#btnResumeRun"); pg.wait_for_timeout(600)
     st2 = pg.evaluate("IS.state()")
     check(f"{tag} 새로고침 이어하기", st2["screen"] == "play" and st2["level"] >= lvl0, f"lv {lvl0}->{st2['level']}")
+    # 함장 초상화 픽셀 — 이어하기 후 빈 네모 금지
+    ps = pg.evaluate(PORTRAIT_JS)
+    check(f"{tag} 이어하기 후 함장 초상화 픽셀", ps.get("ok"), ps)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_portrait.png")
+    # 레벨업 3택 레이아웃
+    pg.evaluate("IS.debug.xp(400)")
+    pg.wait_for_timeout(350)
+    cards = pg.evaluate("IS.debug.cards()")
+    box = pg.evaluate("IS.debug.cardBox()")
+    ok3 = len(cards) == 3
+    check(f"{tag} 레벨업 카드 3장", ok3, cards)
+    if w <= 520:
+        wide = all(c["w"] >= w - 30 for c in cards)
+        stacked = cards[0]["y"] + cards[0]["h"] <= cards[1]["y"] + 1 and cards[1]["y"] + cards[1]["h"] <= cards[2]["y"] + 1
+        check(f"{tag} 레벨업 리스트 카드 전체 폭", wide, [c["w"] for c in cards])
+        check(f"{tag} 레벨업 카드 세로 배치", stacked, cards)
+    check(f"{tag} 레벨업 선체 등급 표시", pg.eval_on_selector_all("#lvHull .hs-chip", "e=>e.length") == 3)
+    check(f"{tag} 레벨업 화면 넘침 없음", overflow(pg)["sw"] <= w + 1)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_level.png")
+    # 진화 배지: 조건을 갖추면 금색 배지가 붙는다
+    pg.evaluate("IS.debug.skipLevels()")
+    pg.evaluate("IS.debug.wep('broadside',4); IS.debug.pas('powder',2); IS.debug.forceCards(['wep:broadside','pas:powder','pas:sail'])")
+    pg.wait_for_timeout(300)
+    badge = pg.eval_on_selector_all("#cardList .evbadge", "e=>e.map(x=>x.textContent)")
+    check(f"{tag} 진화 가능 배지", any("진화" in b for b in badge), badge)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_evo_ready.png")
+    pg.evaluate("IS.debug.skipLevels()")
+    # 침몰 애니메이션: 격침 직후 잠시 시체가 남아 가라앉는다
+    pg.evaluate("IS.debug.spawn('sloop',120); IS.debug.spawn('ram',140)")
+    pg.wait_for_timeout(250)
+    pg.evaluate("IS.debug.killAll()")
+    sinking = pg.evaluate("IS.state().enemies")
+    pg.wait_for_timeout(1400)
+    cleared = pg.evaluate("IS.state().enemies")
+    check(f"{tag} 침몰 연출 유지 후 제거", sinking > 0 and cleared == 0, f"{sinking}->{cleared}")
+    pg.evaluate("IS.debug.skipLevels()")
+    # 도감
+    pg.evaluate("IS.debug.codex('hull')")
+    pg.wait_for_timeout(300)
+    check(f"{tag} 도감 열림", pg.is_visible("#screenCodex"))
+    check(f"{tag} 도감 탭 7개", pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 7)
+    check(f"{tag} 도감 선체 3종", pg.eval_on_selector_all("#codexBody .crow", "e=>e.length") == 3)
+    check(f"{tag} 도감 넘침 없음", overflow(pg)["sw"] <= w + 1)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_codex.png")
+    pg.click("#screenCodex .x")
+    pg.wait_for_timeout(250)
+    pg.evaluate("IS.debug.skipLevels()")
+    # 오늘의 항해
+    pg.reload(); pg.wait_for_timeout(900)
+    pg.click("#btnDaily")
+    pg.wait_for_timeout(250)
+    check(f"{tag} 오늘의 항해 변형 안내", pg.eval_on_selector_all("#capMode .mchip", "e=>e.length") >= 3)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_daily_caps.png")
+    pg.click("#capList .capcard:first-child")
+    pg.wait_for_timeout(400)
+    mods = pg.evaluate("IS.state().mods")
+    check(f"{tag} 오늘의 항해 변형 2종 적용", len(mods) == 2, mods)
+    check(f"{tag} HUD 변형 표시", pg.eval_on_selector("#modLine", "e=>!e.classList.contains('hidden')"))
+    ps2 = pg.evaluate(PORTRAIT_JS)
+    check(f"{tag} 오늘의 항해 초상화", ps2.get("ok"), ps2)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_daily.png")
+    clear_levels(pg)
+    pg.evaluate("IS.debug.skipLevels()")
     # 보스
+    clear_levels(pg)
     pg.evaluate("IS.debug.god(); IS.debug.time(0.05)")
     pg.wait_for_timeout(1600)
     st = pg.evaluate("IS.state()")
