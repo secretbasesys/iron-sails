@@ -1112,40 +1112,21 @@ var R = (function () {
     }
     // 장비 장착: 선회포·박격포·화염 노즐·현측 포문·충각·기(旗)
     drawPlayerGear(S);
-    // 화염 방사선: 부채꼴 그라디언트 + 흔들리는 불티
+    // 화염 방사선: 생성 픽셀 아트 화염 줄기 (길이는 레벨에 비례)
     if (S.wep.flame) {
-      var len = (110 + 15 * S.wep.flame) * SC;
-      var px2 = sx(p.x), py2 = sy(p.y);
-      var fl = .82 + .18 * Math.sin(T * 22);
-      cx.save();
-      cx.translate(px2, py2);
-      cx.rotate(p.angle);
-      cx.globalCompositeOperation = 'lighter';
-      var fg = cx.createLinearGradient(0, 0, len, 0);
-      fg.addColorStop(0, 'rgba(255, 96, 20, ' + (0.80 * fl).toFixed(2) + ')');
-      fg.addColorStop(0.3, 'rgba(232, 64, 12, ' + (0.46 * fl).toFixed(2) + ')');
-      fg.addColorStop(0.65, 'rgba(150, 34, 8, ' + (0.20 * fl).toFixed(2) + ')');
-      fg.addColorStop(1, 'rgba(60, 12, 4, 0)');
-      cx.fillStyle = fg;
-      cx.beginPath();
-      cx.moveTo(0, 0);
-      cx.arc(0, 0, len, -0.5, 0.5);
-      cx.closePath();
-      cx.fill();
-      cx.fillStyle = 'rgba(255, 176, 50, ' + (0.55 * fl).toFixed(2) + ')';
-      cx.beginPath();
-      cx.moveTo(0, 0);
-      cx.arc(0, 0, len * 0.42, -0.28, 0.28);
-      cx.closePath();
-      cx.fill();
-      cx.fillStyle = 'rgba(255, 226, 130, ' + (0.55 * fl).toFixed(2) + ')';
-      cx.beginPath();
-      cx.moveTo(0, 0);
-      cx.arc(0, 0, len * 0.2, -0.3, 0.3);
-      cx.closePath();
-      cx.fill();
-      cx.restore();
-      cx.globalAlpha = 1;
+      var fim = SP.get('fx_flame');
+      var flen = 110 + 15 * S.wep.flame;
+      var flick = 0.93 + 0.07 * Math.sin(T * 22);
+      if (fim && fim.width) {
+        var ww = flen * SC * flick, hh = ww * fim.height / fim.width;
+        cx.save();
+        cx.translate(sx(p.x), sy(p.y));
+        cx.rotate(p.angle);
+        cx.globalAlpha = 0.96;
+        cx.drawImage(fim, p.r * 0.15 * SC, -hh / 2, ww, hh);
+        cx.restore();
+        cx.globalAlpha = 1;
+      }
     }
   }
 

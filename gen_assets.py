@@ -152,7 +152,7 @@ SIZES = {  # 이름: 목표 최대 폭
     "turret_swivel": 128, "turret_gatling": 128, "mortar_deck": 128, "cannon_port": 96, "cannon_barrel": 96,
     "flame_nozzle": 128, "flame_nozzle_evo": 128, "ram_steel": 128, "ram_gold": 128,
     "pennant": 96, "drift_chest": 128,
-    "fx_spout": 192, "fx_muzzle": 160, "fx_hit": 128, "fx_boom": 192,
+    "fx_spout": 192, "fx_muzzle": 160, "fx_hit": 128, "fx_boom": 192, "fx_flame": 220,
     "e_sloop": 200, "e_ram": 150, "e_barge": 220, "e_fire": 200, "e_iron": 260, "e_galleon": 300,
     "boss_kraken": 460, "boss_volcano": 420, "boss_ghost": 460,
     "chest": 96, "rock": 200, "ice": 200,
