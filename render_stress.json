@@ -375,24 +375,39 @@
   "detail": "galleon"
  },
  {
+  "name": "장비·보물·기믹 렌더 z0",
+  "ok": true,
+  "detail": "{'a': 1, 'finite': True, 'gco': 'source-over'}"
+ },
+ {
+  "name": "장비·보물·기믹 렌더 z1",
+  "ok": true,
+  "detail": "{'a': 1, 'finite': True, 'gco': 'source-over'}"
+ },
+ {
+  "name": "장비·보물·기믹 렌더 z2",
+  "ok": true,
+  "detail": "{'a': 1, 'finite': True, 'gco': 'source-over'}"
+ },
+ {
   "name": "renderStress 로그",
   "ok": true,
   "detail": "['zone0 ok', 'zone1 ok', 'zone2 ok']"
  },
  {
-  "name": "도감 27종 구성",
+  "name": "도감 38종 구성(보물 8·기믹 3)",
   "ok": true,
-  "detail": "{'codex': 27, 'ach': 20, 'hull': 3}"
+  "detail": "{'codex': 38, 'ach': 22, 'hull': 3}"
  },
  {
-  "name": "업적 20종 구성",
+  "name": "업적 22종 구성",
   "ok": true,
-  "detail": "{'codex': 27, 'ach': 20, 'hull': 3}"
+  "detail": "{'codex': 38, 'ach': 22, 'hull': 3}"
  },
  {
-  "name": "도감 분류 수(선체3·무기6·진화6·적6·보스3·해역3)",
+  "name": "도감 분류 수(선체3·무기6·진화6·적6·보스3·보물8·기믹3·해역3)",
   "ok": true,
-  "detail": "{'hull': 3, 'wep': 6, 'evo': 6, 'enemy': 6, 'boss': 3, 'zone': 3}"
+  "detail": "{'hull': 3, 'wep': 6, 'evo': 6, 'enemy': 6, 'boss': 3, 'relic': 8, 'gimmick': 3, 'zone': 3}"
  },
  {
   "name": "오늘의 항해 변형 2종 고정",
@@ -432,7 +447,7 @@
  {
   "name": "선체 진화 충격파·폭죽 fx",
   "ok": true,
-  "detail": "{'shock': 6, 'spark': 48, 'fw': 10, 'wake': 4}"
+  "detail": "{'shock': 6, 'spark': 49, 'fw': 10, 'wake': 4, 'img': 2}"
  },
  {
   "name": "진화 연출 후 transform 항등",

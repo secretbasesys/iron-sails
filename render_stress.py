@@ -64,15 +64,33 @@ def main():
             check(f"선체 {hull}", st["ship"] == hull, st["ship"])
             pg.evaluate("()=>{for(let i=0;i<60;i++)IS.debug.frameCheck()}")
             pg.screenshot(path=f"{SHOTS}/stress_hull_{lvl}.png")
+        # 장비 만렙 + 보물 8종 + 기믹(해류·기뢰·표류) 3해역 렌더
+        gear_ok = True
+        for z in range(3):
+            pg.evaluate("""(z)=>{
+              IS.debug.start('campaign','jack'); IS.debug.god(); IS.debug.relics();
+              const S=IS.S; S.wep={broadside:5,swivel:5,harpoon:3,mortar:5,flame:5,escort:3};
+              S.pas={powder:3,gunner:3,sail:5,ramplate:5}; S.level=9; G.recalc(); G.spawnEscorts();
+              IS.debug.setZone(z); IS.debug.skipLevels();
+              const p=S.player; G.spawnCurrent(p.x,p.y,0.4); G.spawnMine(p.x+150,p.y); G.spawnDrift(p.x-150,p.y,'magnet');
+              IS.debug.spawn('iron',260); IS.debug.spawn('galleon',-300); IS.debug.step(40);
+            }""", z)
+            pg.wait_for_timeout(150)
+            fc = pg.evaluate("IS.debug.frameCheck()")
+            st = pg.evaluate("IS.state()")
+            ok = fc["finite"] and abs(fc["a"] - 1) < 0.01 and fc["gco"] == "source-over" and st["relics"] and len(st["relics"]) == 8 and st["gear"]["ports"] >= 4
+            check(f"장비·보물·기믹 렌더 z{z}", ok, {k: fc[k] for k in ("a", "finite", "gco")})
+            gear_ok = gear_ok and ok
+            pg.screenshot(path=f"{SHOTS}/stress_gear_z{z}.png")
         # 전체 렌더 스트레스
         r = pg.evaluate("IS.debug.renderStress()")
         check("renderStress 로그", any("ok" in x for x in r["log"]), r["log"])
         # v1.1.0 콘텐츠 · 연출
         cc = pg.evaluate("({codex:D.CODEX.length, ach:D.ACH.length, hull:D.HULLS.length})")
-        check("도감 27종 구성", cc["codex"] == 27, cc)
-        check("업적 20종 구성", cc["ach"] == 20, cc)
+        check("도감 38종 구성(보물 8·기믹 3)", cc["codex"] == 38, cc)
+        check("업적 22종 구성", cc["ach"] == 22, cc)
         cats = pg.evaluate("()=>{const m={};D.CODEX.forEach(e=>m[e.grp]=(m[e.grp]||0)+1);return m;}")
-        check("도감 분류 수(선체3·무기6·진화6·적6·보스3·해역3)", cats.get("hull") == 3 and cats.get("wep") == 6 and cats.get("evo") == 6 and cats.get("enemy") == 6 and cats.get("boss") == 3 and cats.get("zone") == 3, cats)
+        check("도감 분류 수(선체3·무기6·진화6·적6·보스3·보물8·기믹3·해역3)", cats.get("hull") == 3 and cats.get("wep") == 6 and cats.get("evo") == 6 and cats.get("enemy") == 6 and cats.get("boss") == 3 and cats.get("relic") == 8 and cats.get("gimmick") == 3 and cats.get("zone") == 3, cats)
         dm = pg.evaluate("()=>{const out=[];for(let i=0;i<30;i++){const d=new Date(2026,0,1+i);const k=D.todayKey(d);const m=D.dailyModsFor(k);out.push({k:k,ids:m.map(x=>x.id)});}return out;}")
         check("오늘의 항해 변형 2종 고정", all(len(x["ids"]) == 2 for x in dm), dm[:3])
         check("오늘의 항해 변형 날짜별 다양", len(set(tuple(x["ids"]) for x in dm)) >= 5, len(set(tuple(x["ids"]) for x in dm)))

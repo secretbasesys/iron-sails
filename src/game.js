@@ -21,13 +21,16 @@ var G = (function () {
       phase: 'sail', boss: null, pendingBoss: 0,
       player: null, enemies: [], bullets: [], ebullets: [], pickups: [], fx: [], escorts: [],
       warns: [], rocks: [], wep: {}, pas: {}, evo: {},
+      currents: [], mines: [], relics: {}, relicCards: [], hitstop: 0, hitFlash: 0,
+      mineKills: 0, curT: 9, mineT: 7, driftT: 14, raidT: 34, raidN: 0,
+      relicPicked: 0, pendingRelic: 0,
       level: 1, xp: 0, xpNeed: 5, gold: 0, kills: 0, elapsed: 0, runTime: 0,
       cam: { x: 0, y: 0, shake: 0, sx: 0, sy: 0, zoom: 1 },
       input: { dx: 0, dy: 0, active: false, ram: false },
       spawnT: 0, wave: 0, firstBossSeen: false,
       pendingLevels: 0, cardSet: [], rerolled: 0, paused: false,
       stats: null, ship: null, hintT: 9, coach: {}, lastHull: 0,
-      dmgFlash: 0, healFlash: 0, endless: 0, blockedFire: 0,
+      dmgFlash: 0, healFlash: 0, endless: 0, blockedFire: 0, lastWep: '',
       mods: null, dailyKey: '', evoFx: 0, goldFx: 0, decor: [], ambient: [], landmarks: []
     };
   }
@@ -50,9 +53,14 @@ var G = (function () {
     s.magnet = 138 * (1 + 0.35 * (S.pas.magnet || 0)) * (1 + 0.20 * yardLv('magnet'));
     s.ramMul = (1 + 0.4 * (S.pas.ramplate || 0));
     s.ramCd = 4.4 * (1 - 0.08 * (S.pas.ramplate || 0));
-    if (S.captain === 'jack') s.dmgW = { broadside: 1.2 };
-    if (S.captain === 'lina') { s.speed = 1.12; s.dmgW = { harpoon: 1.2 }; }
-    if (S.captain === 'bram') { s.hpBonus += 30; s.ramMul *= 1.5; }
+    if (S.captain === 'jack') { s.dmgW = { broadside: 1.2 }; s.portSplash = 1; }
+    if (S.captain === 'lina') { s.speed *= 1.12; s.turn *= 1.2; s.dmgW = { harpoon: 1.2 }; s.twinHarpoon = 1; }
+    if (S.captain === 'bram') { s.hpBonus += 30; s.ramMul *= 1.5; s.ramShock = 1; }
+    /* 해적 보물 효과 */
+    var rl = S.relics || {};
+    if (rl.ghostcrew) { s.rate *= 1.08; s.regen = (s.regen || 0) + 1.2; }
+    if (rl.steelram) { s.ramCd *= 0.7; s.ramShock = 1; }
+    if (rl.kegmaster) { s.mineDmg = 1.6; s.mineR = 1.25; }
     if (S.mods && S.mods.tailwind) s.speed *= 1.25;
     if (S.mods && S.mods.gale) s.turn *= 0.9;
     if (S.mods && S.mods.treasure) S.goldMul = 2; else S.goldMul = 1;
@@ -76,6 +84,254 @@ var G = (function () {
     var m = s.dmg;
     if (s.dmgW && s.dmgW[wid]) m *= s.dmgW[wid];
     return m;
+  }
+
+  /* 순풍 해류 위에 있으면 장전 +20%(인장 보유 시 +30%), 이동 +35%(+52.5%) */
+  function onCurrent() { return !!(S.player && S.player.cur > 0); }
+  function rateMul() {
+    var r = (S.stats && S.stats.rate) || 1;
+    if (onCurrent()) r *= 1 + (S.relics.windward ? 0.30 : 0.20);
+    return r;
+  }
+  function speedMul() {
+    return onCurrent() ? 1 + (S.relics.windward ? 0.525 : 0.35) : 1;
+  }
+
+  /* ---------------- 마이크로 히트스톱 ---------------- */
+  function hitStop(t) { S.hitstop = Math.max(S.hitstop || 0, t); }
+
+  /* ---------------- 순풍 해류 ---------------- */
+  function spawnCurrent(x, y, ang) {
+    var p = S.player; if (!p) return null;
+    if (x == null) {
+      var a = rand(0, TAU), d = rand(220, 560);
+      x = p.x + Math.cos(a) * d; y = p.y + Math.sin(a) * d;
+      ang = rand(0, TAU);
+    }
+    var c = { x: x, y: y, ang: ang, len: rand(360, 520), wid: rand(96, 130), t: 0, life: 26, drift: rand(14, 26), phase: rand(0, 6) };
+    S.currents.push(c);
+    return c;
+  }
+  function updateCurrents(dt) {
+    var p = S.player;
+    S.curT -= dt;
+    if (S.curT <= 0) {
+      S.curT = (S.relics.windward ? 8.5 : 11.5) * rand(0.85, 1.15);
+      if (S.currents.length < 3) spawnCurrent();
+    }
+    p.cur = Math.max(0, p.cur - dt);
+    for (var i = S.currents.length - 1; i >= 0; i--) {
+      var c = S.currents[i];
+      c.t += dt;
+      c.x += Math.cos(c.ang) * c.drift * dt;
+      c.y += Math.sin(c.ang) * c.drift * dt;
+      if (c.t > c.life) { S.currents.splice(i, 1); continue; }
+      var dx = p.x - c.x, dy = p.y - c.y;
+      var along = dx * Math.cos(c.ang) + dy * Math.sin(c.ang);
+      var perp = -dx * Math.sin(c.ang) + dy * Math.cos(c.ang);
+      if (Math.abs(along) < c.len * 0.5 && Math.abs(perp) < c.wid * 0.34) {
+        if (p.cur <= 0) emit('current', c);
+        p.cur = 0.7;
+        p.curFx = (p.curFx || 0) - dt;
+        if (p.curFx <= 0) {
+          p.curFx = 0.09;
+          for (var k = 0; k < 3; k++) {
+            var sa = c.ang + rand(-0.5, 0.5);
+            S.fx.push({ x: p.x + rand(-p.r, p.r), y: p.y + rand(-p.r, p.r), vx: Math.cos(sa) * rand(90, 200), vy: Math.sin(sa) * rand(90, 200), life: rand(.3, .55), max: .55, r: rand(2, 4), c: '#eafcff', k: 'foam' });
+          }
+        }
+      }
+      if (p.cur > 0 && Math.random() < dt * 6) {
+        S.fx.push({ x: p.x + Math.cos(p.angle + Math.PI) * p.r, y: p.y + Math.sin(p.angle + Math.PI) * p.r, vx: Math.cos(c.ang) * 60, vy: Math.sin(c.ang) * 60, life: .5, max: .5, r: 3, c: '#dff8ff', k: 'foam' });
+      }
+    }
+  }
+
+  /* ---------------- 해상 기뢰 · 화약통 ---------------- */
+  function spawnMine(x, y) {
+    var p = S.player; if (!p) return null;
+    if (x == null) {
+      var a = rand(0, TAU), d = rand(300, 620);
+      x = p.x + Math.cos(a) * d; y = p.y + Math.sin(a) * d;
+    }
+    var m = {
+      x: x, y: y, r: Math.random() < 0.25 ? 20 : 17, kind: Math.random() < 0.28 ? 'barrel' : 'mine',
+      t: rand(0, 6), vx: rand(-8, 8), vy: rand(-8, 8), dead: false, fuse: 0, armT: 0.45
+    };
+    S.mines.push(m);
+    return m;
+  }
+  function updateMines(dt) {
+    var p = S.player;
+    S.mineT -= dt;
+    if (S.mineT <= 0) {
+      S.mineT = (S.relics.kegmaster ? 3.6 : 7.0) * rand(0.85, 1.2);
+      if (S.mines.length < 9) spawnMine();
+    }
+    for (var i = S.mines.length - 1; i >= 0; i--) {
+      var m = S.mines[i];
+      if (m.dead) { S.mines.splice(i, 1); continue; }
+      m.t += dt;
+      m.armT = Math.max(0, m.armT - dt);
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      m.vx *= (1 - dt * 0.3); m.vy *= (1 - dt * 0.3);
+      // 화면에서 너무 멀어진 기뢰는 회수
+      if (dist(m.x, m.y, p.x, p.y) > 1600) { S.mines.splice(i, 1); continue; }
+      if (m.fuse > 0) {
+        m.fuse -= dt;
+        if (m.fuse <= 0) explodeMine(m, 'chain');
+      }
+    }
+  }
+  function explodeMine(m, cause) {
+    if (!m || m.dead) return;
+    m.dead = true;
+    var keg = !!S.relics.kegmaster;
+    var rad = m.r * (keg ? 7.6 : 6.0);
+    var dmg = (74 + S.zone * 18) * (keg ? 1.6 : 1);
+    var list = S.enemies.concat(S.boss ? [S.boss] : []);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i]; if (!e || e.dead) continue;
+      var d = dist(m.x, m.y, e.x, e.y);
+      if (d > rad + e.r) continue;
+      var f = 1 - 0.4 * Math.min(1, d / rad);
+      hurtEnemy(e, dmg * f, { burn: true, wep: 'mine', mine: true });
+    }
+    // 연쇄 폭발: 반경 안의 다른 기뢰도 잠시 뒤 터진다
+    for (var j = 0; j < S.mines.length; j++) {
+      var o = S.mines[j];
+      if (o === m || o.dead || o.fuse > 0) continue;
+      if (dist(o.x, o.y, m.x, m.y) < rad * 0.9) o.fuse = 0.10 + rand(0, 0.06);
+    }
+    S.fx.push({ x: m.x, y: m.y, life: .75, max: .75, k: 'img', spr: 'fx_spout', r: rad * 0.44, blend: true, rot: rand(0, 6) });
+    S.fx.push({ x: m.x, y: m.y, life: .55, max: .55, k: 'img', spr: 'fx_boom', r: rad * 0.6, blend: true, rot: rand(0, 6) });
+    S.fx.push({ x: m.x, y: m.y, life: .6, max: .6, r: rad, k: 'ring', c: '#ffd9a8' });
+    S.fx.push({ x: m.x, y: m.y, life: .85, max: .85, r: rad * 0.7, k: 'sinkring', c: '#eafcff' });
+    for (var k = 0; k < 14; k++) {
+      var a = rand(0, TAU), sp = rand(60, 280);
+      S.fx.push({ x: m.x, y: m.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.35, .8), max: .8, r: rand(2, 5), c: k % 3 ? '#ffd166' : '#ff7a3d', k: 'spark', big: k % 5 === 0 });
+    }
+    hitStop(0.05);
+    S.hitFlash = Math.max(S.hitFlash, 0.10);
+    addShake(1.2);
+    A.boom(); if (A.splash) A.splash();
+    emit('mineboom', m);
+  }
+
+  /* ---------------- 표류 보물 상자 ---------------- */
+  function spawnDrift(x, y, variant) {
+    var p = S.player; if (!p) return null;
+    if (x == null) {
+      var a = rand(0, TAU), d = rand(340, 700);
+      x = p.x + Math.cos(a) * d; y = p.y + Math.sin(a) * d;
+    }
+    var vars = ['heal', 'magnet', 'gold'];
+    var k = {
+      x: x, y: y, vx: rand(-14, 14), vy: rand(-14, 14), k: 'drift',
+      variant: variant || vars[(Math.random() * 3) | 0], life: 34, t: 0, v: 0, xp: 0
+    };
+    S.pickups.push(k);
+    return k;
+  }
+  function takeDrift(k) {
+    var p = S.player;
+    if (k.variant === 'heal') {
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
+      floatText(k.x, k.y, '선체 수리', '#8ef0b0');
+      toast('표류 보급 — 선체 35% 수리', 'good', 2.2);
+    } else if (k.variant === 'magnet') {
+      p.magT = 8;
+      for (var i = 0; i < S.pickups.length; i++) { var q = S.pickups[i]; if (q.k === 'coin' || q.k === 'heal') q.t = Math.max(q.t, 3.3); }
+      S.gold += 15;
+      floatText(k.x, k.y, '자석 흡수', '#ff8fb1');
+      toast('표류 보급 — 금화 자석 8초 · +15 금화', 'good', 2.2);
+    } else {
+      S.gold += 70; gainXp(12);
+      floatText(k.x, k.y, '+70 금화', '#ffd166');
+      toast('표류 보급 — 금화 +70', 'good', 2.2);
+    }
+    boom(k.x, k.y, 34, false);
+    S.fx.push({ x: k.x, y: k.y, life: .5, max: .5, k: 'img', spr: 'fx_hit', r: 22, blend: true });
+    A.coin();
+  }
+
+  /* ---------------- 해적 편대 러시 (템포) ---------------- */
+  function raidEvent() {
+    if (S.phase !== 'sail') return;
+    S.raidN++;
+    var kind = S.raidN % 2 === 1 ? 'fleet' : (Math.random() < 0.5 ? 'mine' : 'current');
+    var p = S.player;
+    if (kind === 'fleet') {
+      var n = 5 + Math.min(4, S.zone);
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * TAU + rand(-0.2, 0.2), d = rand(480, 700);
+        var e = spawnEnemy(pickType(), p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, i === 0);
+        e.spawnT = 0.5;
+      }
+      banner('해적 편대!', n + '척이 사방에서 몰려옵니다');
+    } else if (kind === 'mine') {
+      for (var j = 0; j < 4; j++) {
+        var ma = rand(0, TAU), md = rand(260, 460);
+        spawnMine(p.x + Math.cos(ma) * md, p.y + Math.sin(ma) * md);
+      }
+      banner('기뢰 지대!', '포탄이나 돌격으로 터뜨려 적함을 쓸어버리세요');
+    } else {
+      spawnCurrent(p.x + rand(-260, 260), p.y + rand(-260, 260), rand(0, TAU));
+      spawnCurrent();
+      banner('순풍 해류!', '밝은 물결을 타면 빨라집니다');
+    }
+    emit('raid', { kind: kind, n: S.raidN });
+  }
+
+  /* ---------------- 해적 보물 선택 ---------------- */
+  function relicChoices() {
+    var pool = Object.keys(D.RELICS).filter(function (id) { return !S.relics[id]; });
+    var out = [];
+    while (out.length < 3 && pool.length) {
+      var i = (Math.random() * pool.length) | 0;
+      out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  function openRelic() {
+    if (S.screen !== 'play') { S.pendingRelic = (S.pendingRelic || 0) + 1; return false; }
+    if (Object.keys(S.relics).length >= Object.keys(D.RELICS).length) {
+      S.gold += 80;
+      toast('보물을 모두 모았습니다 — 금화 +80', 'good', 2.4);
+      return false;
+    }
+    S.relicCards = relicChoices();
+    if (!S.relicCards.length) return false;
+    S.paused = true;
+    S.screen = 'relic';
+    A.level();
+    emit('relic', { cards: S.relicCards });
+    return true;
+  }
+  function chooseRelic(i) {
+    var id = S.relicCards[i];
+    if (!id) return false;
+    S.relics[id] = 1;
+    S.relicPicked = (S.relicPicked || 0) + 1;
+    recalc();
+    markCodex('relic', id);
+    (meta.stat.relicSet = meta.stat.relicSet || {})[id] = 1;
+    checkAch();
+    var r = D.RELICS[id];
+    S.fx.push({ x: S.player.x, y: S.player.y, life: .7, max: .7, k: 'shock', c: r.color });
+    for (var k = 0; k < 12; k++) {
+      var a = rand(0, TAU), sp = rand(50, 150);
+      S.fx.push({ x: S.player.x, y: S.player.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.3, .6), max: .6, r: rand(2, 4), c: r.color, k: 'spark' });
+    }
+    A.evo();
+    S.relicCards = [];
+    S.screen = 'play';
+    S.paused = false;
+    emit('resume');
+    toast('해적 보물 — ' + r.name + ' 획득', 'good', 2.6);
+    saveRun();
+    if (S.pendingRelic > 0) { S.pendingRelic--; openRelic(); }
+    return true;
   }
 
   /* ---------------- 도감 · 업적 ---------------- */
@@ -106,6 +362,8 @@ var G = (function () {
       case 'hull': return Math.max(st.hullMax || 1, S && S.ship ? D.HULLS.indexOf(S.ship) + 1 : 0);
       case 'evos': return Object.keys(st.evos || {}).length;
       case 'evoSet': return Object.keys(st.evoSet || {}).length;
+      case 'relics': return S && S.screen === 'play' ? Object.keys(S.relics || {}).length : 0;
+      case 'mineKills': return (st.mineKills || 0) + (S && S.screen === 'play' ? (S.mineKills || 0) : 0);
       case 'gold': return Math.max(st.goldBest || 0, S && S.screen === 'play' ? S.gold : 0);
       case 'dailies': return st.dailies || 0;
       case 'caps': return Object.keys(meta.caps || {}).filter(function (k) { return meta.caps[k]; }).length;
@@ -137,6 +395,7 @@ var G = (function () {
   function recordRun() {
     if (!meta || !S) return;
     meta.stat.kills = (meta.stat.kills || 0) + Math.max(0, S.kills);
+    meta.stat.mineKills = (meta.stat.mineKills || 0) + Math.max(0, S.mineKills || 0);
     meta.stat.maxLv = Math.max(meta.stat.maxLv || 1, S.level);
     meta.stat.goldBest = Math.max(meta.stat.goldBest || 0, Math.round(S.gold));
     if (S.ship) meta.stat.hullMax = Math.max(meta.stat.hullMax || 1, D.HULLS.indexOf(S.ship) + 1);
@@ -181,7 +440,8 @@ var G = (function () {
       hp: 140, baseMax: 0, maxHp: 140, r: 22,
       sideCd: { l: 0, r: 0 }, invuln: 1.0, ramCd: 0, ramT: 0, ramDir: 0,
       hurtT: 0, sprite: hull.sprite, bob: Math.random() * 10, trail: [], wakeT: 0,
-      recoil: 0, muzzle: [], burnTick: 0
+      recoil: 0, muzzle: [], burnTick: 0, cur: 0, magT: 0, trailT: 0,
+      mortarKick: 0, swivelKick: 0, ramShockDone: false
     };
     S.cam.x = 0; S.cam.y = 0;
     // 시작 무기
@@ -213,6 +473,8 @@ var G = (function () {
     S.boss = null;
     S.pendingBoss = 0;
     S.enemies.length = 0; S.ebullets.length = 0; S.warns.length = 0; S.bullets.length = 0;
+    S.currents.length = 0; S.mines.length = 0;
+    S.curT = 8; S.mineT = 8; S.driftT = 14; S.raidT = 34; S.raidN = 0;
     S.spawnT = 0.35; S.wave = 0;
     genRocks();
     genDecor();
@@ -315,6 +577,7 @@ var G = (function () {
     for (var ri = 0; ri < S.enemies.length; ri++) S.enemies[ri].ramHit = false;
     if (S.boss) S.boss.ramHit = false;
     p.ramDir = p.angle;
+    p.ramShockDone = false;
     p.invuln = Math.max(p.invuln, 0.5);
     p.speed = Math.max(p.speed, 330);
     A.ram();
@@ -420,6 +683,8 @@ var G = (function () {
   }
 
   /* ---------------- 피해 ---------------- */
+  /* 무기별 명중 파편 — 같은 피해라도 맞는 느낌이 다르게 */
+  var HIT_R = { ball: 13, hellfire: 18, swivel: 9, gatling: 8, harpoon: 14, mortar: 20, flame: 8, escort: 8, mine: 30 };
   function hurtEnemy(e, dmg, opts) {
     if (!e || e.dead) return;
     opts = opts || {};
@@ -427,11 +692,45 @@ var G = (function () {
     var d = dmg * (crit ? 1.8 : 1);
     e.hp -= d;
     e.hitT = 0.12;
+    var wk = opts.wep || 'ball';
     if (crit) floatText(e.x, e.y, Math.round(d) + '!', '#ffe08a');
     if (opts.burn) e.burn = Math.max(e.burn || 0, 2.2);
     if (opts.slow) e.slow = Math.max(e.slow || 0, 1.2);
-    if (e.hp <= 0) killEnemy(e, opts);
-    else A.hit();
+    if (e.hp <= 0) { killEnemy(e, opts); return; }
+    S.fx.push({ x: e.x + rand(-7, 7), y: e.y + rand(-7, 7), life: .18, max: .18, k: 'img', spr: 'fx_hit', r: (HIT_R[wk] || 12) * (crit ? 1.5 : 1), blend: true, rot: rand(0, 6) });
+    if (crit && S.relics.boltchain && !opts.mine) chainBolt(e, d * 0.45);
+    if (A.hitW) A.hitW(wk); else A.hit();
+  }
+
+  /* 번개 작살: 치명타 지점에서 가까운 적 2척으로 감전 */
+  function chainBolt(from, dmg) {
+    var cand = S.enemies.concat(S.boss ? [S.boss] : []);
+    var seen = [from], cur = from;
+    for (var n = 0; n < 2; n++) {
+      var best = null, bd = 210;
+      for (var i = 0; i < cand.length; i++) {
+        var e = cand[i];
+        if (!e || e.dead || seen.indexOf(e) >= 0) continue;
+        var d = dist(cur.x, cur.y, e.x, e.y);
+        if (d < bd) { bd = d; best = e; }
+      }
+      if (!best) break;
+      S.fx.push({ x: cur.x, y: cur.y, x2: best.x, y2: best.y, life: .2, max: .2, k: 'bolt', c: '#8ce0ff' });
+      hurtEnemy(best, dmg, { nocrit: true, wep: 'harpoon' });
+      seen.push(best); cur = best;
+    }
+    if (A.warn) A.warn();
+  }
+
+  /* 잭의 현측 포격: 착탄점 주변에 작은 폭발 (진화 포탄은 더 크게) */
+  function splashHit(x, y, r, dmg, except) {
+    var list = S.enemies.concat(S.boss ? [S.boss] : []);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || e.dead || e === except) continue;
+      if (dist(x, y, e.x, e.y) < r + e.r) hurtEnemy(e, dmg, { nocrit: true, wep: 'mortar' });
+    }
+    S.fx.push({ x: x, y: y, life: .4, max: .4, k: 'img', spr: 'fx_boom', r: r * 0.9, blend: true, rot: rand(0, 6) });
   }
 
   function killEnemy(e, opts) {
@@ -440,6 +739,8 @@ var G = (function () {
     var isBoss = (e === S.boss);
     if (!isBoss) { S.kills++; if (S.kills % 20 === 0) checkAch(); }
     var g = Math.round(((e.def && e.def.gold) || (isBoss ? 60 : 8)) * (e.elite ? 2.6 : 1) * (S.endless && S.zone > 2 ? 1.3 : 1) * (S.goldMul || 1));
+    if (S.relics.goldbullet && !isBoss) { S.gold += 1; g += 1; }
+    if (opts && opts.mine) S.mineKills = (S.mineKills || 0) + 1;
     var xp = ((e.def && e.def.xp) || (isBoss ? 20 : 2)) * (e.elite ? 2.5 : 1);
     // 금화 조각 + 경험치 구슬
     var pieces = Math.min(5, 1 + Math.floor(g / 7));
@@ -453,6 +754,18 @@ var G = (function () {
     }
     // 폭발 연출 + 침몰: 기울며 물거품 속으로 가라앉는다
     boom(e.x, e.y, e.def ? e.def.w * 0.35 : 20, e.kind === 'fire');
+    // 정예·보스 격침은 흔들지 않고 히트스톱·히트 플래시·물기둥으로 손맛을 낸다
+    if (isBoss) {
+      hitStop(0.075); S.hitFlash = Math.max(S.hitFlash, 0.16);
+      S.fx.push({ x: e.x, y: e.y, life: 1.0, max: 1.0, k: 'img', spr: 'fx_spout', r: 130, blend: true, rot: rand(0, 6) });
+      S.fx.push({ x: e.x, y: e.y, life: .9, max: .9, r: 90, k: 'shock', c: '#fff3c4' });
+      addShake(5.5);
+      A.boom();
+    } else if (e.elite) {
+      hitStop(0.045); S.hitFlash = Math.max(S.hitFlash, 0.10);
+      S.fx.push({ x: e.x, y: e.y, life: .8, max: .8, k: 'img', spr: 'fx_spout', r: 62, blend: true, rot: rand(0, 6) });
+      S.fx.push({ x: e.x, y: e.y, life: .5, max: .5, r: 46, k: 'shock', c: '#ffe08a' });
+    }
     e.sinkT = 1.25;
     e.sinkDur = 1.25;
     e.sinkDir = Math.random() < 0.5 ? -1 : 1;
@@ -538,7 +851,8 @@ var G = (function () {
       var a = rand(0, TAU), r = rand(30, 130);
       S.pickups.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: 0, vy: 0, k: 'coin', v: 8, xp: 6, life: 40, t: rand(0, 6) });
     }
-    S.pickups.push({ x: b.x, y: b.y, vx: 0, vy: 0, k: 'chest', v: 70, xp: 14, life: 60, t: 0 });
+    S.pickups.push({ x: b.x, y: b.y, vx: 0, vy: 0, k: 'chest', v: 70, xp: 14, life: 60, t: 0, noRelic: true });
+    openRelic();
     emit('bossdown', b);
   }
 
@@ -651,7 +965,7 @@ var G = (function () {
     // 이동하는 적을 미리 겨냥한다 — 배운 만큼 포탄이 실제로 꽂히는 게 보이도록
     var lead = (bd / 560) * 0.8;
     var aimX = target.x + (target.vx || 0) * lead, aimY = target.y + (target.vy || 0) * lead;
-    p.sideCd[side > 0 ? 'r' : 'l'] = Math.max(0.34, (1.25 - 0.06 * lv) / S.stats.rate);
+    p.sideCd[side > 0 ? 'r' : 'l'] = Math.max(0.34, (1.25 - 0.06 * lv) / rateMul());
     for (var k = 0; k < ports; k++) {
       (function (k) {
         var off = (ports === 1) ? 0 : (-1 + 2 * k / (ports - 1)) * (p.r * 0.7);
@@ -663,7 +977,7 @@ var G = (function () {
           x: px, y: py, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1.5,
           dmg: dmg, r: (hell ? 7 : 5) + pw * 0.5, pierce: 0, hits: 0, k: hell ? 'hellfire' : 'ball', trail: [], max: 1.5
         });
-        S.fx.push({ x: px, y: py, life: .22, max: .22, r: 9 + pw, k: 'muzzle', ang: sideAng, c: '#ffe6a0' });
+        S.fx.push({ x: px, y: py, life: .2, max: .2, k: 'img', spr: 'fx_muzzle', r: 10 + pw * 1.1, blend: false, rot: sideAng });
       })(k);
     }
     // 반동
@@ -687,10 +1001,12 @@ var G = (function () {
     var t = nearestEnemy(p.x, p.y, 380);
     if (!t) return;
     var pw = S.pas.powder || 0;
-    p.swivelCd = Math.max(0.12, (0.66 - 0.05 * lv) / S.stats.rate);
+    p.swivelCd = Math.max(0.12, (0.66 - 0.05 * lv) / rateMul());
     var n = S.evo.swivel ? 2 : 1 + Math.floor((lv - 1) / 2);
     var tlead = (dist(p.x, p.y, t.x, t.y) / 640) * 0.5;
     var tx2 = t.x + (t.vx || 0) * tlead, ty2 = t.y + (t.vy || 0) * tlead;
+    p.swivelKick = 0.14;
+    S.fx.push({ x: p.x + Math.cos(Math.atan2(ty2 - p.y, tx2 - p.x)) * 18, y: p.y + Math.sin(Math.atan2(ty2 - p.y, tx2 - p.x)) * 18, life: .16, max: .16, k: 'img', spr: 'fx_muzzle', r: S.evo.swivel ? 15 : 11, blend: true, rot: Math.atan2(ty2 - p.y, tx2 - p.x) });
     for (var i = 0; i < n; i++) {
       var ang = Math.atan2(ty2 - p.y, tx2 - p.x) + (n > 1 ? (i - (n - 1) / 2) * 0.12 : 0) + rand(-0.04, 0.04);
       var sp = 640;
@@ -708,13 +1024,19 @@ var G = (function () {
     var t = nearestEnemy(p.x, p.y, 460);
     if (!t) return;
     var pw = S.pas.powder || 0;
-    p.harpoonCd = Math.max(0.8, (2.05 - 0.12 * lv) / S.stats.rate);
+    p.harpoonCd = Math.max(0.8, (2.05 - 0.12 * lv) / rateMul());
     var ang = Math.atan2(t.y - p.y, t.x - p.x);
-    S.bullets.push({
-      x: p.x + Math.cos(ang) * 22, y: p.y + Math.sin(ang) * 22, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520,
-      life: 1.4, dmg: (20 + 6 * lv) * dmgMul('harpoon'), r: 6 + pw * 0.4, pierce: S.evo.harpoon ? 3 : 1, hits: 0,
-      k: 'harpoon', chain: S.evo.harpoon ? 5 : 2 + Math.floor(lv / 2), target: t, trail: [], max: 1.4, ang: ang
-    });
+    var twin = !!(S.stats && S.stats.twinHarpoon);
+    var shots = twin ? [-0.075, 0.075] : [0];
+    for (var h = 0; h < shots.length; h++) {
+      var ha = ang + shots[h];
+      S.bullets.push({
+        x: p.x + Math.cos(ha) * 22, y: p.y + Math.sin(ha) * 22, vx: Math.cos(ha) * 520, vy: Math.sin(ha) * 520,
+        life: 1.4, dmg: (20 + 6 * lv) * dmgMul('harpoon') * (twin ? 0.72 : 1), r: 6 + pw * 0.4, pierce: S.evo.harpoon ? 3 : 1, hits: 0,
+        k: 'harpoon', chain: S.evo.harpoon ? 5 : 2 + Math.floor(lv / 2), target: t, trail: [], max: 1.4, ang: ha
+      });
+    }
+    S.fx.push({ x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20, life: .16, max: .16, k: 'img', spr: 'fx_muzzle', r: 10, blend: true, rot: ang });
     A.cannon(false);
   }
 
@@ -723,14 +1045,16 @@ var G = (function () {
     if (!lv) return;
     var t = nearestEnemy(p.x, p.y, 640);
     if (!t) return;
-    p.mortarCd = Math.max(1.1, (2.6 - 0.14 * lv) / S.stats.rate);
+    p.mortarCd = Math.max(1.1, (2.6 - 0.14 * lv) / rateMul());
     var d = dist(p.x, p.y, t.x, t.y);
     var tx = t.x + (t.vx || 0) * 0.4, ty = t.y + (t.vy || 0) * 0.4;
     S.warns.push({
       x: tx, y: ty, r: 64 + 8 * lv, t: 0.95, max: 0.95, k: 'mortar',
       dmg: (24 + 8 * lv) * dmgMul('mortar'), pull: !!S.evo.mortar
     });
-    S.fx.push({ x: p.x, y: p.y, life: .3, max: .3, r: 10, k: 'muzzle', ang: p.angle - Math.PI / 2, c: '#ffd166' });
+    p.mortarKick = 0.22;
+    S.fx.push({ x: p.x, y: p.y, life: .28, max: .28, k: 'img', spr: 'fx_muzzle', r: 20, blend: true, rot: p.angle - Math.PI / 2 });
+    S.fx.push({ x: p.x, y: p.y, life: .5, max: .5, k: 'img', spr: 'fx_boom', r: 18, blend: true, rot: rand(0, 6) });
     A.cannon(false);
   }
 
@@ -740,7 +1064,7 @@ var G = (function () {
     p.flameCd = (p.flameCd || 0) - dt;
     var len = 118 + 14 * lv, half = 0.55;
     if (p.flameCd <= 0) {
-      p.flameCd = 0.2 / S.stats.rate;
+      p.flameCd = 0.2 / rateMul();
       var dmg = (4 + 1.6 * lv) * dmgMul('flame');
       var cand = S.enemies.concat(S.boss ? [S.boss] : []);
       for (var i = 0; i < cand.length; i++) {
@@ -780,7 +1104,7 @@ var G = (function () {
       if (s.cd <= 0) {
         var t = nearestEnemy(s.x, s.y, 340);
         if (t) {
-          s.cd = Math.max(0.35, (1.05 - (S.wep.escort - 1) * 0.1) / S.stats.rate);
+          s.cd = Math.max(0.35, (1.05 - (S.wep.escort - 1) * 0.1) / rateMul());
           var sd = dist(s.x, s.y, t.x, t.y), slead = (sd / 520) * 0.9;
           var ang = Math.atan2(t.y + (t.vy || 0) * slead - s.y, t.x + (t.vx || 0) * slead - s.x);
           S.bullets.push({ x: s.x, y: s.y, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, life: 1.1, dmg: (7 + 2 * S.wep.escort) * dmgMul('escort'), r: 4, pierce: 0, hits: 0, k: 'escort', trail: [], max: 1.1 });
@@ -963,6 +1287,7 @@ var G = (function () {
     S.paused = false;
     emit('resume');
     toast(summary + ' 적용', 'good', 2.6);
+    if (S.pendingRelic > 0) { S.pendingRelic--; openRelic(); }
     return true;
   }
 
@@ -984,6 +1309,8 @@ var G = (function () {
       return;
     }
     if (S.paused) return;
+    // 마이크로 히트스톱: 정예·보스 격침 순간 40~70ms 만 세계가 멈춘다 (렌더는 계속)
+    if (S.hitstop > 0) { S.hitstop = Math.max(0, S.hitstop - dt); return; }
     S.elapsed += dt;
     S.runTime += dt;
     var p = S.player;
@@ -991,7 +1318,7 @@ var G = (function () {
 
     /* --- 조타 --- */
     var input = S.input;
-    var maxSpd = (176 + S.zone * 2) * (S.stats ? S.stats.speed : 1);
+    var maxSpd = (176 + S.zone * 2) * (S.stats ? S.stats.speed : 1) * speedMul();
     var turnRate = 2.5 * (S.stats ? S.stats.turn : 1);
     if (input.active && (input.dx || input.dy)) {
       var want = Math.atan2(input.dy, input.dx);
@@ -1020,8 +1347,21 @@ var G = (function () {
     p.ramCd = Math.max(0, p.ramCd - dt);
     p.recoil = Math.max(0, p.recoil - dt);
     S.dmgFlash = Math.max(0, S.dmgFlash - dt);
+    S.hitFlash = Math.max(0, (S.hitFlash || 0) - dt);
+    p.magT = Math.max(0, (p.magT || 0) - dt);
+    p.mortarKick = Math.max(0, (p.mortarKick || 0) - dt);
+    p.swivelKick = Math.max(0, (p.swivelKick || 0) - dt);
     // 참나무 회복
     if (S.pas.oak) p.hp = Math.min(p.maxHp, p.hp + 0.4 * S.pas.oak * dt);
+    if (S.stats && S.stats.regen) p.hp = Math.min(p.maxHp, p.hp + S.stats.regen * dt);
+    // 화염 항적 보물: 지나간 자리에 불길이 남는다
+    if (S.relics.flametrail && p.speed > 40) {
+      p.trailT += dt;
+      if (p.trailT > 0.5) {
+        p.trailT = 0;
+        S.warns.push({ x: p.x - Math.cos(p.angle) * 30, y: p.y - Math.sin(p.angle) * 30, r: 30, t: 2.6, max: 2.6, k: 'magma', dmg: (6 + S.zone * 2), tick: 0, friendly: true, permanent: true });
+      }
+    }
     // 항적
     p.wakeT -= dt;
     if (p.wakeT <= 0 && p.speed > 20) {
@@ -1062,8 +1402,14 @@ var G = (function () {
         if (S.hintT <= 1.5) coach('ram', '오른쪽 아래 [돌격] — 무적 돌진으로 들이받으세요');
       }
       S.spawnT -= dt;
-      // 초반 3.2초 → 후반 1.6초: 한꺼번에 몰려와 정신없는 느낌을 줄인다
-      var waveGap = Math.max(1.6, 1.6 + (S.zoneT / S.zoneMax) * 1.6);
+      // 루즈함 해소: 초반 2.2초 → 후반 1.15초로 조여 빈틈없이 몰아친다
+      var waveGap = Math.max(1.15, 1.15 + (S.zoneT / S.zoneMax) * 1.05);
+      // 35~40초마다 편대 러시 · 기뢰 · 해류 이벤트
+      S.raidT -= dt;
+      if (S.raidT <= 0) {
+        S.raidT = rand(35, 40);
+        raidEvent();
+      }
       if (S.spawnT <= 0) { spawnWave(); S.spawnT = waveGap; }
       if (S.zoneT <= 0) {
         S.zoneT = 0;
@@ -1096,6 +1442,14 @@ var G = (function () {
     }
 
     /* --- 적 --- */
+    updateCurrents(dt);
+    updateMines(dt);
+    S.driftT -= dt;
+    if (S.driftT <= 0) {
+      S.driftT = rand(16, 22);
+      var drifts = S.pickups.filter(function (k) { return k.k === 'drift'; }).length;
+      if (drifts < 2) spawnDrift();
+    }
     updateEnemies(dt);
     updateBoss(dt);
     updateWarns(dt);
@@ -1198,7 +1552,7 @@ var G = (function () {
       var d = dist(p.x, p.y, e.x, e.y);
       if (d < p.r + e.r) {
         e.ramHit = true;
-        hurtEnemy(e, dmg, {});
+        hurtEnemy(e, dmg, { wep: 'ball' });
         boom((p.x + e.x) / 2, (p.y + e.y) / 2, 26, false);
         // 튕겨나감
         var ang = Math.atan2(e.y - p.y, e.x - p.x);
@@ -1206,8 +1560,35 @@ var G = (function () {
         e.stun = 0.6;
         addShake(1.5);
         A.boom();
+        if (S.stats && S.stats.ramShock && !p.ramShockDone) { p.ramShockDone = true; ramShockwave(dmg); }
       }
     }
+    // 돌격으로 기뢰·화약통을 건드리면 큰 폭발
+    for (var mi = 0; mi < S.mines.length; mi++) {
+      var mm = S.mines[mi];
+      if (!mm || mm.dead) continue;
+      if (dist(p.x, p.y, mm.x, mm.y) < p.r + mm.r + 4) explodeMine(mm, 'ram');
+    }
+  }
+
+  /* 충격파: 뱃머리 앞 반경의 적을 밀어내며 피해 (브람 특성·강철 뱃머리) */
+  function ramShockwave(dmg) {
+    var p = S.player;
+    var fx = p.x + Math.cos(p.angle) * (p.r + 10), fy = p.y + Math.sin(p.angle) * (p.r + 10);
+    var rad = 118;
+    var list = S.enemies.concat(S.boss ? [S.boss] : []);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || e.dead) continue;
+      if (dist(fx, fy, e.x, e.y) > rad + e.r) continue;
+      hurtEnemy(e, dmg * 0.55, { wep: 'mortar' });
+      var a = Math.atan2(e.y - fy, e.x - fx);
+      e.vx = (e.vx || 0) + Math.cos(a) * 180; e.vy = (e.vy || 0) + Math.sin(a) * 180;
+      e.stun = Math.max(e.stun || 0, 0.35);
+    }
+    S.fx.push({ x: fx, y: fy, life: .5, max: .5, r: rad, k: 'shock', c: '#cfe9f7' });
+    S.fx.push({ x: fx, y: fy, life: .45, max: .45, k: 'img', spr: 'fx_spout', r: 66, blend: true, rot: p.angle });
+    A.boom();
   }
 
   function updateEnemies(dt) {
@@ -1647,8 +2028,36 @@ var G = (function () {
         if (!e || e.dead || e.spawnT > 0) continue;
         if (b.hitSet && b.hitSet.indexOf(e) >= 0) continue;
         if (dist(b.x, b.y, e.x, e.y) < b.r + e.r) {
-          hurtEnemy(e, b.dmg, { burn: b.k === 'hellfire' });
+          hurtEnemy(e, b.dmg, { burn: b.k === 'hellfire', wep: b.k });
           if (b.k === 'hellfire') boom(b.x, b.y, 46, true);
+          // 잭의 특성: 현측 포탄은 작게 터진다 (진화 포탄은 범위 +10%) — 주변 적에게 파편 피해
+          if (S.stats && S.stats.portSplash && (b.k === 'ball' || b.k === 'hellfire')) {
+            splashHit(b.x, b.y, (b.k === 'hellfire' ? 62 : 42) * 1.1, b.dmg * 0.35, e);
+          }
+          // 도탄 포탄: 한 번 튕겨 가장 가까운 다른 적에게 60% 피해
+          if (S.relics.ricochet && !b.bounced && b.k !== 'harpoon' && b.k !== 'flame') {
+            var rb = null, rd = 320;
+            for (var rq = 0; rq < cand.length; rq++) {
+              var re = cand[rq];
+              if (!re || re.dead || re === e || re.spawnT > 0) continue;
+              var rdd = dist(b.x, b.y, re.x, re.y);
+              if (rdd < rd) { rd = rdd; rb = re; }
+            }
+            if (rb) {
+              b.bounced = 1;
+              S.bounceN = (S.bounceN || 0) + 1;
+              b.dmg *= 0.6;
+              // 방금 맞힌 적은 다시 맞지 않게 기록을 유지한다
+              b.hitSet = b.hitSet || [];
+              if (b.hitSet.indexOf(e) < 0) b.hitSet.push(e);
+              var rba = Math.atan2(rb.y - b.y, rb.x - b.x);
+              var rsp = Math.max(360, Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 0.9);
+              b.vx = Math.cos(rba) * rsp; b.vy = Math.sin(rba) * rsp;
+              b.life = Math.max(b.life, 0.5);
+              S.fx.push({ x: b.x, y: b.y, life: .2, max: .2, k: 'img', spr: 'fx_hit', r: 16, blend: true });
+              continue;
+            }
+          }
           if (b.k === 'harpoon') {
             // 연쇄 번개
             var chain = b.chain || 2;
@@ -1681,6 +2090,14 @@ var G = (function () {
         S.bullets.splice(i, 1);
         continue;
       }
+      // 기뢰·화약통: 포탄이 건드리면 큰 폭발 (플레이어는 안전)
+      var mineHit = false;
+      for (var mi = 0; mi < S.mines.length; mi++) {
+        var mm = S.mines[mi];
+        if (!mm || mm.dead || mm.armT > 0) continue;
+        if (dist(b.x, b.y, mm.x, mm.y) < b.r + mm.r) { explodeMine(mm, 'shot'); mineHit = true; break; }
+      }
+      if (mineHit) { S.bullets.splice(i, 1); continue; }
       // 바위에 막힘
       for (var ri = 0; ri < S.rocks.length; ri++) {
         var rk = S.rocks[ri];
@@ -1708,11 +2125,17 @@ var G = (function () {
 
   function updatePickups(dt) {
     var p = S.player;
-    var mag = S.stats ? S.stats.magnet : 90;
+    var mag = (S.stats ? S.stats.magnet : 90) * (p.magT > 0 ? 1.9 : 1);
     for (var i = S.pickups.length - 1; i >= 0; i--) {
       var k = S.pickups[i];
       k.life -= dt;
       k.t += dt;
+      if (k.k === 'drift') {
+        k.x += (k.vx || 0) * dt; k.y += (k.vy || 0) * dt;
+        if (dist(k.x, k.y, p.x, p.y) < p.r + 26) { takeDrift(k); S.pickups.splice(i, 1); continue; }
+        if (k.life <= 0) S.pickups.splice(i, 1);
+        continue;
+      }
       var d = dist(k.x, k.y, p.x, p.y);
       if (k.k === 'chest' && d < p.r + 24) {
         S.gold += k.v;
@@ -1721,6 +2144,7 @@ var G = (function () {
         A.coin(); A.coin();
         floatText(k.x, k.y, '+' + k.v + ' 금화', '#ffd166');
         S.pickups.splice(i, 1);
+        if (!k.noRelic) openRelic();
         continue;
       }
       if (d < mag || k.t > 3.2) {
@@ -1755,6 +2179,8 @@ var G = (function () {
   }
 
   function stepFx(dt) {
+    // 연출 파티클이 폭주해도 프레임이 무너지지 않게 상한을 둔다 (오래된 것부터 버린다)
+    if (S.fx.length > 320) S.fx.splice(0, S.fx.length - 320);
     for (var i = S.fx.length - 1; i >= 0; i--) {
       var f = S.fx[i];
       if (f.wait > 0) { f.wait -= dt; continue; }
@@ -1774,6 +2200,7 @@ var G = (function () {
         v: D.VERSION, mode: S.mode, captain: S.captain, zone: S.zone, zoneT: Math.max(1, S.zoneT),
         level: S.level, xp: S.xp, gold: S.gold, kills: S.kills, runTime: S.runTime,
         hp: Math.round(S.player.hp), maxHp: S.player.maxHp, wep: S.wep, pas: S.pas, evo: S.evo, endless: S.endless,
+        relics: S.relics, mineKills: S.mineKills || 0,
         zoneLen: S.zoneMax, phase: S.phase === 'boss' ? 'sail' : S.phase, dailyKey: S.dailyKey, mods: S.mods
       }));
     } catch (e) { }
@@ -1792,6 +2219,8 @@ var G = (function () {
     S.wep = o.wep || { broadside: 1 };
     S.pas = o.pas || {};
     S.evo = o.evo || {};
+    S.relics = o.relics || {};
+    S.mineKills = o.mineKills || 0;
     S.gold = o.gold || 0;
     S.kills = o.kills || 0;
     S.runTime = o.runTime || 0;
@@ -1847,6 +2276,13 @@ var G = (function () {
       boss: S.boss && !S.boss.dead ? { name: S.boss.def.name, hp: Math.round(S.boss.hp), maxHp: Math.round(S.boss.maxHp), rage: !!S.boss.rage, state: S.boss.state, warnKinds: S.warns.map(function (w) { return w.k; }) } : null,
       landmarks: S.landmarks.map(function (l) { return l.kind; }), landmarkPos: S.landmarks.map(function (l) { return [Math.round(l.x), Math.round(l.y)]; }),
       wep: JSON.parse(JSON.stringify(S.wep)), pas: JSON.parse(JSON.stringify(S.pas)), evo: JSON.parse(JSON.stringify(S.evo)),
+      relics: Object.keys(S.relics || {}), relicCards: (S.relicCards || []).slice(),
+      cur: +(S.player && S.player.cur || 0).toFixed(2), currents: S.currents.length, mines: S.mines.length,
+      curOn: !!(S.player && S.player.cur > 0), hitstop: +(S.hitstop || 0).toFixed(3), mineKills: S.mineKills || 0,
+      curSpeed: +speedMul().toFixed(3), curRate: +rateMul().toFixed(3), raidN: S.raidN || 0,
+      bounces: S.bounceN || 0,
+      drifts: S.pickups.filter(function (k) { return k.k === 'drift'; }).length, zoneMax: S.zoneMax,
+      gear: { ports: broadsidePorts(S.wep.broadside), ram: S.pas.ramplate || 0, sail: S.pas.sail || 0 },
       mods: S.mods ? Object.keys(S.mods).filter(function (k) { return S.mods[k]; }) : [], dailyKey: S.dailyKey || '',
       ship: S.ship ? S.ship.id : null, shipName: S.ship ? S.ship.name : '', playerX: Math.round(p.x || 0), playerY: Math.round(p.y || 0),
       angle: p.angle || 0, speed: Math.round(p.speed || 0), ramCd: p.ramCd || 0,
@@ -1864,7 +2300,12 @@ var G = (function () {
     broadsidePorts: broadsidePorts, onScreen: onScreen, viewBounds: viewBounds, cardSummary: cardSummary, effectText: effectText,
     nearestEnemy: nearestEnemy, spawnEscorts: spawnEscorts, markCodex: markCodex, checkAch: checkAch,
     achValue: achValue, codexCount: codexCount, recordRun: recordRun,
-    saveRun: saveRun, hasRun: hasRun, clearRun: clearRun, resumeRun: resumeRun, get state() { return S; },
+    saveRun: saveRun, hasRun: hasRun, clearRun: clearRun, resumeRun: resumeRun,
+    openRelic: openRelic, chooseRelic: chooseRelic, relicChoices: relicChoices,
+    spawnCurrent: spawnCurrent, spawnMine: spawnMine, spawnDrift: spawnDrift, explodeMine: explodeMine,
+    hitStop: hitStop, rateMul: rateMul, speedMul: speedMul, raidEvent: raidEvent,
+    takeDrift: takeDrift, ramShockwave: ramShockwave, splashHit: splashHit, chainBolt: chainBolt,
+    get state() { return S; },
     set state(v) { S = v; }, get meta() { return meta; }, set meta(v) { meta = v; }
   };
 })();

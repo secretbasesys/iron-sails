@@ -66,6 +66,19 @@ ICONS = {
     "ic_ramplate": "a steel armor wedge with rivets and a golden ram spike",
     "ic_coin": "a small pile of gold coins",
     "ic_level": "a golden ship wheel emblem",
+    # v1.4.0 해적 보물 8종 아이콘
+    "ic_ghostcrew": "a small ghostly sailor spirit with a glowing lantern and a spectral cutlass",
+    "ic_ricochet": "a round iron cannonball bouncing off a wooden plank with a curved white trail",
+    "ic_boltchain": "an iron harpoon spear wrapped in a chain of blue lightning bolts",
+    "ic_goldbullet": "a single shining golden cannonball with small sparkles",
+    "ic_steelram": "an armored steel ship bow ram with rivets and a golden spike",
+    "ic_flametrail": "a trail of orange fire burning across blue water",
+    "ic_kegmaster": "a wooden gunpowder keg with a lit fuse and a small skull mark",
+    "ic_windward": "a brass compass seal with swirling turquoise wind lines",
+    # v1.4.0 바다 기믹 3종
+    "ic_current": "bright turquoise wind current wave with three chevron arrows",
+    "ic_mine": "a spiked floating sea mine with a red blinking light, dark iron",
+    "ic_drift": "a small wooden supply chest floating on a rope buoy with a lantern",
 }
 for k, v in ICONS.items():
     A[k] = PIX + v + " isolated and centered on solid pure magenta #FF00FF background, no shadow, no text"
@@ -135,6 +148,11 @@ def key(name, maxw, pad=6):
 
 SIZES = {  # 이름: 목표 최대 폭
     "ship_sloop": 220, "ship_brig": 280, "ship_galleon": 380, "escort": 150,
+    # v1.4.0 장비 장착 스프라이트 · 기믹 · 이펙트
+    "turret_swivel": 128, "turret_gatling": 128, "mortar_deck": 128, "cannon_port": 96, "cannon_barrel": 96,
+    "flame_nozzle": 128, "flame_nozzle_evo": 128, "ram_steel": 128, "ram_gold": 128,
+    "pennant": 96, "drift_chest": 128,
+    "fx_spout": 192, "fx_muzzle": 160, "fx_hit": 128, "fx_boom": 192,
     "e_sloop": 200, "e_ram": 150, "e_barge": 220, "e_fire": 200, "e_iron": 260, "e_galleon": 300,
     "boss_kraken": 460, "boss_volcano": 420, "boss_ghost": 460,
     "chest": 96, "rock": 200, "ice": 200,
@@ -142,6 +160,9 @@ SIZES = {  # 이름: 목표 최대 폭
 }
 
 SIZES.update({k: 128 for k in ICONS})
+SIZES.update({k: 128 for k in ("ic_ghostcrew", "ic_ricochet", "ic_boltchain", "ic_goldbullet",
+                               "ic_steelram", "ic_flametrail", "ic_kegmaster", "ic_windward",
+                               "ic_current", "ic_mine", "ic_drift")})
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(A.keys())

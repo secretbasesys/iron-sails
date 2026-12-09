@@ -184,6 +184,9 @@ var UI = (function () {
     });
     G.on('wavepulse', function () { el.wavepulse.classList.remove('hidden'); setTimeout(function () { el.wavepulse.classList.add('hidden'); }, 1800); });
     G.on('level', function () { renderCards(); showScreen('level'); syncLevelHead(); });
+    G.on('relic', function () { renderRelics(); showScreen('relic'); });
+    G.on('current', function () { if (G.state && G.state.screen === 'play') toast('순풍 해류 — 이동 +35% · 장전 +20%', 'good', 1.6); });
+    G.on('mineboom', function () { if (G.state && G.state.screen === 'play') toast('기뢰 폭발!', 'good', 1.2); });
     G.on('applied', function (msg) {
       if (!el.lvApplied || !msg) return;
       el.lvApplied.textContent = '적용 — ' + msg;
@@ -213,11 +216,11 @@ var UI = (function () {
   }
 
   function showScreen(name) {
-    ['title', 'caps', 'level', 'yard', 'pause', 'result', 'how', 'codex'].forEach(function (k) {
+    ['title', 'caps', 'level', 'relic', 'yard', 'pause', 'result', 'how', 'codex'].forEach(function (k) {
       var s = el['screen' + k[0].toUpperCase() + k.slice(1)];
       if (s) s.classList.add('hidden');
     });
-    var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow, codex: el.screenCodex };
+    var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, relic: el.screenRelic, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow, codex: el.screenCodex };
     if (name !== 'codex') codexOpen = false;
     if (name !== 'level') {
       if (el.lvApplied) { el.lvApplied.textContent = ''; el.lvApplied.classList.add('empty'); }
@@ -477,12 +480,48 @@ var UI = (function () {
       box.onclick = function () {
         A.ui();
         G.chooseCard(i);
-        if (G.state.screen === 'play') showScreen('play');
+        var sc = G.state.screen;
+        if (sc === 'play') showScreen('play');
+        else if (sc === 'relic') { renderRelics(); showScreen('relic'); }
         else renderCards();
       };
       el.cardList.appendChild(box);
     });
     syncLevelHead();
+  }
+
+  /* ---------------- 해적 보물 3택 ---------------- */
+  function renderRelics() {
+    var S = G.state;
+    var ids = (S && S.relicCards) || [];
+    el.relicList.innerHTML = '';
+    if (el.relicSub) {
+      var got = Object.keys((S && S.relics) || {}).length;
+      el.relicSub.textContent = '보물 상자를 열었습니다 — 하나를 고르세요 · 보유 ' + got + '/' + Object.keys(D.RELICS).length;
+    }
+    ids.forEach(function (id, i) {
+      var r = D.RELICS[id];
+      if (!r) return;
+      var box = document.createElement('button');
+      box.className = 'card relic';
+      box.innerHTML = '<img class="ic" src="' + icon(r.icon) + '" alt="">' +
+        '<div class="cbody">' +
+          '<span class="kicker">해적 보물</span>' +
+          '<b>' + r.name + '</b>' +
+          '<span class="txt">' + r.desc + '</span>' +
+          '<span class="plus">이 보물 장착</span>' +
+        '</div>' +
+        '<span class="chev">›</span>';
+      box.onclick = function () {
+        A.ui();
+        G.chooseRelic(i);
+        var sc = G.state.screen;
+        if (sc === 'play') showScreen('play');
+        else if (sc === 'relic') { renderRelics(); showScreen('relic'); }
+        else if (sc === 'level') { renderCards(); showScreen('level'); }
+      };
+      el.relicList.appendChild(box);
+    });
   }
 
   /* ---------------- 일시정지 ---------------- */
@@ -505,6 +544,13 @@ var UI = (function () {
       var d = document.createElement('span');
       d.className = 'bchip';
       d.innerHTML = '<img src="' + icon(p.icon) + '" alt="">' + p.name + ' <i>Lv ' + S.pas[id] + '</i>';
+      el.buildList.appendChild(d);
+    });
+    Object.keys(S.relics || {}).forEach(function (id) {
+      var r = D.RELICS[id]; if (!r) return;
+      var d = document.createElement('span');
+      d.className = 'bchip relic';
+      d.innerHTML = '<img src="' + icon(r.icon) + '" alt="">' + r.name + ' <i>보물</i>';
       el.buildList.appendChild(d);
     });
     showScreen('pause');
@@ -534,6 +580,8 @@ var UI = (function () {
       ['획득 금화', '+' + Math.round(earned)],
       ['보유 금화', D.M.gold + ' (조선소에서 사용)']
     ];
+    var rl = Object.keys(S.relics || {});
+    if (rl.length) rows.splice(4, 0, ['해적 보물', rl.map(function (id) { return D.RELICS[id] ? D.RELICS[id].name : id; }).join(' · ')]);
     if (S.mode === 'daily') {
       var ms = Object.keys(S.mods || {}).map(function (id) {
         var found = null; D.DAILY_MODS.forEach(function (m) { if (m.id === id) found = m; });
@@ -601,6 +649,28 @@ var UI = (function () {
         d.innerHTML = '<img src="' + icon(w.icon) + '" alt="' + w.name + '"><i>' + S.pas[id] + '</i>';
         el.weaponRow.appendChild(d);
       });
+    }
+    // 보유 해적 보물
+    if (el.relicRow) {
+      var rkey = Object.keys(S.relics || {}).join(',');
+      if (force || rkey !== el.relicRow.dataset.key) {
+        el.relicRow.dataset.key = rkey;
+        el.relicRow.innerHTML = '';
+        Object.keys(S.relics || {}).forEach(function (id) {
+          var r = D.RELICS[id]; if (!r) return;
+          var d = document.createElement('span');
+          d.className = 'rchip';
+          d.style.borderColor = r.color;
+          d.innerHTML = '<img src="' + icon(r.icon) + '" alt="' + r.name + '">';
+          el.relicRow.appendChild(d);
+        });
+      }
+    }
+    // 순풍 해류 표시
+    if (el.curChip) {
+      var on = !!(p.cur > 0);
+      el.curChip.classList.toggle('hidden', !on);
+      if (on) el.curChip.innerHTML = '순풍 <b>+' + (S.relics.windward ? '52' : '35') + '%</b>';
     }
     // 보스 바
     if (S.boss && !S.boss.dead) {
@@ -687,7 +757,7 @@ var UI = (function () {
     D.CODEX.forEach(function (e) { if (D.M.stat.codex[e.grp + ':' + e.id]) found++; });
     var achDone = Object.keys(D.M.ach || {}).length;
     el.codexSub.textContent = '발견 ' + found + '/' + D.CODEX.length + ' · 업적 ' + achDone + '/' + D.ACH.length;
-    var tabs = [['hull', '선체'], ['wep', '무기'], ['evo', '진화'], ['enemy', '적함'], ['boss', '보스'], ['zone', '해역'], ['ach', '업적']];
+    var tabs = [['hull', '선체'], ['wep', '무기'], ['evo', '진화'], ['enemy', '적함'], ['boss', '보스'], ['relic', '보물'], ['gimmick', '기믹'], ['zone', '해역'], ['ach', '업적']];
     el.codexTabs.innerHTML = tabs.map(function (t) {
       var label = t[1];
       if (t[0] === 'ach') label += ' ' + achDone + '/' + D.ACH.length;
@@ -726,5 +796,6 @@ var UI = (function () {
   return { init: init, tick: tick, showScreen: showScreen, syncTitle: syncTitle, syncHud: syncHud,
     onState: onState, openPause: openPause, closePause: closePause, drawJoystick: drawJoystick,
     renderResult: renderResult, syncCapFace: syncCapFace, openCodex: openCodex, renderCodex: renderCodex, renderCards: renderCards,
+    renderRelics: renderRelics,
     get codexOpen() { return codexOpen; }, get joy() { return joy; } };
 })();

@@ -116,10 +116,12 @@ WAVE_JS = """()=>{
   const S=IS.S; IS.debug.god(); S.screen='play'; S.paused=false; S.pendingLevels=0;
   function sample(zoneT, frames){
     S.zoneT=zoneT; S.spawnT=0.01; S.wave=0;
+    S.raidT=999; S.curT=999; S.mineT=999; S.driftT=999;
     let prev=S.spawnT, recs=[];
     for(let i=0;i<frames;i++){
       S.enemies.length=0; S.pickups.length=0;
       if(S.screen==='level'){ S.screen='play'; S.paused=false; S.pendingLevels=0; }
+      S.raidT=999; S.mineT=999; S.curT=999; S.driftT=999;
       IS.debug.step(1);
       if(S.spawnT>prev+0.4) recs.push(+(S.spawnT).toFixed(2));
       prev=S.spawnT;
@@ -206,7 +208,7 @@ def main():
         pg.goto(URL)
         pg.wait_for_timeout(700)
 
-        check("v1.3.0 버전", pg.evaluate("IS.version()") == "1.3.0", pg.evaluate("IS.version()"))
+        check("v1.4.0 버전", pg.evaluate("IS.version()") == "1.4.0", pg.evaluate("IS.version()"))
 
         ports = pg.evaluate(PORTS_JS)
         for c in ports:
@@ -236,8 +238,8 @@ def main():
 
         wv = pg.evaluate(WAVE_JS)
         print("   wave", wv)
-        check("(f) 웨이브 간격 초반 ~3.2초", wv["early"] and 2.9 <= wv["early"][0] <= 3.3, wv["early"])
-        check("(f) 웨이브 간격 후반 ~1.6초", wv["late"] and 1.55 <= wv["late"][-1] <= 1.75, wv["late"])
+        check("(f) 웨이브 간격 초반 ~2.2초", wv["early"] and 2.05 <= wv["early"][0] <= 2.3, wv["early"])
+        check("(f) 웨이브 간격 후반 ~1.15초", wv["late"] and 1.10 <= wv["late"][-1] <= 1.25, wv["late"])
 
         ap = pg.evaluate(APPLIED_JS)
         print("   applied", ap)

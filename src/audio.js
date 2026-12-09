@@ -144,6 +144,33 @@ var A = (function () {
     noise(t, 0.10, 0.22, 780, 1.2, d);
     tone(220, t, 0.07, 'square', 0.10, d, 120);
   }
+  /* 무기별 명중음 — 같은 피해라도 맞는 소리가 다르게 */
+  function sfxHitW(kind) {
+    if (!AC || !sfxOn) return;
+    var t = now(), d = bus('hit');
+    if (kind === 'harpoon' || kind === 'gatling') {
+      tone(1500, t, 0.06, 'square', 0.06, d, 900);
+      noise(t, 0.07, 0.12, 2600, 1.6, d);
+    } else if (kind === 'mortar') {
+      tone(90, t, 0.16, 'triangle', 0.16, d, 48);
+      noise(t, 0.18, 0.20, 420, 0.7, d);
+    } else if (kind === 'flame') {
+      noise(t, 0.14, 0.10, 1500, 1.1, d);
+      tone(340, t, 0.08, 'sawtooth', 0.03, d, 180);
+    } else if (kind === 'swivel') {
+      tone(760, t, 0.05, 'square', 0.07, d, 520);
+      noise(t, 0.06, 0.10, 1200, 1.4, d);
+    } else if (kind === 'escort') {
+      tone(420, t, 0.05, 'square', 0.04, d, 300);
+    } else if (kind === 'mine') {
+      noise(t, 0.22, 0.24, 340, 0.7, d);
+      tone(70, t, 0.22, 'sine', 0.18, d, 34);
+    } else {
+      // 현측 포탄: 나무 파편
+      noise(t, 0.11, 0.20, 860, 1.3, d);
+      tone(180, t, 0.08, 'square', 0.08, d, 96);
+    }
+  }
   function sfxBoom() {
     if (!AC || !sfxOn) return;
     var t = now(), d = bus('boom');
@@ -380,6 +407,8 @@ var A = (function () {
       else if (name === 'volley') sfxCannon(true);
       else if (name === 'splash') sfxSplash();
       else if (name === 'hit') sfxHit();
+      else if (name === 'hit_mortar') sfxHitW('mortar');
+      else if (name === 'hit_harpoon') sfxHitW('harpoon');
       else if (name === 'boom') sfxBoom();
       else if (name === 'coin') sfxCoin();
       else if (name === 'level') sfxLevel();
@@ -399,7 +428,7 @@ var A = (function () {
 
   return {
     resume: resume, startMusic: startMusic, setMood: setMood, music: music, sfx: sfx, suspend: suspend,
-    cannon: sfxCannon, splash: sfxSplash, hit: sfxHit, boom: sfxBoom, coin: sfxCoin, level: sfxLevel,
+    cannon: sfxCannon, splash: sfxSplash, hit: sfxHit, hitW: sfxHitW, boom: sfxBoom, coin: sfxCoin, level: sfxLevel,
     evo: sfxEvo, ram: sfxRam, hurt: sfxHurt, boss: sfxBoss, rage: sfxRage, ui: sfxUi, warn: sfxWarn,
     win: sfxWin, salute: sfxSalute, qa: qa,
     get ctx() { return AC; }

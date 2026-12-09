@@ -40,11 +40,17 @@ def steer_to(pg, ang, w, h, hold=140):
 
 
 def clear_levels(pg):
-    for _ in range(12):
-        if pg.evaluate("IS.state().screen") != "level":
+    """레벨업·해적 보물 화면을 실제 클릭으로 정리한다."""
+    for _ in range(14):
+        sc = pg.evaluate("IS.state().screen")
+        if sc == "level":
+            pg.click("#cardList .card:first-child")
+            pg.wait_for_timeout(140)
+        elif sc == "relic":
+            pg.click("#relicList .card:first-child")
+            pg.wait_for_timeout(140)
+        else:
             break
-        pg.evaluate("IS.debug.choose(0)")
-        pg.wait_for_timeout(120)
 
 
 def play(pg, secs, w, h, tag=""):
@@ -56,10 +62,11 @@ def play(pg, secs, w, h, tag=""):
     frames = 0
     while time.time() - t0 < secs:
         st = pg.evaluate("IS.state()")
-        if st["screen"] == "level":
+        if st["screen"] in ("level", "relic"):
             pg.mouse.up()
             pg.wait_for_timeout(120)
-            pg.click("#cardList .card:first-child")
+            sel = "#cardList .card:first-child" if st["screen"] == "level" else "#relicList .card:first-child"
+            pg.click(sel)
             pg.wait_for_timeout(150)
             pg.mouse.move(cx, cy); pg.mouse.down()
             continue
@@ -141,6 +148,27 @@ def run(pg, w, h, tag, dpr=1):
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_pause.png")
     pg.click("#btnResume")
     pg.wait_for_timeout(200)
+    # 해적 보물 3택 (정예 상자·보스 격침에서 열린다)
+    pg.evaluate("IS.debug.openRelic()")
+    pg.wait_for_timeout(260)
+    rcards = pg.evaluate("IS.debug.relicCards()")
+    check(f"{tag} 해적 보물 3택", pg.evaluate("IS.state().screen") == "relic" and len(rcards) == 3, rcards)
+    rbox = pg.evaluate("""()=>Array.prototype.map.call(document.querySelectorAll('#relicList .card'), b=>{const r=b.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})""")
+    if w <= 520:
+        check(f"{tag} 보물 카드 전체 폭·세로 배치",
+              all(c["w"] >= w - 30 for c in rbox) and rbox[0]["y"] + rbox[0]["h"] <= rbox[1]["y"] + 1 and rbox[1]["y"] + rbox[1]["h"] <= rbox[2]["y"] + 1, rbox)
+    pg.screenshot(path=f"{SHOTS}/e2e_{tag}_relic.png")
+    if rcards:
+        for _ in range(5):
+            if pg.evaluate("IS.state().screen") != "relic":
+                break
+            pg.click("#relicList .card:first-child")
+            pg.wait_for_timeout(200)
+        sc_after = pg.evaluate("IS.state().screen")
+        check(f"{tag} 보물 선택 후 전투 복귀", sc_after in ("play", "level"), sc_after)
+        pg.wait_for_timeout(300)
+        chip = pg.evaluate("()=>({n:document.querySelectorAll('#relicRow .rchip').length, relics:Object.keys(IS.state().relics||{}), key:document.getElementById('relicRow').dataset.key||'', screen:IS.state().screen})")
+        check(f"{tag} HUD 보물 칩", chip["n"] >= 1, chip)
     stp = pg.evaluate("IS.state()")
     check(f"{tag} 계속 항해", stp["screen"] in ("play", "level") and (not stp.get("paused") or stp["screen"] == "level"), stp["screen"])
     # 새로고침 이어하기
@@ -184,14 +212,14 @@ def run(pg, w, h, tag, dpr=1):
     pg.evaluate("IS.debug.killAll()")
     sinking = pg.evaluate("IS.state().enemies")
     pg.wait_for_timeout(1400)
-    cleared = pg.evaluate("IS.state().enemies")
-    check(f"{tag} 침몰 연출 유지 후 제거", sinking > 0 and cleared == 0, f"{sinking}->{cleared}")
+    cleared = pg.evaluate("()=>IS.S.enemies.filter(e=>e.dead).length")
+    check(f"{tag} 침몰 연출 유지 후 제거", sinking > 0 and cleared == 0, f"{sinking}->dead={cleared}")
     pg.evaluate("IS.debug.skipLevels()")
     # 도감
     pg.evaluate("IS.debug.codex('hull')")
     pg.wait_for_timeout(300)
     check(f"{tag} 도감 열림", pg.is_visible("#screenCodex"))
-    check(f"{tag} 도감 탭 7개", pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 7)
+    check(f"{tag} 도감 탭 9개", pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 9)
     check(f"{tag} 도감 선체 3종", pg.eval_on_selector_all("#codexBody .crow", "e=>e.length") == 3)
     check(f"{tag} 도감 넘침 없음", overflow(pg)["sw"] <= w + 1)
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_codex.png")

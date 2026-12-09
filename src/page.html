@@ -46,7 +46,9 @@
         <div class="hullbar"><i id="hullFill"></i><b id="hullText">140/140</b></div>
         <div class="xpbar"><i id="xpFill"></i></div>
         <div id="weaponRow" class="weapons"></div>
+        <div id="relicRow" class="relics"></div>
       </div>
+      <div id="curChip" class="curchip hidden">순풍 <b>+35%</b></div>
     </div>
     <button id="btnRam" class="ram" aria-label="돌격 충각">
       <span class="ram-ic">➤</span>
@@ -106,6 +108,15 @@
     </div>
     <div id="cardList" class="cards"></div>
     <div class="sheet-foot"><button id="btnReroll" class="small">다시 뽑기 (20 금화)</button></div>
+  </section>
+
+  <!-- ============ 해적 보물 3택 ============ -->
+  <section id="screenRelic" class="screen sheet relic hidden">
+    <div class="sheet-head">
+      <h2>해적 보물</h2>
+      <p id="relicSub">보물 상자를 열었습니다 — 하나를 고르세요. 이 항해가 끝나면 사라집니다.</p>
+    </div>
+    <div id="relicList" class="cards reliccards"></div>
   </section>
 
   <!-- ============ 조선소 ============ -->
@@ -170,6 +181,9 @@
       <div class="howrow"><b>④ 성장</b><span>금화를 줍고 레벨이 오르면 무기·패시브 3택. 배가 슬루프 → 브리건틴 → 전열함으로 커집니다.</span></div>
       <div class="howrow"><b>⑤ 해역</b><span>해역마다 시간이 끝나면 보스가 나옵니다. 붉은 예고를 피하고 격침하면 다음 바다로.</span></div>
       <div class="howrow"><b>⑥ 격노</b><span>보스는 선체가 절반 남으면 격노합니다. 보스 바가 붉게 타오르면 예고가 길어지고 탄막이 두 겹이 됩니다.</span></div>
+      <div class="howrow"><b>⑦ 해류</b><span>밝은 물결 띠를 타면 이동 +35% · 장전 +20%. 적을 따돌리거나 들이받기 좋습니다.</span></div>
+      <div class="howrow"><b>⑧ 기뢰</b><span>떠 있는 기뢰·화약통을 포탄이나 돌격으로 건드리면 크게 터져 주변 적함을 불태웁니다. 내 배는 안전합니다.</span></div>
+      <div class="howrow"><b>⑨ 보물</b><span>정예를 잡거나 보스를 격침하면 해적 보물 3택. 8종 중 하나를 골라 매 판 다른 빌드를 만듭니다.</span></div>
     </div>
   </section>
 

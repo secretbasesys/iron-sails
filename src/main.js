@@ -70,6 +70,15 @@
     }
     G.setInput(Math.cos(want), Math.sin(want), true);
   }
+  function pickRelic(S) {
+    var pref = ['steelram', 'goldbullet', 'flametrail', 'ricochet', 'kegmaster', 'boltchain', 'ghostcrew', 'windward'];
+    var cards = S.relicCards || [];
+    for (var i = 0; i < pref.length; i++) {
+      var idx = cards.indexOf(pref[i]);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  }
   function pickBest(S) {
     var cards = S.cardSet, best = 0, bs = -1;
     cards.forEach(function (c, i) {
@@ -145,6 +154,30 @@
           finite: !!(G.state && isFinite(G.state.player.x) && isFinite(G.state.player.y) && isFinite(G.state.player.angle)) };
       },
       input: function (dx, dy) { G.setInput(dx, dy, !!(dx || dy)); },
+      relics: function (ids) {
+        ids = ids || Object.keys(D.RELICS);
+        ids.forEach(function (id) { G.state.relics[id] = 1; });
+        G.recalc(); UI.syncHud(true); return G.qaState();
+      },
+      relicClear: function () { G.state.relics = {}; G.recalc(); UI.syncHud(true); return G.qaState(); },
+      openRelic: function () { G.openRelic(); return G.qaState(); },
+      relicCards: function () { return (G.state.relicCards || []).slice(); },
+      chooseRelic: function (i) { G.chooseRelic(i || 0); return G.qaState(); },
+      spawnMine: function (x, y) { var m = G.spawnMine(x, y); return m ? { x: Math.round(m.x), y: Math.round(m.y), r: m.r, kind: m.kind } : null; },
+      mineAt: function (i) { var m = G.state.mines[i]; return m ? { x: Math.round(m.x), y: Math.round(m.y), r: m.r } : null; },
+      mineBoom: function (i) { var m = G.state.mines[i]; if (!m) return null; G.explodeMine(m, 'qa'); return G.qaState(); },
+      spawnCurrent: function (x, y, ang) { G.spawnCurrent(x, y, ang); return G.state.currents.length; },
+      spawnDrift: function (x, y, v) { G.spawnDrift(x, y, v); return G.state.pickups.filter(function (k) { return k.k === 'drift'; }).length; },
+      raid: function () { G.raidEvent(); return G.qaState(); },
+      hitstop: function () { return +(G.state.hitstop || 0).toFixed(3); },
+      shake: function () { return +(G.state.cam.shake || 0).toFixed(3); },
+      fxCount: function (spr) { return G.state.fx.filter(function (f) { return f.k === 'img' && f.spr === spr; }).length; },
+      gear: function () {
+        var S = G.state, p = S.player;
+        return { relicRow: document.getElementById('relicRow').children.length,
+          curChip: !document.getElementById('curChip').classList.contains('hidden'),
+          ports: G.broadsidePorts(S.wep.broadside), ram: S.pas.ramplate || 0, sail: S.pas.sail || 0 };
+      },
       pos: function () { var p = G.state.player; return { x: p.x, y: p.y, angle: p.angle, speed: p.speed }; },
       move: function (x, y) { var p = G.state.player; p.x = x; p.y = y; G.state.cam.x = x; G.state.cam.y = y; return G.qaState(); },
       enemyList: function () {
@@ -164,6 +197,7 @@
         var t = 0, picks = 0;
         for (var i = 0; i < steps; i++) {
           if (S.screen === 'level') { G.chooseCard(pickBest(S)); picks++; continue; }
+          if (S.screen === 'relic') { G.chooseRelic(pickRelic(S)); picks++; continue; }
           if (S.screen !== 'play') break;
           botInput(S);
           try { G.update(dt); } catch (e) { return { err: String(e && e.stack || e) }; }

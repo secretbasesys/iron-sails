@@ -5,7 +5,7 @@
 'use strict';
 
 var D = (function () {
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -72,33 +72,52 @@ var D = (function () {
     fleet: { base: 'escort', name: '전투 편대', icon: 'escort', color: '#8ef0b0', desc: '호위함이 2척이 되고 더 강해진다.' }
   };
 
+  /* ---------------- 해적 보물 8종 (전투 유물) ---------------- */
+  var RELICS = {
+    ghostcrew: { name: '유령 선원', icon: 'ghostcrew', color: '#b7f0ff', desc: '매초 선체 1.2 회복 · 모든 무기 공속 +8%' },
+    ricochet: { name: '도탄 포탄', icon: 'ricochet', color: '#ffd166', desc: '포탄이 명중하면 가장 가까운 다른 적에게 한 번 튕겨 60% 피해' },
+    boltchain: { name: '번개 작살', icon: 'boltchain', color: '#8ce0ff', desc: '치명타가 터지면 주변 2척에 번개가 옮겨 붙어 45% 피해' },
+    goldbullet: { name: '황금 탄환', icon: 'goldbullet', color: '#ffe08a', desc: '적을 격침할 때마다 금화 +1' },
+    steelram: { name: '강철 뱃머리', icon: 'steelram', color: '#c9d3e0', desc: '돌격 쿨다운 -30% · 돌격 명중 시 전방 충격파' },
+    flametrail: { name: '화염 항적', icon: 'flametrail', color: '#ff9a4d', desc: '항해 경로에 불길이 남아 지나온 적을 태운다' },
+    kegmaster: { name: '화약통 명인', icon: 'kegmaster', color: '#ffb066', desc: '기뢰 폭발 피해 +60% · 폭발 반경 +25% · 기뢰 2배 등장' },
+    windward: { name: '순풍의 인장', icon: 'windward', color: '#8ce0ff', desc: '순풍 해류 버프 +50% · 해류가 더 자주 흐른다' }
+  };
+
+  /* ---------------- 바다 기믹 3종 (도감 설명) ---------------- */
+  var GIMMICKS = [
+    { id: 'current', name: '순풍 해류', icon: 'current', color: '#8ce0ff', desc: '밝은 물결 띠를 타면 이동 +35% · 장전 +20%. 적을 따돌리거나 들이받기 좋다.' },
+    { id: 'mine', name: '해상 기뢰', icon: 'mine', color: '#ffb066', desc: '떠 있는 기뢰·화약통. 포탄이나 돌격으로 건드리면 크게 폭발해 주변 적함을 불태운다. 플레이어는 안전.' },
+    { id: 'drift', name: '표류 보물', icon: 'drift', color: '#ffd166', desc: '바다를 떠도는 보급 상자. 수리 · 자석 흡수 · 금화 중 하나를 준다. 가장자리 마커를 따라가자.' }
+  ];
+
   /* ---------------- 함장 ---------------- */
   var CAPTAINS = {
     jack: {
       name: '해적 선장 잭', short: '잭', sprite: 'cap_jack', color: '#ffd166',
-      trait: '현측 대포 피해 +20%', start: 'broadside',
-      desc: '옆구리를 틀어 일제 사격을 꽂는 정통 해적.',
-      perk: { broadside: 1.2 }
+      trait: '현측 대포 피해 +20% · 폭발 범위 +10%', start: 'broadside',
+      desc: '옆구리를 틀어 일제 사격을 꽂는 정통 해적. 포탄이 떨어지면 작게 터진다.',
+      perk: { broadside: 1.2, portSplash: 1 }
     },
     lina: {
       name: '폭풍 항해사 리나', short: '리나', sprite: 'cap_lina', color: '#8ce0ff',
-      trait: '기동 +12%, 작살 피해 +20%', start: 'harpoon',
-      desc: '돛과 닻줄을 다뤄 적을 묶고 도는 사냥꾼.',
-      perk: { speed: 1.12, harpoon: 1.2 }
+      trait: '기동 +12% · 선회 +20% · 2연발 작살', start: 'harpoon',
+      desc: '돛과 닻줄을 다뤄 적을 묶고 도는 사냥꾼. 작살을 한 번에 두 자루 던진다.',
+      perk: { speed: 1.12, turn: 1.2, harpoon: 1.2, twinHarpoon: 1 }
     },
     bram: {
       name: '철갑 제독 브람', short: '브람', sprite: 'cap_bram', color: '#b9c4d6',
-      trait: '선체 +30, 돌격 피해 +50%', start: 'ram',
-      desc: '철갑을 두르고 들이받는 것이 최고의 예포.',
-      perk: { hp: 30, ram: 1.5 }
+      trait: '선체 +30 · 돌격 피해 +50% · 돌격 충격파', start: 'ram',
+      desc: '철갑을 두르고 들이받는 것이 최고의 예포. 충각이 닿으면 충격파가 터진다.',
+      perk: { hp: 30, ram: 1.5, ramShock: 1 }
     }
   };
 
   /* ---------------- 선체 단계 ---------------- */
   var HULLS = [
-    { at: 1, id: 'sloop', name: '슬루프', sprite: 'ship_sloop', w: 62, ports: 1, hp: 0, dmg: 0 },
-    { at: 4, id: 'brig', name: '브리건틴', sprite: 'ship_brig', w: 76, ports: 2, hp: 26, dmg: 0.10 },
-    { at: 8, id: 'galleon', name: '전열함', sprite: 'ship_galleon', w: 96, ports: 3, hp: 64, dmg: 0.22 }
+    { at: 1, id: 'sloop', name: '슬루프', sprite: 'ship_sloop', w: 62, ports: 1, hp: 0, dmg: 0, beam: 0.175 },
+    { at: 4, id: 'brig', name: '브리건틴', sprite: 'ship_brig', w: 76, ports: 2, hp: 26, dmg: 0.10, beam: 0.160 },
+    { at: 8, id: 'galleon', name: '전열함', sprite: 'ship_galleon', w: 96, ports: 3, hp: 64, dmg: 0.22, beam: 0.135 }
   ];
   function hullFor(level) {
     var h = HULLS[0];
@@ -134,21 +153,21 @@ var D = (function () {
   /* ---------------- 해역 ---------------- */
   var ZONES = [
     {
-      id: 'emerald', name: '에메랄드 여울', en: 'EMERALD SHALLOWS', time: 240,
+      id: 'emerald', name: '에메랄드 여울', en: 'EMERALD SHALLOWS', time: 150,
       sea: '#0f6f7d', sea2: '#0a4f63', foam: '#cdf6ef', sky: 'turquoise',
       enemies: ['sloop', 'sloop', 'ram', 'barge'], boss: 'kraken',
       desc: '낮의 여울. 해적 무리가 얕은 물을 휘젓는다.',
       reward: 120
     },
     {
-      id: 'volcano', name: '석양 화산 해협', en: 'EMBER STRAIT', time: 300,
+      id: 'volcano', name: '석양 화산 해협', en: 'EMBER STRAIT', time: 150,
       sea: '#5a3020', sea2: '#7a3a1c', foam: '#ffd9a8', sky: 'sunset',
       enemies: ['fire', 'iron', 'sloop', 'barge', 'ram'], boss: 'volcano',
       desc: '노을이 타는 해협. 화공선과 철갑함이 길을 막는다.',
       reward: 220
     },
     {
-      id: 'frozen', name: '얼어붙은 유령해', en: 'FROZEN HAUNT', time: 300,
+      id: 'frozen', name: '얼어붙은 유령해', en: 'FROZEN HAUNT', time: 150,
       sea: '#16495c', sea2: '#0d3446', foam: '#d8fbff', sky: 'glacier',
       enemies: ['iron', 'galleon', 'ram', 'fire', 'sloop'], boss: 'ghost',
       desc: '유빙 사이로 유령선이 떠다니는 북해.',
@@ -221,6 +240,13 @@ var D = (function () {
       var b = BOSSES[id];
       out.push({ grp: 'boss', id: id, name: b.name, sprite: b.sprite, kind: 'sprite', desc: b.title + ' · 해역의 끝에서 기다린다. HP 절반에서 격노.' });
     });
+    Object.keys(RELICS).forEach(function (id) {
+      var r = RELICS[id];
+      out.push({ grp: 'relic', id: id, name: r.name, icon: r.icon, kind: 'icon', desc: r.desc });
+    });
+    GIMMICKS.forEach(function (g) {
+      out.push({ grp: 'gimmick', id: g.id, name: g.name, icon: g.icon, kind: 'icon', desc: g.desc });
+    });
     ZONES.forEach(function (z, i) {
       out.push({ grp: 'zone', id: z.id, name: z.name, zone: i, kind: 'zone', desc: z.desc + ' · 보스 ' + BOSSES[z.boss].name });
     });
@@ -249,7 +275,9 @@ var D = (function () {
     { id: 'daily3', name: '오늘도 항해', desc: '오늘의 항해 3회', kind: 'dailies', n: 3 },
     { id: 'caps3', name: '선원 모집', desc: '함장 3명 영입', kind: 'caps', n: 3 },
     { id: 'yard10', name: '조선소 단골', desc: '조선소 강화 10회', kind: 'yards', n: 10 },
-    { id: 'codex15', name: '바다의 기록자', desc: '도감 15종 등록', kind: 'codex', n: 15 }
+    { id: 'codex15', name: '바다의 기록자', desc: '도감 15종 등록', kind: 'codex', n: 15 },
+    { id: 'relic4', name: '보물 사냥꾼', desc: '한 항해에서 해적 보물 4종', kind: 'relics', n: 4 },
+    { id: 'mine10', name: '기뢰 명인', desc: '기뢰 폭발로 누적 10척 격침', kind: 'mineKills', n: 10 }
   ];
 
   /* ---------------- 항구 조선소 (영구 성장) ---------------- */
@@ -276,7 +304,7 @@ var D = (function () {
   function freshStat() {
     return {
       runs: 0, kills: 0, bossKills: {}, clears: 0, maxLv: 1, evos: {}, evoSet: {},
-      hullMax: 1, goldBest: 0, dailies: 0, yards: 0, codex: {}
+      hullMax: 1, goldBest: 0, dailies: 0, yards: 0, codex: {}, mineKills: 0, relicSet: {}
     };
   }
   function freshMeta() {
@@ -329,6 +357,7 @@ var D = (function () {
   return {
     VERSION: VERSION, TAU: TAU, clamp: clamp, lerp: lerp, rand: rand, pick: pick, dist: dist, angDiff: angDiff,
     WEAPONS: WEAPONS, PASSIVES: PASSIVES, EVOLUTIONS: EVOLUTIONS, CAPTAINS: CAPTAINS,
+    RELICS: RELICS, GIMMICKS: GIMMICKS,
     HULLS: HULLS, hullFor: hullFor, ENEMIES: ENEMIES, BOSSES: BOSSES, ZONES: ZONES, YARD: YARD,
     DAILY_MODS: DAILY_MODS, todayKey: todayKey, dailyModsFor: dailyModsFor, hashStr: hashStr,
     CODEX: CODEX, ACH: ACH,

@@ -624,6 +624,107 @@ var R = (function () {
     }
   }
 
+  /* ---------------- 순풍 해류 ---------------- */
+  var curBand = null;
+  function currentBand() {
+    if (curBand) return curBand;
+    var BW = 512, BH = 160, c = document.createElement('canvas');
+    c.width = BW; c.height = BH;
+    var x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    var g = x.createLinearGradient(0, 0, 0, BH);
+    g.addColorStop(0, 'rgba(140,240,255,0)');
+    g.addColorStop(0.28, 'rgba(160,248,255,0.34)');
+    g.addColorStop(0.5, 'rgba(230,255,255,0.62)');
+    g.addColorStop(0.72, 'rgba(160,248,255,0.34)');
+    g.addColorStop(1, 'rgba(140,240,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, BW, BH);
+    x.strokeStyle = '#eafcff'; x.lineWidth = 2;
+    for (var sgn = -1; sgn <= 1; sgn += 2) {
+      x.globalAlpha = 0.42;
+      x.beginPath();
+      for (var xx = 0; xx <= BW; xx += 26) {
+        var yy = BH / 2 + sgn * BH * 0.34 + Math.sin(xx * 0.05) * 4;
+        if (xx === 0) x.moveTo(xx, yy); else x.lineTo(xx, yy);
+      }
+      x.stroke();
+    }
+    var im = SP.get('ic_current');
+    if (im && im.width) {
+      var step = 92, wd = BH * 0.52;
+      for (var k = 0; k < BW; k += step) {
+        x.globalAlpha = 0.85;
+        x.drawImage(im, k, BH / 2 - wd * 0.26, wd, wd * im.height / im.width);
+      }
+    }
+    curBand = c;
+    return c;
+  }
+  function drawCurrents(S, t) {
+    var im = SP.get('ic_current');
+    for (var i = 0; i < S.currents.length; i++) {
+      var c = S.currents[i];
+      var px = sx(c.x), py = sy(c.y);
+      var L = c.len * SC, wd = c.wid * SC;
+      if (px < -L * 0.7 || px > W + L * 0.7 || py < -L * 0.7 || py > H + L * 0.7) continue;
+      var fade = Math.min(1, c.t / 0.45, (c.life - c.t) / 2.6);
+      if (fade <= 0) continue;
+      cx.save();
+      cx.translate(px, py);
+      cx.rotate(c.ang);
+      // 미리 그려 둔 띠 이미지 1장을 늘이지 않게 스케일해 그린다 (매 프레임 그라디언트·화살표 생성 제거)
+      var band = currentBand();
+      cx.globalAlpha = fade * 0.95;
+      cx.drawImage(band, -L / 2, -wd / 2, L, wd);
+      // 흐르는 하이라이트 한 줄로 움직임을 준다
+      cx.globalAlpha = 0.20 * fade;
+      cx.strokeStyle = '#eafcff';
+      cx.lineWidth = Math.max(1.2, 2 * SC);
+      cx.beginPath();
+      var off2 = (t * 60 * SC) % (120 * SC);
+      for (var xx = -L / 2; xx <= L / 2; xx += 20 * SC) {
+        var yy = Math.sin((xx + off2) * 0.02) * wd * 0.22;
+        if (xx <= -L / 2) cx.moveTo(xx, yy); else cx.lineTo(xx, yy);
+      }
+      cx.stroke();
+      cx.globalAlpha = 1;
+      cx.restore();
+    }
+  }
+
+  /* ---------------- 해상 기뢰 · 화약통 ---------------- */
+  function drawMines(S, t) {
+    for (var i = 0; i < S.mines.length; i++) {
+      var m = S.mines[i];
+      var bob = Math.sin(m.t * 2.2 + i) * 1.6;
+      var px = sx(m.x), py = sy(m.y + bob);
+      var rad = m.r * SC;
+      if (px < -rad * 3 || px > W + rad * 3 || py < -rad * 3 || py > H + rad * 3) continue;
+      // 위험 표식 링 (가까울 때만 점선, 먼 기뢰는 단순 링)
+      cx.globalAlpha = .18 + .10 * Math.sin(t * 3 + i);
+      cx.strokeStyle = m.kind === 'barrel' ? '#ffb066' : '#ff8f7a';
+      cx.lineWidth = Math.max(1.2, 1.8 * SC);
+      var near = Math.abs(px - W / 2) < W * 0.45 && Math.abs(py - H / 2) < H * 0.45;
+      if (near) cx.setLineDash([5 * SC, 5 * SC]);
+      cx.beginPath(); cx.ellipse(px, py + rad * 0.22, rad * 1.55, rad * 0.95, 0, 0, Math.PI * 2); cx.stroke();
+      if (near) cx.setLineDash([]);
+      cx.globalAlpha = 1;
+      shadow(m.x, m.y + bob, m.r * 0.9, 0.24);
+      var spr = m.kind === 'barrel' ? 'ic_kegmaster' : 'ic_mine';
+      drawShipSprite(spr, m.x, m.y + bob, Math.sin(m.t * 1.1) * 0.18, m.r * 2.5, 1, 0, null);
+      // 점멸 램프
+      var blink = 0.4 + 0.6 * Math.abs(Math.sin(t * 4 + i * 1.7));
+      cx.globalCompositeOperation = 'lighter';
+      cx.globalAlpha = .8 * blink;
+      cx.fillStyle = m.kind === 'barrel' ? '#ffb066' : '#ff5a4a';
+      cx.beginPath(); cx.arc(px, py - rad * 0.25, Math.max(1.6, 2.4 * SC), 0, Math.PI * 2); cx.fill();
+      cx.globalAlpha = .25 * blink;
+      cx.beginPath(); cx.arc(px, py - rad * 0.25, rad * 0.8, 0, Math.PI * 2); cx.fill();
+      cx.globalCompositeOperation = 'source-over';
+      cx.globalAlpha = 1;
+    }
+  }
+
   /* ---------------- 예고 표시 ---------------- */
   function drawWarns(S) {
     for (var i = 0; i < S.warns.length; i++) {
@@ -813,6 +914,27 @@ var R = (function () {
         cx.beginPath(); cx.arc(px, py, s2 * 1.2, 0, Math.PI * 2); cx.fill();
         cx.globalAlpha = 1;
         drawShipSprite('chest', k.x, k.y, Math.sin(k.t) * 0.08, 30, 1, 0, null);
+      } else if (k.k === 'drift') {
+        var dy = Math.sin(k.t * 2.4) * 2.4 * SC;
+        var col = k.variant === 'heal' ? '#8ef0b0' : k.variant === 'magnet' ? '#ff8fb1' : '#ffd166';
+        // 위에서 내리쬐는 빛 + 바닥 광휘
+        cx.globalCompositeOperation = 'lighter';
+        var bg2 = cx.createRadialGradient(px, py + dy, 0, px, py + dy, 46 * SC);
+        bg2.addColorStop(0, 'rgba(255,240,180,.22)');
+        bg2.addColorStop(0.6, 'rgba(255,220,130,.08)');
+        bg2.addColorStop(1, 'rgba(255,200,90,0)');
+        cx.fillStyle = bg2;
+        cx.beginPath(); cx.arc(px, py + dy, 46 * SC, 0, Math.PI * 2); cx.fill();
+        cx.globalAlpha = .16 + .06 * Math.sin(k.t * 3);
+        cx.fillStyle = col;
+        cx.beginPath(); cx.ellipse(px, py + dy + 10 * SC, 30 * SC, 12 * SC, 0, 0, Math.PI * 2); cx.fill();
+        cx.globalCompositeOperation = 'source-over';
+        cx.globalAlpha = 1;
+        drawShipSprite('drift_chest', k.x, k.y + (dy / SC), Math.sin(k.t * 1.6) * 0.10, 32, 1, 0, null);
+        cx.globalAlpha = .8 + .2 * Math.sin(k.t * 5);
+        cx.fillStyle = col;
+        cx.beginPath(); cx.arc(px + 10 * SC, py + dy - 13 * SC, 2.2 * SC, 0, Math.PI * 2); cx.fill();
+        cx.globalAlpha = 1;
       }
     }
   }
@@ -863,6 +985,88 @@ var R = (function () {
     }
   }
 
+  /* ---------------- 장비 장착(배 외형 성장) ----------------
+     무기·패시브 레벨이 오를 때마다 배에 실제 장비 스프라이트가 붙는다:
+     현측 포문 → 선회포/개틀링 포탑 → 박격포 → 화염 노즐 → 강철/황금 충각 → 기(旗). */
+  function drawPlayerGear(S) {
+    var p = S.player; if (!p) return;
+    var hull = D.hullFor(S.level), w = hull.w * 1.5;
+    var beam = (hull.beam || 0.16) * w;
+    var ang = p.angle, ca = Math.cos(ang), sa = Math.sin(ang);
+    function at(lx, ly) { return [p.x + ca * lx - sa * ly, p.y + sa * lx + ca * ly]; }
+    // 갑판 장비 받침: 흰 돛 위에서도 장비가 "장착된" 것으로 읽히게 어두운 철제 받침 + 놋테
+    function mount(lx, ly, rad) {
+      var mp = at(lx, ly);
+      var mx = sx(mp[0]), my = sy(mp[1]);
+      cx.globalAlpha = .82;
+      cx.fillStyle = '#152532';
+      cx.beginPath(); cx.arc(mx, my, rad * SC, 0, Math.PI * 2); cx.fill();
+      cx.globalAlpha = .9;
+      cx.strokeStyle = '#b98a52'; cx.lineWidth = Math.max(1.2, 1.8 * SC);
+      cx.beginPath(); cx.arc(mx, my, rad * SC, 0, Math.PI * 2); cx.stroke();
+      cx.globalAlpha = 1;
+      return mp;
+    }
+    var lvB = S.wep.broadside || 0, lvS = S.wep.swivel || 0, lvM = S.wep.mortar || 0;
+    var lvF = S.wep.flame || 0, lvR = S.pas.ramplate || 0, lvSail = S.pas.sail || 0;
+    // 현측 포문: 레벨만큼 양현에 포신이 돌출, 진화하면 화염빛
+    if (lvB) {
+      var ports = Math.min(4, G.broadsidePorts(lvB));
+      var hell = !!S.evo.broadside;
+      for (var side = -1; side <= 1; side += 2) {
+        for (var i = 0; i < ports; i++) {
+          var lx = (ports === 1 ? 0.02 : (-0.22 + (i / (ports - 1)) * 0.44)) * w;
+          var ly = side * beam * 0.84;
+          var pos = at(lx, ly);
+          // 포문 받침(어두운 사각)으로 현측에 붙어 보이게
+          cx.globalAlpha = .7; cx.fillStyle = '#1b2a36';
+          cx.fillRect(sx(pos[0]) - 3 * SC, sy(pos[1]) - 3 * SC, 6 * SC, 6 * SC);
+          cx.globalAlpha = 1;
+          var pang = ang + (side > 0 ? 0 : Math.PI);
+          if (hell) {
+            cx.globalCompositeOperation = 'lighter';
+            cx.globalAlpha = .18 + .08 * Math.sin(T * 9 + i);
+            cx.fillStyle = '#ff8a3d';
+            cx.beginPath(); cx.arc(sx(pos[0]), sy(pos[1]), 5.5 * SC, 0, Math.PI * 2); cx.fill();
+            cx.globalCompositeOperation = 'source-over';
+            cx.globalAlpha = 1;
+          }
+          drawShipSprite('cannon_port', pos[0], pos[1], pang, 11 + lvB * 0.9, 1, p.recoil > 0 ? .3 : 0, hell ? '#ff9a4d' : null);
+        }
+      }
+    }
+    // 선회포/개틀링 포탑: 가장 가까운 적을 향해 갑판에서 회전
+    if (lvS) {
+      var tg = G.nearestEnemy(p.x, p.y, 470);
+      var ta = tg ? Math.atan2(tg.y - p.y, tg.x - p.x) : ang;
+      var tsize = (S.evo.swivel ? 19 : 16) + lvS * 0.8 - (p.swivelKick || 0) * 6;
+      var spos = mount(0.10 * w, 0, tsize * 0.46);
+      drawShipSprite(S.evo.swivel ? 'turret_gatling' : 'turret_swivel', spos[0], spos[1], ta, tsize, 1, 0, null);
+    }
+    // 박격포: 배 중앙에 포신, 발사할 때 뒤로 밀리는 반동
+    if (lvM) {
+      var kick = (p.mortarKick || 0) / 0.22;
+      var msize = (15 + lvM * 0.9) + (S.evo.mortar ? 2 : 0);
+      var mpos = mount(-0.22 * w - kick * 4, 0, msize * 0.46);
+      drawShipSprite('mortar_deck', mpos[0], mpos[1], ang, msize, 1, 0, null);
+    }
+    // 화염 노즐: 뱃머리에 용머리 노즐
+    if (lvF) {
+      var fpos = at(0.37 * w, 0);
+      drawShipSprite(S.evo.flame ? 'flame_nozzle_evo' : 'flame_nozzle', fpos[0], fpos[1], ang, 10 + lvF * 0.75, 1, 0, null);
+    }
+    // 충각: 참나무철갑 레벨만큼 커지고, 4레벨 이상은 황금 충각
+    if (lvR) {
+      var rpos = at(0.44 * w, 0);
+      drawShipSprite(lvR >= 4 ? 'ram_gold' : 'ram_steel', rpos[0], rpos[1], ang, 10 + lvR * 0.9, 1, 0, null);
+    }
+    // 돛 업그레이드: 고물 기(旗)가 커지고 금빛으로
+    if (lvSail) {
+      var gpos = at(-0.38 * w, -beam * 0.5);
+      drawShipSprite('pennant', gpos[0], gpos[1], ang + Math.sin(T * 3) * 0.12, 7 + lvSail * 1.2, 1, 0, null);
+    }
+  }
+
   /* ---------------- 배 ---------------- */
   function drawPlayer(S) {
     var p = S.player; if (!p) return;
@@ -906,26 +1110,8 @@ var R = (function () {
       drawShipSprite(p.sprite, p.x, p.y, p.angle, D.hullFor(S.level).w * 1.5, 1, 0, '#ffffff');
       cx.globalAlpha = 1;
     }
-    // 선회포 포탑: 배 위에서 가장 가까운 적을 조준한다 (업그레이드하면 포신이 길어지고 진화하면 금색)
-    if (S.wep.swivel) {
-      var tgt = G.nearestEnemy(p.x, p.y, 420);
-      var ta = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : p.angle;
-      var px3 = sx(p.x) - Math.cos(p.angle) * 9 * SC, py3 = sy(p.y) - Math.sin(p.angle) * 9 * SC;
-      var tcol = S.evo.swivel ? '#ffd166' : '#8ce0ff';
-      cx.save();
-      cx.translate(px3, py3);
-      cx.rotate(ta);
-      cx.fillStyle = '#0b1e2d';
-      cx.beginPath(); cx.arc(0, 0, 5.2 * SC, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = tcol;
-      cx.fillRect(1.2 * SC, -1.3 * SC, (6.5 + 1.3 * S.wep.swivel) * SC * (S.evo.swivel ? 1.3 : 1), 2.6 * SC);
-      cx.strokeStyle = tcol; cx.lineWidth = 1.4 * SC;
-      cx.beginPath(); cx.arc(0, 0, 5.2 * SC, 0, Math.PI * 2); cx.stroke();
-      cx.globalAlpha = .9; cx.fillStyle = tcol;
-      cx.beginPath(); cx.arc(0, 0, 1.7 * SC, 0, Math.PI * 2); cx.fill();
-      cx.restore();
-      cx.globalAlpha = 1;
-    }
+    // 장비 장착: 선회포·박격포·화염 노즐·현측 포문·충각·기(旗)
+    drawPlayerGear(S);
     // 화염 방사선: 부채꼴 그라디언트 + 흔들리는 불티
     if (S.wep.flame) {
       var len = (110 + 15 * S.wep.flame) * SC;
@@ -1199,6 +1385,18 @@ var R = (function () {
         }
         cx.lineTo(x2, y2);
         cx.stroke();
+      } else if (f.k === 'img') {
+        var im2 = SP.get(f.spr);
+        if (im2 && im2.width) {
+          var ww = (f.r || 20) * 2 * SC, hh = ww * im2.height / im2.width;
+          cx.save();
+          cx.translate(px, py);
+          if (f.rot) cx.rotate(f.rot);
+          if (f.blend) cx.globalCompositeOperation = 'lighter';
+          cx.globalAlpha = Math.max(0, k);
+          cx.drawImage(im2, -ww / 2, -hh / 2, ww, hh);
+          cx.restore();
+        }
       } else if (f.k === 'text') {
         cx.globalAlpha = Math.max(0, k);
         cx.font = 'bold ' + Math.round(12 * Math.max(.8, SC)) + 'px Galmuri11, monospace';
@@ -1226,6 +1424,12 @@ var R = (function () {
       if (D.dist(p.x, p.y, en0.x, en0.y) > 1000) continue;
       list.push({ e: en0 });
     }
+    for (i = 0; i < S.pickups.length; i++) {
+      var pk0 = S.pickups[i];
+      if (pk0.k !== 'drift') continue;
+      if (D.dist(p.x, p.y, pk0.x, pk0.y) > 1200) continue;
+      list.push({ e: pk0, chest: true });
+    }
     if (!list.length) return;
     // HUD(상단 110px · 하단 130px)에 가리지 않게 안쪽으로 좁힌다
     var padX = 34, padT = Math.max(46, Math.min(112, H * 0.14)), padB = Math.max(46, Math.min(132, H * 0.16));
@@ -1242,9 +1446,10 @@ var R = (function () {
       var mx = cxs + dx * t, my = cys + dy * t;
       var ang = Math.atan2(dy, dx);
       var boss = !!list[j].boss;
-      var col = boss ? '#ff5a4a' : en.elite ? '#ffd166' : en.kind === 'fire' ? '#ff8f4a' : '#ffc2ad';
+      var chest = !!list[j].chest;
+      var col = chest ? '#ffd166' : boss ? '#ff5a4a' : en.elite ? '#ffd166' : en.kind === 'fire' ? '#ff8f4a' : '#ffc2ad';
       var pulse = 0.68 + 0.32 * Math.sin(T * (boss ? 7 : 4));
-      var rad = boss ? 15 : 11;
+      var rad = chest ? 12 : boss ? 15 : 11;
       cx.save();
       cx.translate(mx, my);
       // 바탕 원 + 테두리: 바다 배경에서도 또렷하게
@@ -1290,7 +1495,9 @@ var R = (function () {
     drawSea(zone, T);
     drawDecor(S);
     drawLandmarks(S, T);
+    drawCurrents(S, T);
     drawRocks(S);
+    drawMines(S, T);
     drawAmbient(S);
     drawWarns(S);
     drawPickups(S);
@@ -1310,6 +1517,13 @@ var R = (function () {
       eg.addColorStop(0.5, 'rgba(255,209,102,0.35)');
       eg.addColorStop(1, 'rgba(255,190,60,0)');
       cx.fillStyle = eg; cx.fillRect(0, 0, W, H);
+      cx.globalAlpha = 1;
+    }
+    // 강타 순간의 짧은 히트 플래시 (정예·보스 격침)
+    if (S.hitFlash > 0) {
+      cx.globalAlpha = Math.min(.20, S.hitFlash * 1.7);
+      cx.fillStyle = '#fff8e8';
+      cx.fillRect(0, 0, W, H);
       cx.globalAlpha = 1;
     }
     // 피격 붉은 비네트

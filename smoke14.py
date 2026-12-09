@@ -1,0 +1,32 @@
+import os
+os.environ.setdefault("LD_LIBRARY_PATH","/workspace/.cache/sysroot/usr/lib/x86_64-linux-gnu:/workspace/.cache/sysroot/lib/x86_64-linux-gnu")
+from playwright.sync_api import sync_playwright
+CHROME="/workspace/.cache/chrome/chrome-linux64/chrome"
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=CHROME,args=["--no-sandbox","--mute-audio"])
+    pg=b.new_page(viewport={"width":390,"height":844})
+    errs=[]
+    pg.on("pageerror",lambda e:errs.append("pageerror: "+str(e)))
+    pg.on("console",lambda m:errs.append("console: "+m.text) if m.type=="error" else None)
+    pg.goto("file:///workspace/downloads/iron-sails.html#qa")
+    pg.wait_for_timeout(900)
+    print("version", pg.evaluate("IS.version()"))
+    print("errs", errs[:5])
+    print("start", pg.evaluate("IS.debug.start('campaign','jack')")["screen"])
+    pg.evaluate("IS.debug.step(120)")
+    s=pg.evaluate("IS.state()")
+    print("after2s", {k:s[k] for k in ("zoneT","zoneMax","enemies","currents","mines","hitstop","relics")})
+    print("raid", pg.evaluate("(function(){IS.debug.raid();return IS.state().enemies;})()"))
+    print("mine", pg.evaluate("(function(){var p=IS.S.player;var m=IS.debug.spawnMine(p.x+60,p.y);return m;})()"))
+    print("boom", pg.evaluate("(function(){IS.debug.mineBoom(0);return IS.state().mines;})()"))
+    print("drift", pg.evaluate("(function(){var p=IS.S.player;return IS.debug.spawnDrift(p.x+40,p.y,'gold');})()"))
+    print("stepdrift", pg.evaluate("(function(){IS.debug.step(60);return {gold:IS.state().gold,drifts:IS.state().drifts};})()"))
+    print("relic open", pg.evaluate("(function(){IS.debug.openRelic();return {screen:IS.state().screen,cards:IS.debug.relicCards()};})()"))
+    pg.wait_for_timeout(200)
+    print("relic ui", pg.evaluate("(function(){return {visible:!document.getElementById('screenRelic').classList.contains('hidden'),cards:document.querySelectorAll('#relicList .card').length};})()"))
+    pg.screenshot(path="shots/v14_relic_screen.png")
+    print("choose", pg.evaluate("(function(){IS.debug.chooseRelic(0);return {screen:IS.state().screen,relics:IS.state().relics};})()"))
+    pg.wait_for_timeout(200)
+    print("hud relic", pg.evaluate("IS.debug.gear()"))
+    print("errs2", errs[:8])
+    b.close()

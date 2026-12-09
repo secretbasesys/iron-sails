@@ -1,8 +1,8 @@
 [
  {
-  "name": "v1.3.0 버전",
+  "name": "v1.4.0 버전",
   "ok": true,
-  "detail": "1.3.0"
+  "detail": "1.4.0"
  },
  {
   "name": "(b) 현측 대포 Lv1·2·3·4·5 포문 수 [1,2,2,3,4]",
@@ -55,8 +55,8 @@
    "evo": false,
    "firedFrames": 100,
    "wep": 1,
-   "shots": 4,
-   "hpLost": 36,
+   "shots": 5,
+   "hpLost": 43,
    "screen": "play",
    "escorts": 1
   }
@@ -70,8 +70,8 @@
    "evo": false,
    "firedFrames": 100,
    "wep": 1,
-   "shots": 4,
-   "hpLost": 36,
+   "shots": 5,
+   "hpLost": 43,
    "screen": "play",
    "escorts": 1
   }
@@ -80,8 +80,8 @@
   "name": "(a) 호위함이 실제로 사격·명중",
   "ok": true,
   "detail": {
-   "shots": 4,
-   "hpLost": 36,
+   "shots": 5,
+   "hpLost": 43,
    "frames": 100
   }
  },
@@ -91,17 +91,19 @@
   "detail": {
    "eb": 0,
    "warns": 0,
-   "blocked": 13,
-   "enemies": 8,
+   "blocked": 14,
+   "enemies": 10,
    "dists": [
-    1107,
-    1248,
-    1315,
+    1120,
+    1243,
+    1314,
     1350,
-    1125,
-    1257,
-    533,
-    436
+    1127,
+    1258,
+    511,
+    309,
+    641,
+    715
    ],
    "afterNear": {
     "eb": 1,
@@ -112,7 +114,7 @@
  {
   "name": "(c) 화면 밖 사격 시도가 차단됨",
   "ok": true,
-  "detail": 13
+  "detail": 14
  },
  {
   "name": "(c) 화면 안으로 들어오면 사격 시작",
@@ -126,7 +128,7 @@
   "name": "(d) 전 무기 5렙 사격 2초 화면 흔들림 0",
   "ok": true,
   "detail": {
-   "shots": 14,
+   "shots": 9,
    "maxVolley": 0,
    "afterKills": 0,
    "cap": 5.5,
@@ -139,7 +141,7 @@
   "name": "(d) 일반 적 20척 연속 격침 흔들림 0",
   "ok": true,
   "detail": {
-   "shots": 14,
+   "shots": 9,
    "maxVolley": 0,
    "afterKills": 0,
    "cap": 5.5,
@@ -152,7 +154,7 @@
   "name": "(d) 큰 이벤트 흔들림 상한 5.5",
   "ok": true,
   "detail": {
-   "shots": 14,
+   "shots": 9,
    "maxVolley": 0,
    "afterKills": 0,
    "cap": 5.5,
@@ -162,21 +164,21 @@
   }
  },
  {
-  "name": "(f) 웨이브 간격 초반 ~3.2초",
+  "name": "(f) 웨이브 간격 초반 ~2.2초",
   "ok": true,
   "detail": [
-   3.2,
-   3.18,
-   3.16
+   2.2,
+   2.18,
+   2.17
   ]
  },
  {
-  "name": "(f) 웨이브 간격 후반 ~1.6초",
+  "name": "(f) 웨이브 간격 후반 ~1.15초",
   "ok": true,
   "detail": [
-   1.68,
-   1.67,
-   1.66
+   1.23,
+   1.23,
+   1.22
   ]
  },
  {
@@ -193,7 +195,7 @@
   "name": "(g) 전투 복귀 시 적용 토스트",
   "ok": true,
   "detail": {
-   "text": "화약 Lv2 · 모든 피해 +30% 적용",
+   "text": "현측 대포 Lv2 · 포문 2문 적용",
    "hidden": false,
    "cls": "toast good"
   }

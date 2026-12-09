@@ -1,0 +1,564 @@
+[
+ {
+  "name": "버전 1.4.0",
+  "ok": true,
+  "detail": "1.4.0"
+ },
+ {
+  "name": "해역 150초 · 캠페인/오늘의 항해 공통",
+  "ok": true,
+  "detail": [
+   {
+    "mode": "campaign",
+    "z": 0,
+    "max": 150,
+    "left": 150
+   },
+   {
+    "mode": "campaign",
+    "z": 1,
+    "max": 150,
+    "left": 150
+   },
+   {
+    "mode": "campaign",
+    "z": 2,
+    "max": 150,
+    "left": 150
+   },
+   {
+    "mode": "daily",
+    "z": 0,
+    "max": 150,
+    "left": 150
+   },
+   {
+    "mode": "daily",
+    "z": 1,
+    "max": 150,
+    "left": 150
+   },
+   {
+    "mode": "daily",
+    "z": 2,
+    "max": 150,
+    "left": 150
+   }
+  ]
+ },
+ {
+  "name": "웨이브 간격 초반 ~2.2초",
+  "ok": true,
+  "detail": [
+   2.2,
+   2.18,
+   2.17
+  ]
+ },
+ {
+  "name": "웨이브 간격 후반 ~1.15초",
+  "ok": true,
+  "detail": [
+   1.22,
+   1.21,
+   1.2
+  ]
+ },
+ {
+  "name": "해류 위 이동 +35%",
+  "ok": true,
+  "detail": {
+   "base": {
+    "speed": 1,
+    "rate": 1
+   },
+   "inCur": {
+    "on": true,
+    "cur": 0.7,
+    "speed": 1.35,
+    "rate": 1.2,
+    "hud": true
+   },
+   "out": {
+    "on": false,
+    "speed": 1,
+    "rate": 1,
+    "hud": false
+   },
+   "seal": {
+    "speed": 1.525,
+    "rate": 1.3
+   }
+  }
+ },
+ {
+  "name": "해류 위 장전 +20%",
+  "ok": true,
+  "detail": {
+   "base": {
+    "speed": 1,
+    "rate": 1
+   },
+   "inCur": {
+    "on": true,
+    "cur": 0.7,
+    "speed": 1.35,
+    "rate": 1.2,
+    "hud": true
+   },
+   "out": {
+    "on": false,
+    "speed": 1,
+    "rate": 1,
+    "hud": false
+   },
+   "seal": {
+    "speed": 1.525,
+    "rate": 1.3
+   }
+  }
+ },
+ {
+  "name": "해류 HUD 칩 표시",
+  "ok": true,
+  "detail": {
+   "on": true,
+   "cur": 0.7,
+   "speed": 1.35,
+   "rate": 1.2,
+   "hud": true
+  }
+ },
+ {
+  "name": "해류 벗어나면 버프 소멸",
+  "ok": true,
+  "detail": {
+   "on": false,
+   "speed": 1,
+   "rate": 1,
+   "hud": false
+  }
+ },
+ {
+  "name": "순풍의 인장 → 해류 버프 +50%",
+  "ok": true,
+  "detail": {
+   "speed": 1.525,
+   "rate": 1.3
+  }
+ },
+ {
+  "name": "기뢰 폭발 → 주변 적 피해",
+  "ok": true,
+  "detail": {
+   "hp": 56.34065441971379,
+   "hp0": 110,
+   "burn": 2.2,
+   "e2hp": -36.377388078802376,
+   "e2hp0": 24,
+   "playerHp": 152,
+   "playerHp0": 152,
+   "hitstop": 0.05,
+   "fxSpout": 1,
+   "mineKills": 2,
+   "kegFarDamage": 78
+  }
+ },
+ {
+  "name": "기뢰 폭발 → 화상 부여",
+  "ok": true,
+  "detail": 2.2
+ },
+ {
+  "name": "기뢰 폭발 → 플레이어 피해 0",
+  "ok": true,
+  "detail": {
+   "hp": 56.34065441971379,
+   "hp0": 110,
+   "burn": 2.2,
+   "e2hp": -36.377388078802376,
+   "e2hp0": 24,
+   "playerHp": 152,
+   "playerHp0": 152,
+   "hitstop": 0.05,
+   "fxSpout": 1,
+   "mineKills": 2,
+   "kegFarDamage": 78
+  }
+ },
+ {
+  "name": "기뢰 폭발 히트스톱·물기둥",
+  "ok": true,
+  "detail": {
+   "hp": 56.34065441971379,
+   "hp0": 110,
+   "burn": 2.2,
+   "e2hp": -36.377388078802376,
+   "e2hp0": 24,
+   "playerHp": 152,
+   "playerHp0": 152,
+   "hitstop": 0.05,
+   "fxSpout": 1,
+   "mineKills": 2,
+   "kegFarDamage": 78
+  }
+ },
+ {
+  "name": "기뢰로 적 격침 카운트",
+  "ok": true,
+  "detail": 2
+ },
+ {
+  "name": "화약통 명인 → 폭발 피해·반경 증가",
+  "ok": true,
+  "detail": 78
+ },
+ {
+  "name": "표류 보물 수리",
+  "ok": true,
+  "detail": 53
+ },
+ {
+  "name": "표류 보물 금화",
+  "ok": true,
+  "detail": 70
+ },
+ {
+  "name": "표류 보물 자석 8초",
+  "ok": true,
+  "detail": {
+   "heal": 53,
+   "gold": 70,
+   "magT": 8,
+   "magRange": 262,
+   "drifts": 1
+  }
+ },
+ {
+  "name": "표류 보물 화면 밖 마커",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "name": "보물 3택 열림 · 카드 3장",
+  "ok": true,
+  "detail": [
+   "kegmaster",
+   "goldbullet",
+   "steelram"
+  ]
+ },
+ {
+  "name": "보물 3택 UI 카드 3장",
+  "ok": true,
+  "detail": {
+   "screen": "relic",
+   "cards": [
+    "kegmaster",
+    "goldbullet",
+    "steelram"
+   ],
+   "dupes": false,
+   "ui": true,
+   "uiCards": 3,
+   "afterScreen": "play",
+   "picked": [
+    "kegmaster"
+   ],
+   "hudChips": 1,
+   "allGold": 80,
+   "ghost": {
+    "rate0": 1,
+    "rate1": 1.08,
+    "regen": 2
+   },
+   "goldbullet": 1,
+   "ricochet": {
+    "bounces": 1,
+    "bLost": 18
+   },
+   "bolt": {
+    "c1": 500,
+    "c2": 480,
+    "fx": 2
+   },
+   "ramCd": {
+    "base": 4.4,
+    "withRelic": 3.08
+   },
+   "flameTrail": {
+    "warns": 3
+   },
+   "windward": {
+    "speed": 1.525,
+    "rate": 1.3
+   }
+  }
+ },
+ {
+  "name": "보물 선택 → 적용·전투 복귀",
+  "ok": true,
+  "detail": [
+   "kegmaster"
+  ]
+ },
+ {
+  "name": "HUD 보물 칩",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "name": "보물 8종 전부 보유 시 금화 +80",
+  "ok": true,
+  "detail": 80
+ },
+ {
+  "name": "유령 선원 → 재생·공속",
+  "ok": true,
+  "detail": {
+   "rate0": 1,
+   "rate1": 1.08,
+   "regen": 2
+  }
+ },
+ {
+  "name": "황금 탄환 → 격침 시 금화 +1",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "name": "도탄 포탄 → 1회 도탄",
+  "ok": true,
+  "detail": {
+   "bounces": 1,
+   "bLost": 18
+  }
+ },
+ {
+  "name": "번개 작살 → 연쇄 감전",
+  "ok": true,
+  "detail": {
+   "c1": 500,
+   "c2": 480,
+   "fx": 2
+  }
+ },
+ {
+  "name": "강철 뱃머리 → 돌격 쿨 -30%",
+  "ok": true,
+  "detail": {
+   "base": 4.4,
+   "withRelic": 3.08
+  }
+ },
+ {
+  "name": "화염 항적 → 불길 생성",
+  "ok": true,
+  "detail": {
+   "warns": 3
+  }
+ },
+ {
+  "name": "순풍의 인장 → 해류 강화",
+  "ok": true,
+  "detail": {
+   "speed": 1.525,
+   "rate": 1.3
+  }
+ },
+ {
+  "name": "잭 → 현측 포격 폭발 피해",
+  "ok": true,
+  "detail": {
+   "splash": 22,
+   "dmgW": 1.2
+  }
+ },
+ {
+  "name": "리나 → 2연발 작살",
+  "ok": true,
+  "detail": {
+   "harpoons": 2,
+   "speed": 1.12,
+   "turn": 1.2
+  }
+ },
+ {
+  "name": "리나 → 기동·선회 상승",
+  "ok": true,
+  "detail": {
+   "harpoons": 2,
+   "speed": 1.12,
+   "turn": 1.2
+  }
+ },
+ {
+  "name": "브람 → 돌격 충격파",
+  "ok": true,
+  "detail": {
+   "shock": 71,
+   "hpBonus": 182
+  }
+ },
+ {
+  "name": "정예 격침 40~50ms 히트스톱·플래시·물기둥",
+  "ok": true,
+  "detail": {
+   "stop": 0.045,
+   "flash": 0.1,
+   "spout": 1,
+   "freeze": true,
+   "frames": 3,
+   "bossStop": 0.075
+  }
+ },
+ {
+  "name": "히트스톱 동안 세계 정지",
+  "ok": true,
+  "detail": {
+   "stop": 0.045,
+   "flash": 0.1,
+   "spout": 1,
+   "freeze": true,
+   "frames": 3,
+   "bossStop": 0.075
+  }
+ },
+ {
+  "name": "보스 격침 히트스톱",
+  "ok": true,
+  "detail": 0.075
+ },
+ {
+  "name": "편대 러시 이벤트",
+  "ok": true,
+  "detail": {
+   "a": {
+    "n": 1,
+    "enemies": 5
+   },
+   "b": {
+    "n": 2,
+    "mines": 4,
+    "currents": 0
+   },
+   "c": {
+    "n": 3
+   }
+  }
+ },
+ {
+  "name": "기뢰/해류 이벤트",
+  "ok": true,
+  "detail": {
+   "a": {
+    "n": 1,
+    "enemies": 5
+   },
+   "b": {
+    "n": 2,
+    "mines": 4,
+    "currents": 0
+   },
+   "c": {
+    "n": 3
+   }
+  }
+ },
+ {
+  "name": "도감 38종 (보물 8 · 기믹 3 추가)",
+  "ok": true,
+  "detail": {
+   "all": 38,
+   "relic": 8,
+   "gimmick": 3,
+   "tabs": 9,
+   "rows": 8
+  }
+ },
+ {
+  "name": "도감 탭 9개 · 보물 목록 8행",
+  "ok": true,
+  "detail": {
+   "all": 38,
+   "relic": 8,
+   "gimmick": 3,
+   "tabs": 9,
+   "rows": 8
+  }
+ },
+ {
+  "name": "이어하기에 보물 유지",
+  "ok": true,
+  "detail": {
+   "ok": true,
+   "relics": [
+    "steelram",
+    "goldbullet"
+   ]
+  }
+ },
+ {
+  "name": "장비 레벨에 따라 현측 포문 증가",
+  "ok": true,
+  "detail": {
+   "base": {
+    "ports": 1,
+    "row": 0
+   },
+   "full": {
+    "ports": 4,
+    "row": 2,
+    "imgs": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  }
+ },
+ {
+  "name": "HUD 보물 칩 갱신",
+  "ok": true,
+  "detail": {
+   "ports": 4,
+   "row": 2,
+   "imgs": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ },
+ {
+  "name": "장비 스프라이트 7종 로드",
+  "ok": true,
+  "detail": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "name": "3해역 장비·기믹 렌더 상태 정상",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "pageerror/console.error 0",
+  "ok": true,
+  "detail": []
+ }
+]
