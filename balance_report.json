@@ -6,360 +6,101 @@
    "screen": "result",
    "zone": 3,
    "zoneT": 0,
-   "level": 42,
-   "kills": 1481,
-   "gold": 10121,
-   "hp": 129,
-   "maxHp": 252,
-   "time": 925,
-   "picks": 41,
-   "wep": {
-    "broadside": 5,
-    "swivel": 5,
-    "harpoon": 5,
-    "escort": 5,
-    "flame": 5,
-    "mortar": 4
-   },
-   "pas": {
-    "oak": 2,
-    "ramplate": 4,
-    "sail": 2
-   },
-   "evo": {
-    "escort": 1,
-    "flame": 1
-   },
-   "boss": -0.0,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 14
-    },
-    {
-     "zone": 1,
-     "t": 558.0833333331544,
-     "dur": 24
-    },
-    {
-     "zone": 2,
-     "t": 885.8333333328563,
-     "dur": 35
-    }
-   ],
-   "lastBoss": 35
-  }
- ],
- [
-  0,
-  "lina",
-  {
-   "screen": "result",
-   "zone": 2,
-   "zoneT": 255,
-   "level": 32,
-   "kills": 897,
-   "gold": 5577,
-   "hp": 0,
-   "maxHp": 234,
-   "time": 661,
-   "picks": 31,
-   "wep": {
-    "harpoon": 4,
-    "broadside": 5,
-    "flame": 5,
-    "escort": 4,
-    "mortar": 3
-   },
-   "pas": {
-    "ramplate": 4,
-    "oak": 1,
-    "gunner": 1,
-    "magnet": 2,
-    "powder": 3
-   },
-   "evo": {
-    "flame": 1
-   },
-   "boss": null,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 35
-    },
-    {
-     "zone": 1,
-     "t": 578.3499999998027,
-     "dur": 34
-    }
-   ],
-   "lastBoss": 34
-  }
- ],
- [
-  0,
-  "bram",
-  {
-   "screen": "result",
-   "zone": 3,
-   "zoneT": 0,
-   "level": 42,
-   "kills": 1488,
-   "gold": 10084,
-   "hp": 167,
-   "maxHp": 300,
-   "time": 930,
-   "picks": 41,
-   "wep": {
-    "broadside": 5,
-    "swivel": 5,
-    "harpoon": 5,
-    "flame": 5,
-    "mortar": 2,
-    "escort": 3
-   },
-   "pas": {
-    "ramplate": 2,
-    "oak": 3,
-    "sail": 2,
-    "gunner": 3,
-    "magnet": 2,
-    "powder": 2
-   },
-   "evo": {
-    "flame": 1,
-    "swivel": 1,
-    "harpoon": 1,
-    "broadside": 1
-   },
-   "boss": -0.0,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 22
-    },
-    {
-     "zone": 1,
-     "t": 565.2999999998145,
-     "dur": 25
-    },
-    {
-     "zone": 2,
-     "t": 894.1166666661821,
-     "dur": 32
-    }
-   ],
-   "lastBoss": 32
-  }
- ],
- [
-  3,
-  "jack",
-  {
-   "screen": "result",
-   "zone": 3,
-   "zoneT": 0,
-   "level": 42,
-   "kills": 1474,
-   "gold": 10024,
-   "hp": 114,
-   "maxHp": 252,
-   "time": 921,
-   "picks": 41,
-   "wep": {
-    "broadside": 5,
-    "harpoon": 5,
-    "mortar": 5,
-    "swivel": 5,
-    "escort": 5,
-    "flame": 5
-   },
-   "pas": {
-    "sail": 2,
-    "oak": 2,
-    "magnet": 4
-   },
-   "evo": {
-    "harpoon": 1,
-    "escort": 1,
-    "mortar": 1
-   },
-   "boss": -0.0,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 14
-    },
-    {
-     "zone": 1,
-     "t": 557.9499999998212,
-     "dur": 22
-    },
-    {
-     "zone": 2,
-     "t": 883.6666666661916,
-     "dur": 34
-    }
-   ],
-   "lastBoss": 34
-  }
- ],
- [
-  3,
-  "lina",
-  {
-   "screen": "result",
-   "zone": 3,
-   "zoneT": 0,
-   "level": 42,
-   "kills": 1501,
-   "gold": 10301,
-   "hp": 176,
-   "maxHp": 234,
-   "time": 909,
-   "picks": 41,
-   "wep": {
-    "harpoon": 5,
-    "broadside": 5,
-    "swivel": 5,
-    "escort": 5,
-    "mortar": 5,
-    "flame": 5
-   },
-   "pas": {
-    "powder": 3,
-    "gunner": 2,
-    "oak": 1,
-    "magnet": 2
-   },
-   "evo": {
-    "broadside": 1,
-    "swivel": 1,
-    "mortar": 1
-   },
-   "boss": -0.0,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 15
-    },
-    {
-     "zone": 1,
-     "t": 558.1666666664877,
-     "dur": 14
-    },
-    {
-     "zone": 2,
-     "t": 876.0666666661986,
-     "dur": 30
-    }
-   ],
-   "lastBoss": 30
-  }
- ],
- [
-  3,
-  "bram",
-  {
-   "screen": "result",
-   "zone": 3,
-   "zoneT": 0,
-   "level": 41,
-   "kills": 1454,
-   "gold": 9824,
-   "hp": 222,
-   "maxHp": 282,
-   "time": 940,
-   "picks": 40,
-   "wep": {
-    "broadside": 5,
-    "flame": 5,
-    "escort": 5,
-    "swivel": 4,
-    "mortar": 5,
-    "harpoon": 1
-   },
-   "pas": {
-    "ramplate": 2,
-    "powder": 2,
-    "sail": 2,
-    "oak": 2,
-    "magnet": 3
-   },
-   "evo": {
-    "flame": 1,
-    "escort": 1,
-    "broadside": 1,
-    "mortar": 1
-   },
-   "boss": -0.0,
-   "bossLog": [
-    {
-     "zone": 0,
-     "t": 240.00000000008313,
-     "dur": 28
-    },
-    {
-     "zone": 1,
-     "t": 571.1666666664759,
-     "dur": 26
-    },
-    {
-     "zone": 2,
-     "t": 900.4499999995097,
-     "dur": 36
-    }
-   ],
-   "lastBoss": 36
-  }
- ],
- [
-  5,
-  "jack",
-  {
-   "screen": "result",
-   "zone": 2,
-   "zoneT": 38,
    "level": 39,
-   "kills": 1352,
-   "gold": 8535,
-   "hp": 0,
+   "kills": 1255,
+   "gold": 8619,
+   "hp": 240,
    "maxHp": 252,
-   "time": 850,
+   "time": 902,
    "picks": 38,
    "wep": {
     "broadside": 5,
-    "flame": 5,
-    "harpoon": 5,
-    "escort": 5,
     "swivel": 5,
+    "flame": 5,
+    "mortar": 4,
+    "harpoon": 5,
+    "escort": 5
+   },
+   "pas": {
+    "oak": 2,
+    "sail": 2,
+    "gunner": 1,
+    "powder": 2
+   },
+   "evo": {
+    "harpoon": 1,
+    "broadside": 1,
+    "escort": 1
+   },
+   "boss": -0.0,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 11
+    },
+    {
+     "zone": 1,
+     "t": 554.3499999998245,
+     "dur": 18
+    },
+    {
+     "zone": 2,
+     "t": 875.949999999532,
+     "dur": 23
+    }
+   ],
+   "lastBoss": 23
+  }
+ ],
+ [
+  0,
+  "lina",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1264,
+   "gold": 8855,
+   "hp": 160,
+   "maxHp": 252,
+   "time": 897,
+   "picks": 38,
+   "wep": {
+    "harpoon": 5,
+    "broadside": 5,
+    "swivel": 5,
+    "escort": 5,
     "mortar": 5
    },
    "pas": {
     "oak": 2,
-    "powder": 2,
-    "ramplate": 2
+    "ramplate": 1,
+    "powder": 3,
+    "gunner": 3,
+    "sail": 3
    },
    "evo": {
-    "escort": 1,
     "broadside": 1,
-    "flame": 1
+    "escort": 1,
+    "swivel": 1
    },
-   "boss": null,
+   "boss": -0.0,
    "bossLog": [
     {
      "zone": 0,
      "t": 240.00000000008313,
-     "dur": 20
+     "dur": 13
     },
     {
      "zone": 1,
-     "t": 563.8499999998159,
+     "t": 556.9666666664888,
+     "dur": 12
+    },
+    {
+     "zone": 2,
+     "t": 872.8833333328681,
      "dur": 21
     }
    ],
@@ -367,38 +108,198 @@
   }
  ],
  [
-  5,
-  "lina",
+  0,
+  "bram",
   {
    "screen": "result",
    "zone": 3,
    "zoneT": 0,
-   "level": 42,
-   "kills": 1478,
-   "gold": 10268,
-   "hp": 142,
-   "maxHp": 216,
-   "time": 921,
-   "picks": 41,
+   "level": 39,
+   "kills": 1273,
+   "gold": 8955,
+   "hp": 216,
+   "maxHp": 246,
+   "time": 907,
+   "picks": 38,
    "wep": {
-    "harpoon": 5,
     "broadside": 5,
+    "mortar": 5,
     "flame": 5,
     "swivel": 5,
+    "escort": 4,
+    "harpoon": 5
+   },
+   "pas": {
+    "ramplate": 2,
+    "powder": 2,
+    "gunner": 3,
+    "sail": 1
+   },
+   "evo": {
+    "flame": 1,
+    "broadside": 1,
+    "swivel": 1
+   },
+   "boss": -0.0,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 18
+    },
+    {
+     "zone": 1,
+     "t": 561.6833333331512,
+     "dur": 15
+    },
+    {
+     "zone": 2,
+     "t": 879.8833333328618,
+     "dur": 23
+    }
+   ],
+   "lastBoss": 23
+  }
+ ],
+ [
+  3,
+  "jack",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1269,
+   "gold": 8896,
+   "hp": 49,
+   "maxHp": 216,
+   "time": 916,
+   "picks": 38,
+   "wep": {
+    "broadside": 5,
+    "harpoon": 5,
+    "swivel": 4,
+    "flame": 5,
     "escort": 5,
     "mortar": 5
    },
    "pas": {
     "magnet": 2,
-    "gunner": 2,
     "sail": 3,
+    "gunner": 1,
     "powder": 2
    },
    "evo": {
-    "swivel": 1,
     "harpoon": 1,
-    "mortar": 1,
     "broadside": 1
+   },
+   "boss": -1,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 14
+    },
+    {
+     "zone": 1,
+     "t": 557.3666666664884,
+     "dur": 23
+    },
+    {
+     "zone": 2,
+     "t": 884.366666666191,
+     "dur": 28
+    }
+   ],
+   "lastBoss": 28
+  }
+ ],
+ [
+  3,
+  "lina",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1254,
+   "gold": 8850,
+   "hp": 248,
+   "maxHp": 252,
+   "time": 920,
+   "picks": 38,
+   "wep": {
+    "harpoon": 5,
+    "broadside": 5,
+    "flame": 5,
+    "escort": 5,
+    "mortar": 5,
+    "swivel": 5
+   },
+   "pas": {
+    "sail": 2,
+    "oak": 2,
+    "ramplate": 2,
+    "magnet": 1
+   },
+   "evo": {
+    "escort": 1,
+    "harpoon": 1
+   },
+   "boss": -0.0,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 14
+    },
+    {
+     "zone": 1,
+     "t": 557.7333333331547,
+     "dur": 22
+    },
+    {
+     "zone": 2,
+     "t": 883.4999999995251,
+     "dur": 33
+    }
+   ],
+   "lastBoss": 33
+  }
+ ],
+ [
+  3,
+  "bram",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1264,
+   "gold": 8841,
+   "hp": 273,
+   "maxHp": 300,
+   "time": 906,
+   "picks": 38,
+   "wep": {
+    "broadside": 5,
+    "mortar": 5,
+    "escort": 5,
+    "harpoon": 5,
+    "swivel": 5,
+    "flame": 1
+   },
+   "pas": {
+    "ramplate": 1,
+    "oak": 3,
+    "powder": 3,
+    "gunner": 3,
+    "magnet": 1
+   },
+   "evo": {
+    "escort": 1,
+    "broadside": 1,
+    "swivel": 1
    },
    "boss": -0.0,
    "bossLog": [
@@ -409,16 +310,126 @@
     },
     {
      "zone": 1,
-     "t": 559.5833333331531,
-     "dur": 22
+     "t": 559.3999999998199,
+     "dur": 18
     },
     {
      "zone": 2,
-     "t": 885.5999999995232,
-     "dur": 32
+     "t": 881.5166666661936,
+     "dur": 21
     }
    ],
-   "lastBoss": 32
+   "lastBoss": 21
+  }
+ ],
+ [
+  5,
+  "jack",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1263,
+   "gold": 8670,
+   "hp": 206,
+   "maxHp": 216,
+   "time": 908,
+   "picks": 38,
+   "wep": {
+    "broadside": 5,
+    "harpoon": 5,
+    "flame": 5,
+    "escort": 5,
+    "swivel": 5,
+    "mortar": 2
+   },
+   "pas": {
+    "ramplate": 2,
+    "magnet": 1,
+    "powder": 2,
+    "sail": 2,
+    "gunner": 2
+   },
+   "evo": {
+    "flame": 1,
+    "broadside": 1,
+    "swivel": 1
+   },
+   "boss": -0.0,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 14
+    },
+    {
+     "zone": 1,
+     "t": 557.6499999998215,
+     "dur": 18
+    },
+    {
+     "zone": 2,
+     "t": 878.916666666196,
+     "dur": 26
+    }
+   ],
+   "lastBoss": 26
+  }
+ ],
+ [
+  5,
+  "lina",
+  {
+   "screen": "result",
+   "zone": 3,
+   "zoneT": 0,
+   "level": 39,
+   "kills": 1258,
+   "gold": 8943,
+   "hp": 234,
+   "maxHp": 252,
+   "time": 925,
+   "picks": 38,
+   "wep": {
+    "harpoon": 5,
+    "broadside": 5,
+    "mortar": 5,
+    "flame": 5,
+    "swivel": 5,
+    "escort": 3
+   },
+   "pas": {
+    "oak": 2,
+    "sail": 2,
+    "ramplate": 2,
+    "gunner": 1,
+    "powder": 1,
+    "magnet": 2
+   },
+   "evo": {
+    "flame": 1,
+    "harpoon": 1
+   },
+   "boss": -0.0,
+   "bossLog": [
+    {
+     "zone": 0,
+     "t": 240.00000000008313,
+     "dur": 21
+    },
+    {
+     "zone": 1,
+     "t": 564.5833333331485,
+     "dur": 25
+    },
+    {
+     "zone": 2,
+     "t": 893.2499999995163,
+     "dur": 28
+    }
+   ],
+   "lastBoss": 28
   }
  ],
  [
@@ -428,51 +439,52 @@
    "screen": "result",
    "zone": 3,
    "zoneT": 0,
-   "level": 41,
-   "kills": 1473,
-   "gold": 9901,
-   "hp": 247,
-   "maxHp": 282,
-   "time": 938,
-   "picks": 40,
+   "level": 39,
+   "kills": 1269,
+   "gold": 8869,
+   "hp": 231,
+   "maxHp": 264,
+   "time": 933,
+   "picks": 38,
    "wep": {
     "broadside": 5,
     "harpoon": 5,
-    "flame": 5,
-    "escort": 5,
+    "mortar": 5,
     "swivel": 5,
-    "mortar": 5
+    "escort": 4,
+    "flame": 2
    },
    "pas": {
     "ramplate": 2,
     "sail": 2,
-    "magnet": 3,
-    "oak": 2
+    "magnet": 4,
+    "powder": 2,
+    "oak": 1
    },
    "evo": {
-    "flame": 1,
     "harpoon": 1,
-    "mortar": 1
+    "mortar": 1,
+    "broadside": 1
    },
    "boss": -0.0,
    "bossLog": [
     {
      "zone": 0,
      "t": 240.00000000008313,
-     "dur": 23
+     "dur": 28
     },
     {
      "zone": 1,
-     "t": 566.9166666664797,
-     "dur": 23
+     "t": 571.1333333331426,
+     "dur": 26
     },
     {
      "zone": 2,
-     "t": 893.6999999995159,
-     "dur": 40
+     "t": 900.9833333328426,
+     "dur": 28
     }
    ],
-   "lastBoss": 40
+   "lastBoss": 28
   }
  ]
 ]

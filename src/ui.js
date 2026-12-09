@@ -184,6 +184,12 @@ var UI = (function () {
     });
     G.on('wavepulse', function () { el.wavepulse.classList.remove('hidden'); setTimeout(function () { el.wavepulse.classList.add('hidden'); }, 1800); });
     G.on('level', function () { renderCards(); showScreen('level'); syncLevelHead(); });
+    G.on('applied', function (msg) {
+      if (!el.lvApplied || !msg) return;
+      el.lvApplied.textContent = '적용 — ' + msg;
+      el.lvApplied.classList.remove('empty');
+      el.lvApplied.style.animation = 'none'; void el.lvApplied.offsetWidth; el.lvApplied.style.animation = '';
+    });
     G.on('sink', function (d) { renderResult(false, d); });
     G.on('victory', function (d) { renderResult(true, d); });
     G.on('bossdown', function () { el.bossbar.classList.add('hidden'); });
@@ -213,6 +219,9 @@ var UI = (function () {
     });
     var map = { title: el.screenTitle, caps: el.screenCaps, level: el.screenLevel, yard: el.screenYard, pause: el.screenPause, result: el.screenResult, how: el.screenHow, codex: el.screenCodex };
     if (name !== 'codex') codexOpen = false;
+    if (name !== 'level') {
+      if (el.lvApplied) { el.lvApplied.textContent = ''; el.lvApplied.classList.add('empty'); }
+    }
     if (map[name]) map[name].classList.remove('hidden');
     var inGame = name === 'pause';
     if (G.state && G.state.screen === 'play') inGame = true;
@@ -423,6 +432,7 @@ var UI = (function () {
         var pv = G.state.pas[w.evoPassive] || 0;
         lvl = (G.state.wep[c.id] || 0) + 1; max = w.max; ic = w.icon;
         kick = '무기 · Lv ' + lvl + (lvl >= max ? ' 최대' : '');
+        if (G.effectText) kick += ' · ' + G.effectText(c);
         name = w.name; desc = w.desc;
         var evoName = D.EVOLUTIONS[w.evo].name;
         if (lvl >= max && pv >= 2) { cls += ' evo'; kick = '진화 조건 충족'; badge = '진화 가능!'; plus = '+' + D.PASSIVES[w.evoPassive].name + ' → ' + evoName; }
@@ -431,7 +441,7 @@ var UI = (function () {
       } else if (c.t === 'pas') {
         var p = D.PASSIVES[c.id];
         lvl = (G.state.pas[c.id] || 0) + 1; max = p.max; ic = p.icon;
-        kick = '패시브 · Lv ' + lvl;
+        kick = '패시브 · Lv ' + lvl + (G.effectText ? ' · ' + G.effectText(c) : '');
         name = p.name; desc = p.desc;
         var evoFor = null;
         Object.keys(G.state.wep).forEach(function (id) {
@@ -445,6 +455,8 @@ var UI = (function () {
         cls += ' evo'; ic = e.icon; kick = '진화!';
         name = e.name; desc = e.desc; lvl = max = w2.max;
         plus = '기존 ' + w2.name + ' → ' + e.name;
+      } else if (c.t === 'gold') {
+        ic = 'coin'; kick = '보급'; name = '금화 보급'; desc = '금화 40을 즉시 받습니다.';
       } else {
         ic = 'oak'; kick = '수리'; name = '선체 수리'; desc = '선체를 최대치의 45%만큼 즉시 회복합니다.';
       }

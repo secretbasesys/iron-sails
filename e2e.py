@@ -126,7 +126,8 @@ def run(pg, w, h, tag, dpr=1):
         pg.click("#cardList .card:first-child")
         pg.wait_for_timeout(150)
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_play.png")
-    # 돌격
+    # 돌격 (직전 격침 경험치로 레벨업 화면이 떠 있을 수 있으니 먼저 정리)
+    clear_levels(pg)
     cd0 = pg.evaluate("IS.state().ramCd")
     pg.click("#btnRam")
     pg.wait_for_timeout(120)

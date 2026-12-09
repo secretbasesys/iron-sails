@@ -117,6 +117,9 @@
       spawnAt: function (type, x, y) {
         var e = G.spawnEnemy(type || 'sloop', x, y, false); e.spawnT = 0.01; return G.qaState();
       },
+      spawnRef: function (type, x, y, elite) {
+        var e = G.spawnEnemy(type || 'sloop', x, y, !!elite); e.spawnT = 0; return e;
+      },
       boss: function (zone) {
         if (zone != null) { G.state.zone = zone; G.state.zoneDef = D.ZONES[zone % 3]; }
         G.state.zoneT = 0; G.state.phase = 'sail';

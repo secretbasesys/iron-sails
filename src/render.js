@@ -906,6 +906,26 @@ var R = (function () {
       drawShipSprite(p.sprite, p.x, p.y, p.angle, D.hullFor(S.level).w * 1.5, 1, 0, '#ffffff');
       cx.globalAlpha = 1;
     }
+    // 선회포 포탑: 배 위에서 가장 가까운 적을 조준한다 (업그레이드하면 포신이 길어지고 진화하면 금색)
+    if (S.wep.swivel) {
+      var tgt = G.nearestEnemy(p.x, p.y, 420);
+      var ta = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : p.angle;
+      var px3 = sx(p.x) - Math.cos(p.angle) * 9 * SC, py3 = sy(p.y) - Math.sin(p.angle) * 9 * SC;
+      var tcol = S.evo.swivel ? '#ffd166' : '#8ce0ff';
+      cx.save();
+      cx.translate(px3, py3);
+      cx.rotate(ta);
+      cx.fillStyle = '#0b1e2d';
+      cx.beginPath(); cx.arc(0, 0, 5.2 * SC, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = tcol;
+      cx.fillRect(1.2 * SC, -1.3 * SC, (6.5 + 1.3 * S.wep.swivel) * SC * (S.evo.swivel ? 1.3 : 1), 2.6 * SC);
+      cx.strokeStyle = tcol; cx.lineWidth = 1.4 * SC;
+      cx.beginPath(); cx.arc(0, 0, 5.2 * SC, 0, Math.PI * 2); cx.stroke();
+      cx.globalAlpha = .9; cx.fillStyle = tcol;
+      cx.beginPath(); cx.arc(0, 0, 1.7 * SC, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+      cx.globalAlpha = 1;
+    }
     // 화염 방사선: 부채꼴 그라디언트 + 흔들리는 불티
     if (S.wep.flame) {
       var len = (110 + 15 * S.wep.flame) * SC;
@@ -1059,17 +1079,19 @@ var R = (function () {
     for (var j = 0; j < S.ebullets.length; j++) {
       var e = S.ebullets[j];
       var ex = sx(e.x), ey = sy(e.y);
-      var col = e.k === 'ink' ? '#5b3d8f' : e.k === 'lava' ? '#ff7a3d' : e.k === 'frost' ? '#8ce0ff' : '#ff8f7a';
-      cx.globalAlpha = .34;
+      var col = e.k === 'ink' ? '#7a55c8' : e.k === 'lava' ? '#ff7a3d' : e.k === 'frost' ? '#8ce0ff' : '#ff2b3d';
+      // 은은한 잔광
+      cx.globalAlpha = .20;
       cx.fillStyle = col;
-      cx.beginPath(); cx.arc(ex, ey, e.r * 2 * SC, 0, Math.PI * 2); cx.fill();
+      cx.beginPath(); cx.arc(ex, ey, e.r * 1.9 * SC, 0, Math.PI * 2); cx.fill();
       cx.globalAlpha = 1;
-      cx.fillStyle = '#241018';
-      cx.beginPath(); cx.arc(ex, ey + 1.5 * SC, e.r * 1.05 * SC, 0, Math.PI * 2); cx.fill();
+      // 어두운 테두리 → 선명한 색 → 흰 핵: 아군 탄(크림·금색)과 확실히 갈린다
+      cx.fillStyle = '#1a0710';
+      cx.beginPath(); cx.arc(ex, ey, e.r * 1.24 * SC, 0, Math.PI * 2); cx.fill();
       cx.fillStyle = col;
       cx.beginPath(); cx.arc(ex, ey, e.r * SC, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#fff';
-      cx.fillRect(ex - 1.2 * SC, ey - 1.2 * SC, 2.4 * SC, 2.4 * SC);
+      cx.fillStyle = '#ffffff';
+      cx.beginPath(); cx.arc(ex, ey, Math.max(1.4, e.r * 0.42) * SC, 0, Math.PI * 2); cx.fill();
     }
   }
 
@@ -1191,32 +1213,60 @@ var R = (function () {
     }
   }
 
-  /* ---------------- 화면 가장자리 적 표시 ---------------- */
+  /* ---------------- 화면 가장자리 적 표시 ----------------
+     화면 밖에서 다가오는 보스·정예·화공선·충각선만 방향 화살표로 알린다(일반 범선은 넣지 않아 깔끔하게). */
   function drawEdgeMarkers(S) {
     var p = S.player; if (!p) return;
-    var list = [];
+    var list = [], i;
     if (S.boss && !S.boss.dead) list.push({ e: S.boss, boss: true });
-    for (var i = 0; i < S.enemies.length; i++) {
-      var e = S.enemies[i];
-      if (e.dead) continue;
-      var d = D.dist(p.x, p.y, e.x, e.y);
-      if (d < 380) continue;
-      list.push({ e: e });
-      if (list.length > 6) break;
+    for (i = 0; i < S.enemies.length; i++) {
+      var en0 = S.enemies[i];
+      if (!en0 || en0.dead || en0.spawnT > 0) continue;
+      if (!(en0.elite || en0.kind === 'fire' || en0.kind === 'ram')) continue;
+      if (D.dist(p.x, p.y, en0.x, en0.y) > 1000) continue;
+      list.push({ e: en0 });
     }
+    if (!list.length) return;
+    // HUD(상단 110px · 하단 130px)에 가리지 않게 안쪽으로 좁힌다
+    var padX = 34, padT = Math.max(46, Math.min(112, H * 0.14)), padB = Math.max(46, Math.min(132, H * 0.16));
+    var cxs = W / 2, cys = H / 2;
+    var hw = Math.max(20, cxs - padX), hhTop = Math.max(20, cys - padT), hhBot = Math.max(20, cys - padB);
     for (var j = 0; j < list.length; j++) {
       var en = list[j].e;
       var ex = sx(en.x), ey = sy(en.y);
-      if (ex > 8 && ex < W - 8 && ey > 8 && ey < H - 8) continue;
-      var ang = Math.atan2(en.y - p.y, en.x - p.x);
-      var cx0 = W / 2, cy0 = H / 2;
-      var rad = Math.min(W, H) * 0.44;
-      var mx = cx0 + Math.cos(ang) * rad, my = cy0 + Math.sin(ang) * rad;
+      if (ex > padX && ex < W - padX && ey > padT && ey < H - padB) continue;
+      var dx = ex - cxs, dy = ey - cys;
+      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
+      var hh = dy > 0 ? hhBot : hhTop;
+      var t = Math.min(hw / Math.max(0.01, Math.abs(dx)), hh / Math.max(0.01, Math.abs(dy)));
+      var mx = cxs + dx * t, my = cys + dy * t;
+      var ang = Math.atan2(dy, dx);
+      var boss = !!list[j].boss;
+      var col = boss ? '#ff5a4a' : en.elite ? '#ffd166' : en.kind === 'fire' ? '#ff8f4a' : '#ffc2ad';
+      var pulse = 0.68 + 0.32 * Math.sin(T * (boss ? 7 : 4));
+      var rad = boss ? 15 : 11;
       cx.save();
-      cx.translate(mx, my); cx.rotate(ang);
-      cx.globalAlpha = list[j].boss ? .95 : .6;
-      cx.fillStyle = list[j].boss ? '#ff6b57' : '#ffb199';
-      cx.beginPath(); cx.moveTo(6, 0); cx.lineTo(-5, -5); cx.lineTo(-5, 5); cx.closePath(); cx.fill();
+      cx.translate(mx, my);
+      // 바탕 원 + 테두리: 바다 배경에서도 또렷하게
+      cx.globalAlpha = .55;
+      cx.fillStyle = 'rgba(8,20,32,.82)';
+      cx.beginPath(); cx.arc(0, 0, rad, 0, Math.PI * 2); cx.fill();
+      cx.globalAlpha = .92 * pulse;
+      cx.strokeStyle = col; cx.lineWidth = boss ? 2.4 : 1.8;
+      cx.beginPath(); cx.arc(0, 0, rad, 0, Math.PI * 2); cx.stroke();
+      if (boss) {
+        cx.globalAlpha = .45 * pulse;
+        cx.beginPath(); cx.arc(0, 0, rad + 5, 0, Math.PI * 2); cx.stroke();
+      }
+      // 진행 방향 화살촉
+      cx.globalAlpha = 1;
+      cx.rotate(ang);
+      var s = boss ? 9 : 7;
+      cx.fillStyle = col;
+      cx.beginPath();
+      cx.moveTo(s + 2, 0); cx.lineTo(-s * .7, -s * .72); cx.lineTo(-s * .3, 0); cx.lineTo(-s * .7, s * .72);
+      cx.closePath(); cx.fill();
+      cx.strokeStyle = 'rgba(10,4,8,.85)'; cx.lineWidth = 1.1; cx.stroke();
       cx.restore();
       cx.globalAlpha = 1;
     }
@@ -1264,7 +1314,7 @@ var R = (function () {
     }
     // 피격 붉은 비네트
     if (S.dmgFlash > 0) {
-      cx.globalAlpha = Math.min(.45, S.dmgFlash * 1.6);
+      cx.globalAlpha = Math.min(.34, S.dmgFlash * 1.3);
       var g = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.72);
       g.addColorStop(0, 'rgba(255,60,40,0)');
       g.addColorStop(1, 'rgba(255,40,30,1)');

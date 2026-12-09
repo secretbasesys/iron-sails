@@ -5,7 +5,7 @@
 'use strict';
 
 var D = (function () {
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }

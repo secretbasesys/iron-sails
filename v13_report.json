@@ -1,0 +1,341 @@
+[
+ {
+  "name": "v1.3.0 버전",
+  "ok": true,
+  "detail": "1.3.0"
+ },
+ {
+  "name": "(b) 현측 대포 Lv1·2·3·4·5 포문 수 [1,2,2,3,4]",
+  "ok": true,
+  "detail": [
+   1,
+   2,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "name": "(b) Lv1→2→4 발사 탄환 수 증가",
+  "ok": true,
+  "detail": [
+   1,
+   2,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "name": "(b) 한 해역 안에서 업그레이드 즉시 반영",
+  "ok": true,
+  "detail": {
+   "shots": [
+    1,
+    2,
+    2,
+    3,
+    4
+   ],
+   "ports": [
+    1,
+    2,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ {
+  "name": "(a) escort 카드 이전 호위함 0",
+  "ok": true,
+  "detail": {
+   "before": 0,
+   "after": 1,
+   "evo": false,
+   "firedFrames": 100,
+   "wep": 1,
+   "shots": 4,
+   "hpLost": 36,
+   "screen": "play",
+   "escorts": 1
+  }
+ },
+ {
+  "name": "(a) escort 카드 획득 시 호위함 1척 생성",
+  "ok": true,
+  "detail": {
+   "before": 0,
+   "after": 1,
+   "evo": false,
+   "firedFrames": 100,
+   "wep": 1,
+   "shots": 4,
+   "hpLost": 36,
+   "screen": "play",
+   "escorts": 1
+  }
+ },
+ {
+  "name": "(a) 호위함이 실제로 사격·명중",
+  "ok": true,
+  "detail": {
+   "shots": 4,
+   "hpLost": 36,
+   "frames": 100
+  }
+ },
+ {
+  "name": "(c) 화면 밖 6척이 3초간 사격 0건",
+  "ok": true,
+  "detail": {
+   "eb": 0,
+   "warns": 0,
+   "blocked": 13,
+   "enemies": 8,
+   "dists": [
+    1107,
+    1248,
+    1315,
+    1350,
+    1125,
+    1257,
+    533,
+    436
+   ],
+   "afterNear": {
+    "eb": 1,
+    "warns": 0
+   }
+  }
+ },
+ {
+  "name": "(c) 화면 밖 사격 시도가 차단됨",
+  "ok": true,
+  "detail": 13
+ },
+ {
+  "name": "(c) 화면 안으로 들어오면 사격 시작",
+  "ok": true,
+  "detail": {
+   "eb": 1,
+   "warns": 0
+  }
+ },
+ {
+  "name": "(d) 전 무기 5렙 사격 2초 화면 흔들림 0",
+  "ok": true,
+  "detail": {
+   "shots": 14,
+   "maxVolley": 0,
+   "afterKills": 0,
+   "cap": 5.5,
+   "hurt": 0,
+   "hull": 5.5,
+   "boss": 5.5
+  }
+ },
+ {
+  "name": "(d) 일반 적 20척 연속 격침 흔들림 0",
+  "ok": true,
+  "detail": {
+   "shots": 14,
+   "maxVolley": 0,
+   "afterKills": 0,
+   "cap": 5.5,
+   "hurt": 0,
+   "hull": 5.5,
+   "boss": 5.5
+  }
+ },
+ {
+  "name": "(d) 큰 이벤트 흔들림 상한 5.5",
+  "ok": true,
+  "detail": {
+   "shots": 14,
+   "maxVolley": 0,
+   "afterKills": 0,
+   "cap": 5.5,
+   "hurt": 0,
+   "hull": 5.5,
+   "boss": 5.5
+  }
+ },
+ {
+  "name": "(f) 웨이브 간격 초반 ~3.2초",
+  "ok": true,
+  "detail": [
+   3.2,
+   3.18,
+   3.16
+  ]
+ },
+ {
+  "name": "(f) 웨이브 간격 후반 ~1.6초",
+  "ok": true,
+  "detail": [
+   1.68,
+   1.67,
+   1.66
+  ]
+ },
+ {
+  "name": "(g) 레벨업 직후 레벨업 화면에 '적용' 칩",
+  "ok": true,
+  "detail": {
+   "text": "적용 — 화약 Lv1 · 모든 피해 +15%",
+   "hidden": false,
+   "empty": false,
+   "screen": "level"
+  }
+ },
+ {
+  "name": "(g) 전투 복귀 시 적용 토스트",
+  "ok": true,
+  "detail": {
+   "text": "화약 Lv2 · 모든 피해 +30% 적용",
+   "hidden": false,
+   "cls": "toast good"
+  }
+ },
+ {
+  "name": "(e) 화약 → 모든 피해 +15%/Lv",
+  "ok": true,
+  "detail": [
+   1,
+   1.75
+  ]
+ },
+ {
+  "name": "(e) 장전수 → 공속 +12%/Lv",
+  "ok": true,
+  "detail": [
+   1,
+   1.6
+  ]
+ },
+ {
+  "name": "(e) 돛 → 속도·선회 증가",
+  "ok": true,
+  "detail": [
+   1,
+   1.35,
+   1,
+   1.4
+  ]
+ },
+ {
+  "name": "(e) 참나무 → 최대 선체 +18/Lv",
+  "ok": true,
+  "detail": [
+   152,
+   242
+  ]
+ },
+ {
+  "name": "(e) 자석 → 인양 범위 증가",
+  "ok": true,
+  "detail": [
+   138,
+   380
+  ]
+ },
+ {
+  "name": "(e) 충각 철갑 → 돌격 피해↑·쿨↓",
+  "ok": true,
+  "detail": [
+   [
+    1,
+    4.4
+   ],
+   [
+    3,
+    2.64
+   ]
+  ]
+ },
+ {
+  "name": "(e) 현측 대포 Lv5 피해 36.5×잭 1.2=43.8",
+  "ok": true,
+  "detail": [
+   [
+    "ball",
+    43.8
+   ],
+   [
+    "ball",
+    43.8
+   ]
+  ]
+ },
+ {
+  "name": "(e) 선회포 Lv5 피해 20.5",
+  "ok": true,
+  "detail": [
+   [
+    "ball",
+    22.2
+   ],
+   [
+    "swivel",
+    20.5
+   ],
+   [
+    "swivel",
+    20.5
+   ],
+   [
+    "swivel",
+    20.5
+   ]
+  ]
+ },
+ {
+  "name": "(e) 작살 Lv5 피해 50",
+  "ok": true,
+  "detail": [
+   [
+    "ball",
+    22.2
+   ],
+   [
+    "harpoon",
+    50
+   ]
+  ]
+ },
+ {
+  "name": "(e) 박격포 Lv5 피해 64",
+  "ok": true,
+  "detail": [
+   [
+    "mortar",
+    64
+   ]
+  ]
+ },
+ {
+  "name": "(h) 전부 최대일 때 레벨업 카드 3장·예외 0",
+  "ok": true,
+  "detail": {
+   "screen": "level",
+   "cards": [
+    "heal:heal",
+    "gold:gold",
+    "gold:gold"
+   ],
+   "goldDelta": 40,
+   "err": null
+  }
+ },
+ {
+  "name": "(h) 보급(금화) 카드 동작",
+  "ok": true,
+  "detail": 40
+ },
+ {
+  "name": "pageerror/console.error 0",
+  "ok": true,
+  "detail": []
+ }
+]
