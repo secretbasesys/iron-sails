@@ -16,7 +16,8 @@ with sync_playwright() as pw:
     pg.goto(URL)
     pg.wait_for_timeout(600)
     pg.evaluate("IS.debug.start('campaign','jack')")
-    pg.evaluate("IS.debug.god(); IS.debug.stress(); IS.debug.level(9)")
+    pg.evaluate("IS.debug.god(); IS.debug.stress(); IS.debug.level(9); IS.debug.relics()")
+    pg.evaluate("()=>{const S=IS.S; S.wep={broadside:5,swivel:5,mortar:4,flame:4,harpoon:4,escort:2}; S.pas={powder:3,gunner:3,sail:4,ramplate:5}; G.recalc(); G.spawnEscorts(); const p=S.player; G.spawnCurrent(p.x-60,p.y+160,-0.4); G.spawnMine(p.x+170,p.y+40); G.spawnDrift(p.x-200,p.y-150,'gold');}")
     pg.wait_for_timeout(300)
     pg.evaluate("""()=>{
       const s=IS.S;

@@ -36,7 +36,7 @@
  {
   "name": "320 실제 입력 격침",
   "ok": true,
-  "detail": "kills=16 lv=3 hp=152"
+  "detail": "kills=14 lv=3 hp=112"
  },
  {
   "name": "320 레벨업 3택 동작",
@@ -57,9 +57,9 @@
   "name": "320 해적 보물 3택",
   "ok": true,
   "detail": [
+   "ricochet",
    "windward",
-   "steelram",
-   "flametrail"
+   "ghostcrew"
   ]
  },
  {
@@ -99,7 +99,7 @@
    "relics": [
     "0"
    ],
-   "key": "windward",
+   "key": "ricochet",
    "screen": "play"
   }
  },
@@ -268,7 +268,7 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 5800,
+   "hp": 5778,
    "maxHp": 5800,
    "rage": false,
    "state": "idle",
@@ -293,7 +293,7 @@
  {
   "name": "320 fps",
   "ok": true,
-  "detail": 61
+  "detail": 60
  },
  {
   "name": "320 콘솔 에러 0",
@@ -337,7 +337,7 @@
  {
   "name": "360 실제 입력 격침",
   "ok": true,
-  "detail": "kills=13 lv=3 hp=152"
+  "detail": "kills=15 lv=3 hp=165"
  },
  {
   "name": "360 레벨업 3택 동작",
@@ -359,8 +359,8 @@
   "ok": true,
   "detail": [
    "ricochet",
-   "ghostcrew",
-   "windward"
+   "windward",
+   "kegmaster"
   ]
  },
  {
@@ -569,7 +569,7 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 5778,
+   "hp": 5800,
    "maxHp": 5800,
    "rage": false,
    "state": "idle",
@@ -594,7 +594,7 @@
  {
   "name": "360 fps",
   "ok": true,
-  "detail": 61
+  "detail": 60
  },
  {
   "name": "360 콘솔 에러 0",
@@ -638,7 +638,7 @@
  {
   "name": "390 실제 입력 격침",
   "ok": true,
-  "detail": "kills=13 lv=3 hp=138"
+  "detail": "kills=14 lv=3 hp=136"
  },
  {
   "name": "390 레벨업 3택 동작",
@@ -648,7 +648,7 @@
  {
   "name": "390 돌격 버튼",
   "ok": true,
-  "detail": "cd 0->4.25"
+  "detail": "cd 0->4.27"
  },
  {
   "name": "390 일시정지",
@@ -659,9 +659,9 @@
   "name": "390 해적 보물 3택",
   "ok": true,
   "detail": [
-   "ricochet",
    "kegmaster",
-   "windward"
+   "goldbullet",
+   "ghostcrew"
   ]
  },
  {
@@ -701,7 +701,7 @@
    "relics": [
     "0"
    ],
-   "key": "ricochet",
+   "key": "kegmaster",
    "screen": "play"
   }
  },
@@ -713,7 +713,7 @@
  {
   "name": "390 이어하기 버튼",
   "ok": true,
-  "detail": "이어서 항해 · 1해역 2:12"
+  "detail": "이어서 항해 · 1해역 2:13"
  },
  {
   "name": "390 새로고침 이어하기",
@@ -740,19 +740,19 @@
   "detail": [
    {
     "x": 12,
-    "y": 262,
+    "y": 284,
     "w": 366,
     "h": 134
    },
    {
     "x": 12,
-    "y": 402,
+    "y": 424,
     "w": 366,
     "h": 134
    },
    {
     "x": 12,
-    "y": 542,
+    "y": 564,
     "w": 366,
     "h": 134
    }
@@ -773,19 +773,19 @@
   "detail": [
    {
     "x": 12,
-    "y": 262,
+    "y": 284,
     "w": 366,
     "h": 134
    },
    {
     "x": 12,
-    "y": 402,
+    "y": 424,
     "w": 366,
     "h": 134
    },
    {
     "x": 12,
-    "y": 542,
+    "y": 564,
     "w": 366,
     "h": 134
    }
@@ -870,7 +870,7 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 5800,
+   "hp": 5756,
    "maxHp": 5800,
    "rage": false,
    "state": "idle",
@@ -895,7 +895,7 @@
  {
   "name": "390 fps",
   "ok": true,
-  "detail": 60
+  "detail": 61
  },
  {
   "name": "390 콘솔 에러 0",
@@ -939,7 +939,7 @@
  {
   "name": "1280 실제 입력 격침",
   "ok": true,
-  "detail": "kills=15 lv=3 hp=152"
+  "detail": "kills=14 lv=3 hp=144"
  },
  {
   "name": "1280 레벨업 3택 동작",
@@ -949,7 +949,7 @@
  {
   "name": "1280 돌격 버튼",
   "ok": true,
-  "detail": "cd 0->4.25"
+  "detail": "cd 0->4.27"
  },
  {
   "name": "1280 일시정지",
@@ -960,9 +960,9 @@
   "name": "1280 해적 보물 3택",
   "ok": true,
   "detail": [
-   "goldbullet",
-   "windward",
-   "kegmaster"
+   "steelram",
+   "kegmaster",
+   "ghostcrew"
   ]
  },
  {
@@ -978,7 +978,7 @@
    "relics": [
     "0"
    ],
-   "key": "goldbullet",
+   "key": "steelram",
    "screen": "play"
   }
  },
@@ -1114,7 +1114,7 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 5778,
+   "hp": 5800,
    "maxHp": 5800,
    "rage": false,
    "state": "idle",
@@ -1139,7 +1139,7 @@
  {
   "name": "1280 fps",
   "ok": true,
-  "detail": 60
+  "detail": 61
  },
  {
   "name": "1280 콘솔 에러 0",
@@ -1183,7 +1183,7 @@
  {
   "name": "844x390 실제 입력 격침",
   "ok": true,
-  "detail": "kills=14 lv=3 hp=120"
+  "detail": "kills=15 lv=3 hp=146"
  },
  {
   "name": "844x390 레벨업 3택 동작",
@@ -1193,7 +1193,7 @@
  {
   "name": "844x390 돌격 버튼",
   "ok": true,
-  "detail": "cd 0->4.23"
+  "detail": "cd 0->3.88"
  },
  {
   "name": "844x390 일시정지",
@@ -1204,9 +1204,9 @@
   "name": "844x390 해적 보물 3택",
   "ok": true,
   "detail": [
-   "kegmaster",
-   "windward",
-   "goldbullet"
+   "goldbullet",
+   "steelram",
+   "flametrail"
   ]
  },
  {
@@ -1218,11 +1218,12 @@
   "name": "844x390 HUD 보물 칩",
   "ok": true,
   "detail": {
-   "n": 1,
+   "n": 2,
    "relics": [
-    "0"
+    "0",
+    "1"
    ],
-   "key": "kegmaster",
+   "key": "kegmaster,goldbullet",
    "screen": "play"
   }
  },
@@ -1234,12 +1235,12 @@
  {
   "name": "844x390 이어하기 버튼",
   "ok": true,
-  "detail": "이어서 항해 · 1해역 2:13"
+  "detail": "이어서 항해 · 1해역 2:12"
  },
  {
   "name": "844x390 새로고침 이어하기",
   "ok": true,
-  "detail": "lv 3->3"
+  "detail": "lv 4->4"
  },
  {
   "name": "844x390 이어하기 후 함장 초상화 픽셀",
@@ -1358,7 +1359,7 @@
   "ok": true,
   "detail": {
    "name": "심해의 크라켄",
-   "hp": 5756,
+   "hp": 5760,
    "maxHp": 5800,
    "rage": false,
    "state": "idle",
@@ -1383,7 +1384,7 @@
  {
   "name": "844x390 fps",
   "ok": true,
-  "detail": 59
+  "detail": 61
  },
  {
   "name": "844x390 콘솔 에러 0",

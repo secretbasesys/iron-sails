@@ -29,7 +29,7 @@ def main():
             pg.wait_for_timeout(900)
             check(f"live {tag} 타이틀", pg.is_visible("#screenTitle"))
             ver = pg.evaluate("IS.version()")
-            check(f"live {tag} 버전", ver == "1.3.0", ver)
+            check(f"live {tag} 버전", ver == "1.4.0", ver)
             pg.click("#btnStart"); pg.wait_for_timeout(250)
             pg.click("#capList .capcard:first-child"); pg.wait_for_timeout(500)
             check(f"live {tag} 전투 진입", pg.eval_on_selector("#hud", "e=>!e.classList.contains('hidden')"))
@@ -53,6 +53,25 @@ def main():
             pg.mouse.up()
             st = pg.evaluate("IS.state()")
             check(f"live {tag} 실제 격침", st["kills"] >= 1, f"kills={st['kills']} zoneT={st['zoneT']} hp={st['hp']}")
+            # v1.4.0: 해적 보물 3택 · HUD 칩 · 기믹 렌더
+            for _ in range(6):
+                if pg.evaluate("IS.state().screen") != "level":
+                    break
+                pg.click("#cardList .card:first-child"); pg.wait_for_timeout(160)
+            pg.evaluate("IS.debug.openRelic()")
+            pg.wait_for_timeout(300)
+            rc = pg.evaluate("IS.debug.relicCards()")
+            check(f"live {tag} 해적 보물 3택", pg.evaluate("IS.state().screen") == "relic" and len(rc) == 3, rc)
+            pg.screenshot(path=f"{SHOTS}/live_{tag}_relic.png")
+            if rc:
+                pg.click("#relicList .card:first-child"); pg.wait_for_timeout(280)
+                chip = pg.evaluate("()=>({n:document.querySelectorAll('#relicRow .rchip').length, relics:Object.keys(IS.state().relics||{})})")
+                check(f"live {tag} 보물 HUD 칩", chip["n"] >= 1, chip)
+            pg.evaluate("()=>{const S=IS.S; G.spawnCurrent(S.player.x,S.player.y,0.3); G.spawnMine(S.player.x+150,S.player.y); G.spawnDrift(S.player.x-160,S.player.y,'gold'); IS.debug.step(6);}")
+            gm = pg.evaluate("()=>({cur:IS.state().currents, mines:IS.state().mines, drifts:IS.state().drifts, curOn:IS.state().curOn})")
+            check(f"live {tag} 해류·기뢰·표류 렌더", gm["cur"] >= 1 and gm["mines"] >= 1 and gm["drifts"] >= 1, gm)
+            zmax = pg.evaluate("IS.state().zoneMax")
+            check(f"live {tag} 해역 150초", zmax == 150, zmax)
             # 자연 플레이 레벨업은 획득 동선에 좌우되므로, 레벨업 화면 기능을 직접 확인한다
             pg.evaluate("IS.debug.xp(20)")
             pg.wait_for_timeout(400)
@@ -64,7 +83,7 @@ def main():
             # 도감 · 오늘의 항해 (로컬 파일 아닌 라이브에서도)
             pg.evaluate("IS.debug.skipLevels()")
             pg.evaluate("IS.debug.codex('wep')"); pg.wait_for_timeout(350)
-            check(f"live {tag} 도감", pg.is_visible("#screenCodex") and pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 7)
+            check(f"live {tag} 도감", pg.is_visible("#screenCodex") and pg.eval_on_selector_all("#codexTabs .tab", "e=>e.length") == 9)
             pg.screenshot(path=f"{SHOTS}/live_{tag}_codex.png")
             pg.click("#screenCodex .x"); pg.wait_for_timeout(250)
             pg.evaluate("IS.debug.skipLevels()")
@@ -103,7 +122,7 @@ def main():
         check("허브에 아이언 세일즈 카드", "아이언 세일즈" in txt)
         check("허브 카드 링크", pg.evaluate("!!document.querySelector('a[href*=\"iron-sails\"]')"))
         hs = pg.evaluate("async()=>{const r=await fetch('games.json');const d=await r.json();const g=d.games.find(x=>x.slug==='iron-sails');return g?{v:g.version,tags:g.tags}:null;}")
-        check("허브 카드 v1.3.0", hs and hs.get("v") == "v1.3.0", hs)
+        check("허브 카드 v1.4.0", hs and hs.get("v") == "v1.4.0", hs)
         pg.screenshot(path=f"{SHOTS}/live_hub.png", full_page=False)
         pg.close()
         b.close()

@@ -12,7 +12,7 @@
  {
   "name": "live 390 버전",
   "ok": true,
-  "detail": "1.3.0"
+  "detail": "1.4.0"
  },
  {
   "name": "live 390 전투 진입",
@@ -27,7 +27,27 @@
  {
   "name": "live 390 실제 격침",
   "ok": true,
-  "detail": "kills=6 zoneT=230 hp=128"
+  "detail": "kills=7 zoneT=141 hp=152"
+ },
+ {
+  "name": "live 390 해적 보물 3택",
+  "ok": true,
+  "detail": "['ricochet', 'steelram', 'windward']"
+ },
+ {
+  "name": "live 390 보물 HUD 칩",
+  "ok": true,
+  "detail": "{'n': 1, 'relics': ['0']}"
+ },
+ {
+  "name": "live 390 해류·기뢰·표류 렌더",
+  "ok": true,
+  "detail": "{'cur': 2, 'mines': 2, 'drifts': 1, 'curOn': True}"
+ },
+ {
+  "name": "live 390 해역 150초",
+  "ok": true,
+  "detail": "150"
  },
  {
   "name": "live 390 레벨업 카드",
@@ -82,7 +102,7 @@
  {
   "name": "live 1280 버전",
   "ok": true,
-  "detail": "1.3.0"
+  "detail": "1.4.0"
  },
  {
   "name": "live 1280 전투 진입",
@@ -97,7 +117,27 @@
  {
   "name": "live 1280 실제 격침",
   "ok": true,
-  "detail": "kills=6 zoneT=229 hp=136"
+  "detail": "kills=7 zoneT=141 hp=136"
+ },
+ {
+  "name": "live 1280 해적 보물 3택",
+  "ok": true,
+  "detail": "['goldbullet', 'steelram', 'windward']"
+ },
+ {
+  "name": "live 1280 보물 HUD 칩",
+  "ok": true,
+  "detail": "{'n': 1, 'relics': ['0']}"
+ },
+ {
+  "name": "live 1280 해류·기뢰·표류 렌더",
+  "ok": true,
+  "detail": "{'cur': 2, 'mines': 2, 'drifts': 1, 'curOn': True}"
+ },
+ {
+  "name": "live 1280 해역 150초",
+  "ok": true,
+  "detail": "150"
  },
  {
   "name": "live 1280 레벨업 카드",
@@ -152,7 +192,7 @@
  {
   "name": "live 844x390 버전",
   "ok": true,
-  "detail": "1.3.0"
+  "detail": "1.4.0"
  },
  {
   "name": "live 844x390 전투 진입",
@@ -167,7 +207,27 @@
  {
   "name": "live 844x390 실제 격침",
   "ok": true,
-  "detail": "kills=5 zoneT=231 hp=152"
+  "detail": "kills=6 zoneT=139 hp=140"
+ },
+ {
+  "name": "live 844x390 해적 보물 3택",
+  "ok": true,
+  "detail": "['goldbullet', 'steelram', 'ghostcrew']"
+ },
+ {
+  "name": "live 844x390 보물 HUD 칩",
+  "ok": true,
+  "detail": "{'n': 1, 'relics': ['0']}"
+ },
+ {
+  "name": "live 844x390 해류·기뢰·표류 렌더",
+  "ok": true,
+  "detail": "{'cur': 2, 'mines': 2, 'drifts': 1, 'curOn': True}"
+ },
+ {
+  "name": "live 844x390 해역 150초",
+  "ok": true,
+  "detail": "150"
  },
  {
   "name": "live 844x390 레벨업 카드",
@@ -177,7 +237,7 @@
  {
   "name": "live 844x390 fps",
   "ok": true,
-  "detail": "60"
+  "detail": "59"
  },
  {
   "name": "live 844x390 도감",
@@ -225,8 +285,8 @@
   "detail": ""
  },
  {
-  "name": "허브 카드 v1.3.0",
+  "name": "허브 카드 v1.4.0",
   "ok": true,
-  "detail": "{'v': 'v1.3.0', 'tags': ['현측 자동 사격', '플로팅 조이스틱', '무기 진화 6', '보스 격노', '실측 사운드', '도감 27종', '업적 20', '랜드마크 3해역']}"
+  "detail": "{'v': 'v1.4.0', 'tags': ['현측 자동 사격', '플로팅 조이스틱', '무기 진화 6', '보스 격노', '실측 사운드', '도감 38종', '업적 22', '랜드마크 3해역', '순풍 해류', '해상 기뢰', '해적 보물 8', '장비 외형', '히트스톱']}"
  }
 ]
