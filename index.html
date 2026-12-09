@@ -2424,7 +2424,7 @@ var G = (function () {
     var pw = S.pas.powder || 0;
     var dmg = (14 + 4.5 * lv) * dmgMul('broadside');
     var hell = !!S.evo.broadside;
-    // 이동하는 적을 미리 겨냥한다 — 배운 만큼 포탄이 실제로 꿏히는 게 보이도록
+    // 이동하는 적을 미리 겨냥한다 — 배운 만큼 포탄이 실제로 꽂히는 게 보이도록
     var lead = (bd / 560) * 0.8;
     var aimX = target.x + (target.vx || 0) * lead, aimY = target.y + (target.vy || 0) * lead;
     p.sideCd[side > 0 ? 'r' : 'l'] = Math.max(0.34, (1.25 - 0.06 * lv) / S.stats.rate);
