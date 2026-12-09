@@ -149,12 +149,19 @@ def run(pg, w, h, tag, dpr=1):
     pg.click("#btnResume")
     pg.wait_for_timeout(200)
     # 해적 보물 3택 (정예 상자·보스 격침에서 열린다)
+    for _ in range(4):
+        if pg.evaluate("IS.state().screen") == "play":
+            break
+        if pg.evaluate("IS.state().screen") == "level":
+            pg.click("#cardList .card:first-child"); pg.wait_for_timeout(160)
+        else:
+            break
     pg.evaluate("IS.debug.openRelic()")
     pg.wait_for_timeout(260)
     rcards = pg.evaluate("IS.debug.relicCards()")
     check(f"{tag} 해적 보물 3택", pg.evaluate("IS.state().screen") == "relic" and len(rcards) == 3, rcards)
     rbox = pg.evaluate("""()=>Array.prototype.map.call(document.querySelectorAll('#relicList .card'), b=>{const r=b.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})""")
-    if w <= 520:
+    if w <= 520 and len(rbox) == 3:
         check(f"{tag} 보물 카드 전체 폭·세로 배치",
               all(c["w"] >= w - 30 for c in rbox) and rbox[0]["y"] + rbox[0]["h"] <= rbox[1]["y"] + 1 and rbox[1]["y"] + rbox[1]["h"] <= rbox[2]["y"] + 1, rbox)
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_relic.png")

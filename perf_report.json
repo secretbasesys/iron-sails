@@ -1,38 +1,38 @@
 {
  "390": {
-  "idle": 60.3,
-  "full_gimmick_swarm": 56.1,
+  "idle": 60.4,
+  "full_gimmick_swarm": 57.9,
   "counts": {
    "cur": 3,
    "mines": 4,
-   "en": 31,
-   "fx": 164
+   "en": 33,
+   "fx": 246
   },
   "boss_rage": 60.3,
   "boss": "심해의 크라켄"
  },
  "1280": {
   "idle": 60.3,
-  "full_gimmick_swarm": 60.4,
+  "full_gimmick_swarm": 60.3,
   "counts": {
    "cur": 3,
-   "mines": 5,
-   "en": 29,
-   "fx": 161
+   "mines": 4,
+   "en": 31,
+   "fx": 118
   },
-  "boss_rage": 60.3,
+  "boss_rage": 60.2,
   "boss": "심해의 크라켄"
  },
  "844x390": {
   "idle": 60.3,
-  "full_gimmick_swarm": 57.8,
+  "full_gimmick_swarm": 60,
   "counts": {
    "cur": 3,
    "mines": 4,
-   "en": 30,
-   "fx": 141
+   "en": 31,
+   "fx": 108
   },
-  "boss_rage": 59.9,
+  "boss_rage": 58.7,
   "boss": "심해의 크라켄"
  }
 }

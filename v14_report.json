@@ -151,10 +151,10 @@
   "name": "기뢰 폭발 → 주변 적 피해",
   "ok": true,
   "detail": {
-   "hp": 56.34065441971379,
+   "hp": 59.93018167025153,
    "hp0": 110,
    "burn": 2.2,
-   "e2hp": -36.377388078802376,
+   "e2hp": -33.973397739767506,
    "e2hp0": 24,
    "playerHp": 152,
    "playerHp0": 152,
@@ -173,10 +173,10 @@
   "name": "기뢰 폭발 → 플레이어 피해 0",
   "ok": true,
   "detail": {
-   "hp": 56.34065441971379,
+   "hp": 59.93018167025153,
    "hp0": 110,
    "burn": 2.2,
-   "e2hp": -36.377388078802376,
+   "e2hp": -33.973397739767506,
    "e2hp0": 24,
    "playerHp": 152,
    "playerHp0": 152,
@@ -190,10 +190,10 @@
   "name": "기뢰 폭발 히트스톱·물기둥",
   "ok": true,
   "detail": {
-   "hp": 56.34065441971379,
+   "hp": 59.93018167025153,
    "hp0": 110,
    "burn": 2.2,
-   "e2hp": -36.377388078802376,
+   "e2hp": -33.973397739767506,
    "e2hp0": 24,
    "playerHp": 152,
    "playerHp0": 152,
@@ -243,9 +243,9 @@
   "name": "보물 3택 열림 · 카드 3장",
   "ok": true,
   "detail": [
-   "kegmaster",
-   "goldbullet",
-   "steelram"
+   "boltchain",
+   "windward",
+   "kegmaster"
   ]
  },
  {
@@ -254,16 +254,16 @@
   "detail": {
    "screen": "relic",
    "cards": [
-    "kegmaster",
-    "goldbullet",
-    "steelram"
+    "boltchain",
+    "windward",
+    "kegmaster"
    ],
    "dupes": false,
    "ui": true,
    "uiCards": 3,
    "afterScreen": "play",
    "picked": [
-    "kegmaster"
+    "boltchain"
    ],
    "hudChips": 1,
    "allGold": 80,
@@ -299,7 +299,7 @@
   "name": "보물 선택 → 적용·전투 복귀",
   "ok": true,
   "detail": [
-   "kegmaster"
+   "boltchain"
   ]
  },
  {
@@ -396,7 +396,7 @@
   "name": "브람 → 돌격 충격파",
   "ok": true,
   "detail": {
-   "shock": 71,
+   "shock": 39,
    "hpBonus": 182
   }
  },

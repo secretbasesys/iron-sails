@@ -27,12 +27,12 @@
  {
   "name": "live 390 실제 격침",
   "ok": true,
-  "detail": "kills=7 zoneT=141 hp=152"
+  "detail": "kills=9 zoneT=140 hp=152"
  },
  {
   "name": "live 390 해적 보물 3택",
   "ok": true,
-  "detail": "['ricochet', 'steelram', 'windward']"
+  "detail": "['ricochet', 'flametrail', 'windward']"
  },
  {
   "name": "live 390 보물 HUD 칩",
@@ -117,12 +117,12 @@
  {
   "name": "live 1280 실제 격침",
   "ok": true,
-  "detail": "kills=7 zoneT=141 hp=136"
+  "detail": "kills=3 zoneT=140 hp=128"
  },
  {
   "name": "live 1280 해적 보물 3택",
   "ok": true,
-  "detail": "['goldbullet', 'steelram', 'windward']"
+  "detail": "['flametrail', 'goldbullet', 'steelram']"
  },
  {
   "name": "live 1280 보물 HUD 칩",
@@ -147,7 +147,7 @@
  {
   "name": "live 1280 fps",
   "ok": true,
-  "detail": "61"
+  "detail": "60"
  },
  {
   "name": "live 1280 도감",
@@ -207,12 +207,12 @@
  {
   "name": "live 844x390 실제 격침",
   "ok": true,
-  "detail": "kills=6 zoneT=139 hp=140"
+  "detail": "kills=7 zoneT=138 hp=152"
  },
  {
   "name": "live 844x390 해적 보물 3택",
   "ok": true,
-  "detail": "['goldbullet', 'steelram', 'ghostcrew']"
+  "detail": "['boltchain', 'flametrail', 'goldbullet']"
  },
  {
   "name": "live 844x390 보물 HUD 칩",
@@ -237,7 +237,7 @@
  {
   "name": "live 844x390 fps",
   "ok": true,
-  "detail": "59"
+  "detail": "61"
  },
  {
   "name": "live 844x390 도감",
